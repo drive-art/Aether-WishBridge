@@ -64,7 +64,7 @@ class TaskControlTest {
     @Test fun `settings and usage survive atomic replacement`() {
         val record = TaskRecord(status = "paused", pins = "Keep Kotlin", summaryOverride = "Goal",
             limits = TaskLimits(100, 0.2, 5), usedTokens = 44, usedCost = 0.1, elapsedMs = 30000,
-            usedProviderIds = setOf("chatgpt:main", "chatgpt:subagent"))
+            usedProviderIds = setOf("chatgpt:main", "chatgpt:subagent"), hasUnpricedUsage = true)
         TaskControlStore(folder.root).update("session") { record }
         assertEquals(record, TaskControlStore(folder.root).flow("session").value)
     }
@@ -135,10 +135,85 @@ class TaskControlTest {
     @Test fun `cost pauses and unlimited permits usage`() {
         val limited = TaskBudget(TaskLimits(cost = 0.1), 0, 0.09, 0)
         limited.add(1, 1, 0.02)
-        assertThrows(TaskPaused::class.java) { limited.check() }
+        assertEquals("Estimated cost limit reached",
+            assertThrows(TaskPaused::class.java) { limited.check() }.message)
         val unlimited = TaskBudget(TaskLimits(), 1000000, 500.0, 5000000)
         unlimited.check()
     }
+
+    @Test fun `known prices accumulate once and remain under the cost cap`() {
+        val budget = TaskBudget(TaskLimits(cost = 0.1), 0, 0.0, 0)
+        budget.add(10, 4, 0.02)
+        assertEquals(14L, budget.usage().first)
+        assertEquals(0.02, budget.usage().second, 0.000001)
+        assertFalse(budget.hasUnpricedUsage())
+        budget.check()
+    }
+
+    @Test fun `unknown price blocks a cost-limited task instead of counting as zero`() {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.05, 0)
+        budget.add(10, 2, null)
+        assertEquals(12L, budget.usage().first)
+        assertEquals(0.05, budget.usage().second, 0.000001)
+        assertTrue(budget.hasUnpricedUsage())
+        assertEquals(TaskBudget.COST_UNAVAILABLE_REASON,
+            assertThrows(TaskPaused::class.java) { budget.check() }.message)
+
+        val unlimited = TaskBudget(TaskLimits(), 0, 0.0, 0)
+        unlimited.add(10, 2, null)
+        unlimited.check()
+        assertTrue(unlimited.hasUnpricedUsage())
+    }
+
+    @Test fun `non-finite negative and malformed prices cannot bypass the cost cap`() {
+        listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, -0.01, null).forEach { price ->
+            val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+            budget.add(3, 2, price)
+            assertTrue(budget.hasUnpricedUsage())
+            assertEquals(0.0, budget.usage().second, 0.0)
+            assertEquals(TaskBudget.COST_UNAVAILABLE_REASON,
+                assertThrows(TaskPaused::class.java) { budget.check() }.reasonText)
+        }
+    }
+
+    @Test fun `negative token usage is treated as unpriced instead of reducing totals`() {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 10, 0.0, 0)
+        budget.add(-100, 2, 0.01)
+        assertEquals(12L, budget.usage().first)
+        assertTrue(budget.hasUnpricedUsage())
+        assertThrows(TaskPaused::class.java) { budget.check() }
+    }
+
+    @Test fun `subagent usage shares the unpriced cost guard with its parent`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+        val failure = withContext(budget) {
+            async {
+                val shared = kotlin.coroutines.coroutineContext[TaskBudget]!!
+                shared.add(20, 5, null)
+                runCatching { shared.check() }.exceptionOrNull()
+            }.await()
+        }
+        assertTrue(failure is TaskPaused)
+        assertTrue(budget.hasUnpricedUsage())
+        assertEquals(25L, budget.usage().first)
+    }
+
+    @Test fun `persisted usage is not counted twice when resuming`() {
+        val store = TaskControlStore(folder.root)
+        store.update("session") {
+            it.copy(limits = TaskLimits(cost = 1.0), usedTokens = 30, usedCost = 0.05, hasUnpricedUsage = true)
+        }
+        val saved = TaskControlStore(folder.root).flow("session").value
+        val resumed = TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs,
+            previouslyUnpricedUsage = saved.hasUnpricedUsage)
+        resumed.add(10, 4, 0.02)
+        assertEquals(44L, resumed.usage().first)
+        assertEquals(0.07, resumed.usage().second, 0.000001)
+        assertTrue(resumed.hasUnpricedUsage())
+        assertEquals(TaskBudget.COST_UNAVAILABLE_REASON,
+            assertThrows(TaskPaused::class.java) { resumed.check() }.message)
+    }
+
     @Test fun `active time includes prior run but not downtime`() {
         var clock = 1000L
         val budget = TaskBudget(TaskLimits(minutes = 1), 0, 0.0, 59000) { clock }

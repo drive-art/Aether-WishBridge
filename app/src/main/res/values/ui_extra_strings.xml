@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s access: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s queued"</string>
     <string name="ui_used_tokens_min">"Used: %1$s tokens · $%2$s · %3$s min"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Used: %1$s tokens · cost unavailable · %2$s min"</string>
     <string name="ui_context_limits_extra71">"Context/limits"</string>
     <string name="ui_estimated_cost_extra72">"Estimated cost: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"Any folder on this phone or SD card. Pick it in the built-in "</string>

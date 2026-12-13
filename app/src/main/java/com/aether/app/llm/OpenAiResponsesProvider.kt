@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -306,17 +307,30 @@ class OpenAiResponsesProvider(
             type == "response.completed" || type == "response.incomplete" -> {
                 val response = event["response"]?.jsonObjectOrAbsent()
                 response?.get("usage")?.jsonObjectOrAbsent()?.let { usage ->
-                    val input = usage["input_tokens"]?.jsonPrimitive?.intOrNull ?: 0
-                    val output = usage["output_tokens"]?.jsonPrimitive?.intOrNull ?: 0
+                    val inputCount = (usage["input_tokens"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+                    val outputCount = (usage["output_tokens"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+                    val input = inputCount ?: 0
+                    val output = outputCount ?: 0
                     val inputDetails = usage["input_tokens_details"]?.jsonObjectOrAbsent()
-                    val cached = inputDetails?.get("cached_tokens")?.jsonPrimitive?.intOrNull
-                        ?: inputDetails?.get("cache_read_input_tokens")?.jsonPrimitive?.intOrNull
-                        ?: usage["prompt_cache_hit_tokens"]?.jsonPrimitive?.intOrNull
-                    val cacheWrite = inputDetails?.get("cache_creation_input_tokens")?.jsonPrimitive?.intOrNull
-                        ?: usage["cache_creation_input_tokens"]?.jsonPrimitive?.intOrNull
+                    val cached = (inputDetails?.get("cached_tokens") as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+                        ?: (inputDetails?.get("cache_read_input_tokens") as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+                        ?: (usage["prompt_cache_hit_tokens"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+                    val cacheWrite = (inputDetails?.get("cache_creation_input_tokens") as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+                        ?: (usage["cache_creation_input_tokens"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
                         ?: 0
+                    val countKeys = setOf(
+                        "input_tokens", "output_tokens", "prompt_cache_hit_tokens",
+                        "cache_creation_input_tokens", "cached_tokens", "cache_read_input_tokens",
+                    )
+                    val rawCounts = usage.filterKeys { it in countKeys }.values +
+                        inputDetails.orEmpty().filterKeys { it in countKeys }.values
                     events += StreamEvent.Usage(input, output, cached ?: 0, cacheWrite, cacheReported = cached != null,
-                        reasoningTokens = usage["output_tokens_details"]?.jsonObjectOrAbsent()?.get("reasoning_tokens")?.jsonPrimitive?.intOrNull)
+                        reasoningTokens = (usage["output_tokens_details"]?.jsonObjectOrAbsent()
+                            ?.get("reasoning_tokens") as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull,
+                        valid = inputCount != null && outputCount != null && rawCounts.all {
+                            (it as? JsonPrimitive)?.takeUnless { primitive -> primitive.isString }?.intOrNull
+                                ?.let { count -> count >= 0 } == true
+                        } && (cached ?: 0).toLong() + cacheWrite <= input)
                 }
                 drainAccumulated(acc)?.let { events += it }
                 val reason = if (type == "response.incomplete") {

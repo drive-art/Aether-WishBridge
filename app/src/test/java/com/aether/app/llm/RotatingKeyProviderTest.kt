@@ -37,6 +37,31 @@ class RotatingKeyProviderTest {
         }
     }
 
+    @Test fun missingUsageBlocksKeyRotationWhenACostCapIsActive() = runBlocking {
+        val keys = mutableListOf<String>()
+        val rotating = RotatingKeyProvider(provider { key ->
+            keys += key
+            emit(StreamEvent.Failure("rate limited", 429))
+        }, { pool(false) })
+        val paused = withContext(com.aether.app.agent.TaskBudget(
+            com.aether.app.agent.TaskLimits(cost = 1.0), 0, 0.0, 0,
+        )) {
+            runCatching {
+                com.aether.app.agent.StreamRetrier.run(
+                    streamFor = { rotating.streamChat(config, "ignored", "", emptyList(), emptyList(), RequestOptions()) },
+                    onAttemptStart = {},
+                    hasOutput = { false },
+                    handleEvent = {},
+                    retryReason = { it },
+                    emitEvent = {},
+                    sleep = {},
+                )
+            }.exceptionOrNull()
+        }
+        assertTrue(paused is com.aether.app.agent.TaskPaused)
+        assertEquals(listOf("alpha-key"), keys)
+    }
+
     @Test fun outputAndToolOrUsageEventsPreventReplayingARequestOnAnotherKey() = runBlocking {
         for (output in listOf(StreamEvent.TextDelta("partial"), StreamEvent.ThinkingDelta("thinking"),
             StreamEvent.ToolCallDelta("call", "shell", "{}"), StreamEvent.ToolCallBatch(emptyList()), StreamEvent.Usage(1, 1), StreamEvent.Done())) {

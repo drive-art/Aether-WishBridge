@@ -129,24 +129,46 @@ class AnthropicProvider(
         var cachedTokens = 0
         var cacheReported = false
         var cacheWriteTokens = 0
+        var usageValid = true
+        var inputUsageReported = false
+        var outputUsageReported = false
         var stopReason: String? = null
 
         fun updateUsage(usage: JsonObject?) {
             if (usage == null) return
-            usage["input_tokens"]?.jsonPrimitive?.intOrNull?.let { uncachedTokens = it }
-            usage["output_tokens"]?.jsonPrimitive?.intOrNull?.let { outputTokens = it }
-            usage["cache_read_input_tokens"]?.jsonPrimitive?.intOrNull?.let {
-                cachedTokens = it
-                cacheReported = true
+            fun readCount(key: String, onValue: (Int) -> Unit) {
+                val raw = usage[key] ?: return
+                val primitive = raw as? JsonPrimitive
+                val count = primitive?.takeUnless { it.isString }?.intOrNull
+                if (count == null || count < 0) usageValid = false else onValue(count)
             }
-            val creation = usage["cache_creation_input_tokens"]?.jsonPrimitive?.intOrNull
-                ?: usage["cache_creation"]?.jsonObjectOrAbsent()?.let { cc ->
-                    (cc["ephemeral_5m_input_tokens"]?.jsonPrimitive?.intOrNull ?: 0) +
-                        (cc["ephemeral_1h_input_tokens"]?.jsonPrimitive?.intOrNull ?: 0)
+            readCount("input_tokens") { uncachedTokens = it; inputUsageReported = true }
+            readCount("output_tokens") { outputTokens = it; outputUsageReported = true }
+            readCount("cache_read_input_tokens") { cachedTokens = it; cacheReported = true }
+            val directCreation = usage["cache_creation_input_tokens"]
+            if (directCreation != null) {
+                readCount("cache_creation_input_tokens") { cacheWriteTokens = it }
+            } else {
+                usage["cache_creation"]?.let { raw ->
+                    val cc = raw.jsonObjectOrAbsent()
+                    if (cc == null) usageValid = false else {
+                        var total = 0L
+                        for (key in listOf("ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens")) {
+                            val countValue = cc[key] ?: continue
+                            val primitive = countValue as? JsonPrimitive
+                            val count = primitive?.takeUnless { it.isString }?.intOrNull
+                            if (count == null || count < 0) usageValid = false else total += count
+                        }
+                        if (total > Int.MAX_VALUE) usageValid = false
+                        else cacheWriteTokens = total.toInt()
+                    }
                 }
-            creation?.let { cacheWriteTokens = it }
-            pendingUsage = StreamEvent.Usage(uncachedTokens + cachedTokens + cacheWriteTokens,
-                outputTokens, cachedTokens, cacheWriteTokens, cacheReported)
+            }
+            val totalInput = uncachedTokens.toLong() + cachedTokens + cacheWriteTokens
+            if (totalInput > Int.MAX_VALUE) usageValid = false
+            pendingUsage = StreamEvent.Usage(totalInput.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                outputTokens, cachedTokens, cacheWriteTokens, cacheReported,
+                valid = usageValid && inputUsageReported && outputUsageReported && totalInput <= Int.MAX_VALUE)
         }
 
         events.mapNotNull { el ->

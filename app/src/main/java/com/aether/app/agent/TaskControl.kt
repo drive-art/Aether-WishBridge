@@ -66,6 +66,7 @@ data class TaskRecord(
     val resumePrompt: String? = null,
     /** The /goal set on this chat; checked after every finished turn while it is active. */
     val goal: GoalState? = null,
+    val hasUnpricedUsage: Boolean = false,
 ) {
     val resumable: Boolean get() = status == "running" || status == "paused" || status == "interrupted"
 }
@@ -111,20 +112,45 @@ class TaskBudget(
     private var tokens: Long,
     private var cost: Double,
     private val priorMs: Long,
+    previouslyUnpricedUsage: Boolean = false,
+    private val onUnpricedUsage: ((TaskBudget) -> Unit)? = null,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : AbstractCoroutineContextElement(Key) {
-    companion object Key : CoroutineContext.Key<TaskBudget>
-    private val started = clock()
-    @Synchronized fun add(input: Int, output: Int, dollars: Double?) {
-        tokens += input.toLong() + output
-        cost += dollars ?: 0.0
+    companion object Key : CoroutineContext.Key<TaskBudget> {
+        const val COST_UNAVAILABLE_REASON =
+            "Cost limit cannot be enforced because a provider did not report the cost of usage."
     }
+    private val started = clock()
+    private var hasUnpricedUsage = previouslyUnpricedUsage
+
+    @Synchronized fun add(input: Int, output: Int, dollars: Double?) {
+        tokens += input.coerceAtLeast(0).toLong() + output.coerceAtLeast(0)
+        if (input < 0 || output < 0 || dollars == null || !dollars.isFinite() || dollars < 0) {
+            markUnpricedUsage()
+        } else {
+            cost += dollars
+        }
+    }
+
+    @Synchronized fun markUnpricedUsage() {
+        if (!hasUnpricedUsage) {
+            hasUnpricedUsage = true
+            onUnpricedUsage?.invoke(this)
+        }
+    }
+
     @Synchronized fun usage(): Triple<Long, Double, Long> = Triple(tokens, cost, priorMs + clock() - started)
+
+    @Synchronized fun hasUnpricedUsage(): Boolean = hasUnpricedUsage
+
+    @Synchronized fun costLimitBlocked(): Boolean = limits.cost > 0 && hasUnpricedUsage
+
     @Synchronized fun check() {
         val u = usage()
         val reason = when {
             limits.tokens > 0 && u.first >= limits.tokens -> "Token limit reached"
             limits.cost > 0 && u.second >= limits.cost -> "Estimated cost limit reached"
+            costLimitBlocked() -> COST_UNAVAILABLE_REASON
             limits.minutes > 0 && u.third >= limits.minutes * 60000 -> "Time limit reached"
             else -> null
         }

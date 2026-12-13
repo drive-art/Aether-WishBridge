@@ -134,6 +134,27 @@ class FallbackProviderTest {
         assertEquals(2, emitted.filterIsInstance<StreamEvent.ProviderChanged>().size)
     }
 
+    @Test fun `missing usage stops managed fallback before retrying another request`() = runBlocking(FallbackRun { policy }) {
+        val requests = mutableListOf<String>()
+        val provider = router({ cfg, _, _ -> requests += cfg.id; listOf(temporary) })
+        val paused = withContext(TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)) {
+            runCatching {
+                StreamRetrier.run(
+                    streamFor = { provider.streamChat(a, "key", "system", history, emptyList(), RequestOptions()) },
+                    onAttemptStart = {},
+                    hasOutput = { false },
+                    handleEvent = {},
+                    retryReason = { it },
+                    emitEvent = { fail("Missing usage must prevent fallback retries") },
+                    sleep = {},
+                )
+            }.exceptionOrNull()
+        }
+        assertTrue(paused is TaskPaused)
+        assertTrue((paused as TaskPaused).reasonText == TaskBudget.COST_UNAVAILABLE_REASON)
+        assertEquals(listOf(a.id), requests)
+    }
+
     @Test fun `cancelled requests and failed collectors never advance`() = runBlocking(FallbackRun { policy }) {
         var requests = 0
         try { events(router({ _, _, _ -> requests++; throw CancellationException("Stopped") })); fail() } catch (_: CancellationException) {}

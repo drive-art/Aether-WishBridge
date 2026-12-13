@@ -5,19 +5,195 @@ import com.aether.app.llm.ProviderConfig
 import com.aether.app.llm.ProviderType
 import com.aether.app.llm.RequestOptions
 import com.aether.app.llm.StreamEvent
+import com.aether.app.core.ToolCallData
+import com.aether.app.tools.ToolResult
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.IOException
 
 class StreamRetrierTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private suspend fun mockProviderRequest(
+        budget: TaskBudget,
+        response: () -> Flow<StreamEvent>,
+        price: Double? = 0.01,
+    ): String? = withContext(budget) {
+        StreamRetrier.run(
+            streamFor = response,
+            onAttemptStart = {},
+            hasOutput = { false },
+            handleEvent = { event ->
+                if (event is StreamEvent.Usage)
+                    budget.add(event.inputTokens, event.outputTokens, if (event.valid) price else null)
+            },
+            retryReason = { it },
+            emitEvent = {},
+            sleep = {},
+        )
+    }
+
+    @Test fun `provider request without usage blocks retries and later model requests`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+        var requests = 0
+        val paused = runCatching {
+            mockProviderRequest(budget, {
+                requests++
+                flowOf(StreamEvent.Failure("Temporary provider failure", 503))
+            })
+        }.exceptionOrNull()
+        assertTrue(paused is TaskPaused)
+        assertEquals(TaskBudget.COST_UNAVAILABLE_REASON, (paused as TaskPaused).reasonText)
+        assertEquals(1, requests)
+        val nextPaused = runCatching {
+            mockProviderRequest(budget, {
+                requests++
+                flowOf(StreamEvent.Usage(10, 2))
+            })
+        }
+            .exceptionOrNull()
+        assertTrue(nextPaused is TaskPaused)
+        assertEquals("No request should follow an unpriced response", 1, requests)
+    }
+
+    @Test fun `successful provider response without usage still pauses under a cost cap`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+        var requests = 0
+        val paused = runCatching {
+            mockProviderRequest(budget, {
+                requests++
+                flowOf(StreamEvent.TextDelta("reply"), StreamEvent.Done())
+            })
+        }.exceptionOrNull()
+        assertTrue(paused is TaskPaused)
+        assertEquals(1, requests)
+        assertTrue(budget.hasUnpricedUsage())
+    }
+
+    @Test fun `missing usage lock survives persisted task resume`() = runBlocking {
+        val limits = TaskLimits(cost = 1.0)
+        val store = TaskControlStore(folder.root)
+        store.update("session") { it.copy(status = "running", turnId = "turn", limits = limits) }
+        val budget = TaskBudget(limits, 0, 0.0, 0, onUnpricedUsage = { current ->
+            val usage = current.usage()
+            store.update("session") {
+                it.copy(status = "paused", reason = TaskBudget.COST_UNAVAILABLE_REASON,
+                    usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third,
+                    hasUnpricedUsage = true)
+            }
+        })
+        runCatching {
+            mockProviderRequest(budget, { flowOf(StreamEvent.Done()) })
+        }
+        val saved = TaskControlStore(folder.root).flow("session").value
+        val resumed = TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs,
+            previouslyUnpricedUsage = saved.hasUnpricedUsage)
+        var resumedRequests = 0
+        val paused = runCatching {
+            mockProviderRequest(resumed, {
+                resumedRequests++
+                flowOf(StreamEvent.Usage(1, 1))
+            })
+        }.exceptionOrNull()
+        assertTrue(paused is TaskPaused)
+        assertEquals(0, resumedRequests)
+    }
+
+    @Test fun `unpriced usage from a subagent blocks its parent request`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        var subagentRequests = 0
+        var parentRequests = 0
+        val runs = SubagentRuns(java.io.File(folder.root, "subagent-runs.json"), scope, onEvent = { _, event ->
+            if (event is AgentEvent.Usage) {
+                budget.add(event.inputTokens, event.outputTokens, null)
+                budget.check()
+            }
+        })
+        val child = SubagentRun(
+            sessionId = "session",
+            turnId = "turn",
+            call = ToolCallData("delegate", "spawn_subagent", "{}"),
+            name = "delegate",
+            prompt = "test",
+            model = "fixture",
+            providerId = "fixture",
+            background = true,
+        )
+        try {
+            withContext(budget) {
+                runs.background(child, budget) { emit ->
+                    subagentRequests++
+                    emit(AgentEvent.Usage(20, 5, 0, model = "fixture", providerName = "Fixture"))
+                    ToolResult(true, "complete")
+                }
+            }
+            val finished = runs.waitFor("session", "delegate", 5_000)
+            assertEquals(SubagentStatus.FAILED, finished?.status)
+        } finally {
+            runs.stopAllAndJoin()
+            scope.cancel()
+        }
+        assertEquals(1, subagentRequests)
+        val parentPaused = runCatching {
+            mockProviderRequest(budget, {
+                parentRequests++
+                flowOf(StreamEvent.Usage(10, 2))
+            })
+        }.exceptionOrNull()
+        assertTrue(parentPaused is TaskPaused)
+        assertEquals(0, parentRequests)
+    }
+
+    @Test fun `duplicate usage events are charged only once`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+        mockProviderRequest(budget, {
+            flowOf(StreamEvent.Usage(10, 2), StreamEvent.Usage(10, 2), StreamEvent.Done())
+        }, price = 0.02)
+        assertEquals(12L, budget.usage().first)
+        assertEquals(0.02, budget.usage().second, 0.000001)
+        assertFalse(budget.hasUnpricedUsage())
+    }
+
+    @Test fun `malformed usage payload blocks a cost-limited request`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+        val paused = runCatching {
+            mockProviderRequest(budget, { flowOf(StreamEvent.Usage(10, 2, valid = false)) })
+        }.exceptionOrNull()
+        assertTrue(paused is TaskPaused)
+        assertEquals(TaskBudget.COST_UNAVAILABLE_REASON, (paused as TaskPaused).reasonText)
+        assertTrue(budget.hasUnpricedUsage())
+    }
+
+    @Test fun `known usage remains usable under a cost cap`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(cost = 1.0), 0, 0.0, 0)
+        var requests = 0
+        repeat(2) {
+            mockProviderRequest(budget, {
+                requests++
+                flowOf(StreamEvent.Usage(10, 2))
+            }, price = 0.02)
+        }
+        assertEquals(2, requests)
+        assertEquals(24L, budget.usage().first)
+        assertEquals(0.04, budget.usage().second, 0.000001)
+    }
 
     @Test fun `confirmed subscription usage limit never retries or automatically continues`() = runBlocking {
         var requests = 0

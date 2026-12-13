@@ -71,6 +71,7 @@
     <string name="ui_access">"Доступ %1$s: %2$s"</string>
     <string name="ui_queued_extra69">"В очереди: %1$s"</string>
     <string name="ui_used_tokens_min">"Использовано: %1$s токенов · $%2$s · %3$s мин"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Использовано: %1$s токенов · стоимость неизвестна · %2$s мин"</string>
     <string name="ui_context_limits_extra71">"Контекст и ограничения"</string>
     <string name="ui_estimated_cost_extra72">"Примерная стоимость: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"Любая папка на телефоне или SD-карте. Выберите её во встроенном "</string>

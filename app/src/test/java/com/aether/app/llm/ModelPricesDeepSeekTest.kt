@@ -66,4 +66,25 @@ class ModelPricesDeepSeekTest {
             assertEquals(model, 1.20, cost.output, 0.0001)
         }
     }
+
+    @Test fun budgetEstimateDoesNotUseHeuristicForUnknownModels() {
+        assertNull(ModelPrices.estimateKnownAt("unlisted-fixture-model", 100, 20, atMillis = utc(19, 2)))
+        assertNotNull(ModelPrices.estimateKnownAt("gpt-4o", 100, 20, atMillis = utc(19, 2)))
+        assertNotNull(ModelPrices.estimateKnownAt("deepseek-v4.1-flash", 100, 20, atMillis = utc(19, 2)))
+    }
+
+    @Test fun budgetEstimateNeverBorrowsAnotherProvidersCatalogPrice() {
+        ModelsDev.replaceForTesting(mapOf("source" to mapOf(
+            "catalog-only-model" to ModelsDev.Entry(
+                reasoning = null, effortValues = null, budgetTokens = false, budgetMax = null, toggle = false,
+                cost = ModelsDev.ModelCost(input = 1.0, output = 2.0),
+            ),
+        )))
+        assertNotNull(ModelPrices.estimateKnownAt(
+            "catalog-only-model", 100, 20, providerKey = "source", atMillis = utc(19, 2),
+        ))
+        assertNull(ModelPrices.estimateKnownAt(
+            "catalog-only-model", 100, 20, providerKey = "other", atMillis = utc(19, 2),
+        ))
+    }
 }

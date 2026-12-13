@@ -99,6 +99,8 @@ class FallbackProvider(
             var failure: StreamEvent.Failure? = null
             var cause: Throwable? = null
             val key = keyFor(current)
+            var usageReported = false
+            val seenUsage = mutableSetOf<StreamEvent.Usage>()
             if (key.isBlank()) {
                 emit(StreamEvent.Failure("${current.name}: credentials are unavailable. Reconnect this provider.", retryable = false))
                 return@flow
@@ -133,13 +135,26 @@ class FallbackProvider(
                     }
                 }
             }.takeWhile { event ->
-                if (event is StreamEvent.Failure) { failure = event; false }
-                else {
-                    if (event.hasResponseOutput()) output = true
-                    emit(event)
-                    true
+                if (event.containsUsage()) usageReported = true
+                val filtered = event.withUniqueUsage(seenUsage)
+                when (filtered) {
+                    null -> true
+                    is StreamEvent.Failure -> { failure = filtered; false }
+                    else -> {
+                        if (filtered is StreamEvent.Usage && !filtered.valid)
+                            coroutineContext[TaskBudget]?.markUnpricedUsage()
+                        if (filtered.hasResponseOutput()) output = true
+                        emit(filtered)
+                        true
+                    }
                 }
             }.collect { }
+            if (!usageReported) {
+                coroutineContext[TaskBudget]?.let { budget ->
+                    budget.markUnpricedUsage()
+                    budget.check()
+                }
+            }
             val failed = failure ?: return@flow
             lastFailure = failed
             val kind = fallbackFailureKind(failed, cause)

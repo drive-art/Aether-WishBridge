@@ -3,6 +3,9 @@ package com.aether.app.agent
 import com.aether.app.llm.ProviderConfig
 import com.aether.app.llm.RequestOptions
 import com.aether.app.llm.StreamEvent
+import com.aether.app.llm.containsUsage
+import com.aether.app.llm.containsInvalidUsage
+import com.aether.app.llm.withUniqueUsage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
@@ -255,20 +258,32 @@ internal object StreamRetrier {
             var retryAfterSeconds: Long? = null
             var retryAllowed = true
             var cause: Throwable? = null
+            var usageReported = false
+            val seenUsage = mutableSetOf<StreamEvent.Usage>()
             try {
                 streamFor().stallGuard(stallTimeoutMs, firstOutputTimeoutMs).takeWhile { event ->
-                    when (event) {
+                    if (event.containsUsage()) usageReported = true
+                    val filtered = event.withUniqueUsage(seenUsage)
+                    when (filtered) {
+                        null -> Unit
                         is StreamEvent.Failure -> {
-                            failure = event.message
-                            failureCode = event.code
-                            failureKind = event.errorCode
-                            retryAfterSeconds = event.retryAfterSeconds
-                            retryAllowed = event.retryable != false
+                            failure = filtered.message
+                            failureCode = filtered.code
+                            failureKind = filtered.errorCode
+                            retryAfterSeconds = filtered.retryAfterSeconds
+                            retryAllowed = filtered.retryable != false
                         }
-                        else -> handleEvent(event)
+                        else -> {
+                            if (filtered.containsInvalidUsage())
+                                currentCoroutineContext()[TaskBudget]?.markUnpricedUsage()
+                            handleEvent(filtered)
+                            if (filtered.containsUsage()) currentCoroutineContext()[TaskBudget]?.check()
+                        }
                     }
                     event !is StreamEvent.Failure
                 }.collect { }
+            } catch (paused: TaskPaused) {
+                throw paused
             } catch (stall: StreamStalledException) {
                 // stallGuard: a silent gateway kept the socket open, treat
                 // like any transient failure so retries can kick in.
@@ -279,6 +294,13 @@ internal object StreamRetrier {
             } catch (e: Exception) {
                 cause = e
                 failure = e.message ?: e.javaClass.simpleName
+            }
+
+            if (!usageReported) {
+                currentCoroutineContext()[TaskBudget]?.let { budget ->
+                    budget.markUnpricedUsage()
+                    budget.check()
+                }
             }
 
             val freeRate = failureKind == com.aether.app.llm.AetherFreeLimit.RATE_CODE

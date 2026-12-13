@@ -309,10 +309,24 @@ class OpenAiCompatProvider(
                 ?: usage["cache_creation_tokens"]?.primitiveOrAbsent()?.intOrNull
                 ?: 0
             if (input != null || output != null) {
+                val countKeys = setOf(
+                    "prompt_tokens", "completion_tokens", "input_tokens", "output_tokens",
+                    "cached_tokens", "cache_read_input_tokens", "cache_read_tokens", "cached_prompt_tokens",
+                    "cached_tokens_count", "prompt_cache_hit_tokens", "cachedContentTokenCount",
+                    "prompt_cached_tokens", "cache_hit_tokens", "cache_creation_input_tokens",
+                    "cache_write_tokens", "cache_creation_tokens", "prompt_cache_write_tokens",
+                )
+                val rawCounts = usage.filterKeys { it in countKeys }.values +
+                    promptDetails.orEmpty().filterKeys { it in countKeys }.values
+                val valid = input != null && output != null && rawCounts.all {
+                    (it as? JsonPrimitive)?.takeUnless { primitive -> primitive.isString }?.intOrNull
+                        ?.let { count -> count >= 0 } == true
+                } && (cached ?: 0).toLong() + cacheWrite <= (input ?: 0)
                 println("AetherUsage: Parsed usage: input=$input, output=$output, cached=$cached, cacheWrite=$cacheWrite, raw=$usage")
                 events += StreamEvent.Usage(input ?: 0, output ?: 0, cached ?: 0, cacheWrite, cacheReported = cached != null,
                     reasoningTokens = (usage["completion_tokens_details"] ?: usage["output_tokens_details"])
-                        ?.jsonObjectOrAbsent()?.get("reasoning_tokens")?.primitiveOrAbsent()?.intOrNull)
+                        ?.jsonObjectOrAbsent()?.get("reasoning_tokens")?.primitiveOrAbsent()?.intOrNull,
+                    valid = valid)
             }
         }
 

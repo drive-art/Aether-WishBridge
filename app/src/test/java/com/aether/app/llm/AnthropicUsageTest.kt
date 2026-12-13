@@ -30,6 +30,14 @@ class AnthropicUsageTest {
         assertEquals(StreamEvent.Usage(100, 5, 0, 80, false), events.filterIsInstance<StreamEvent.Usage>().single())
     }
 
+    @Test fun `malformed usage counters are marked invalid`() = runBlocking {
+        val usage = stream(
+            """{"type":"message_start","message":{"usage":{"input_tokens":{} }}}""",
+            """{"type":"message_delta","usage":{"output_tokens":5}}""",
+        ).toList().filterIsInstance<StreamEvent.Usage>().single()
+        assertFalse(usage.valid)
+    }
+
     @Test fun `recollecting a request does not share mutable counters`() = runBlocking {
         val source = stream(
             """{"type":"message_start","message":{"usage":{"input_tokens":100,"cache_read_input_tokens":0}}}""",

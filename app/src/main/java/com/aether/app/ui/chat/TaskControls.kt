@@ -277,8 +277,17 @@ fun TaskSettingsSheet(
                             modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = !state.busy)
                         Text(uiContext.getString(R.string.ui_pauses_before_the_next_request_or_action),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (record.usedTokens > 0 || record.elapsedMs > 0) Text(
-                            uiContext.getString(R.string.ui_used_tokens_min, (record.usedTokens).toString(), ("%.4f".format(record.usedCost)).toString(), (record.elapsedMs / 60000).toString()),
+                        if (record.usedTokens > 0 || record.elapsedMs > 0 || record.hasUnpricedUsage) Text(
+                            if (record.hasUnpricedUsage) uiContext.getString(
+                                R.string.ui_used_tokens_min_unknown_cost,
+                                record.usedTokens.toString(),
+                                (record.elapsedMs / 60000).toString(),
+                            ) else uiContext.getString(
+                                R.string.ui_used_tokens_min,
+                                record.usedTokens.toString(),
+                                "%.4f".format(record.usedCost),
+                                (record.elapsedMs / 60000).toString(),
+                            ),
                             style = MaterialTheme.typography.labelMedium)
                         if (!valid) Text(uiContext.getString(R.string.ui_enter_a_positive_number_or_leave_blank), color = MaterialTheme.colorScheme.error)
 
@@ -401,7 +410,7 @@ private fun LimitMeters(record: com.aether.app.agent.TaskRecord, tokens: String,
     val meters = listOfNotNull(
         tokens.toLongOrNull()?.takeIf { it > 0 }?.let { Triple(uiContext.getString(R.string.ui_total_tokens), record.usedTokens.toFloat() / it,
             uiContext.getString(R.string.context_limit_used, com.aether.app.ui.common.formatTokenCount(record.usedTokens), com.aether.app.ui.common.formatTokenCount(it))) },
-        cost.toDoubleOrNull()?.takeIf { it > 0 }?.let { Triple(uiContext.getString(R.string.ui_estimated_cost_usd), (record.usedCost / it).toFloat(),
+        cost.toDoubleOrNull()?.takeIf { it > 0 && !record.hasUnpricedUsage }?.let { Triple(uiContext.getString(R.string.ui_estimated_cost_usd), (record.usedCost / it).toFloat(),
             uiContext.getString(R.string.context_limit_used, "$%.4f".format(record.usedCost), "$%.2f".format(it))) },
         minutes.toLongOrNull()?.takeIf { it > 0 }?.let { Triple(uiContext.getString(R.string.ui_active_time_minutes), record.elapsedMs / 60000f / it,
             uiContext.getString(R.string.context_limit_used, "${record.elapsedMs / 60000}", "$it")) },

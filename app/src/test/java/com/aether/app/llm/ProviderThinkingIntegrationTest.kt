@@ -163,6 +163,16 @@ class ProviderThinkingIntegrationTest {
         assertFalse(provider.serializeMessages(listOf(saved), c.copy(model = "gemini-2.5-flash")).toString().contains("sig-A"))
     }
 
+    @Test fun `Gemini malformed usage counts are marked invalid`() = runBlocking {
+        val c = config("gemini-2.5-flash", ProviderType.GEMINI, "https://generativelanguage.googleapis.com/v1beta")
+        val provider = GeminiProvider(client(
+            """{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}],
+                "usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":"many"}}"""), json)
+        val usage = provider.streamChat(c, "fixture", "sys", listOf(user), tools, RequestOptions())
+            .toList().filterIsInstance<StreamEvent.Usage>().single()
+        assertFalse(usage.valid)
+    }
+
     @Test fun `Responses preserves generic API reasoning and reads reasoning usage`() = runBlocking {
         val c = config("gpt-6.1-sol", ProviderType.OPENAI_RESPONSES, "https://api.openai.com/v1")
         val item = """{"type":"reasoning","id":"r1","encrypted_content":"opaque","summary":[]}"""

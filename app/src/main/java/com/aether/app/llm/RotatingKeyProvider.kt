@@ -1,10 +1,12 @@
 package com.aether.app.llm
 
+import com.aether.app.agent.TaskBudget
 import com.aether.app.core.ChatMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.takeWhile
+import kotlin.coroutines.coroutineContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -36,6 +38,8 @@ class RotatingKeyProvider(
                 debugKeySlot = (start + attempt) % enabled.size)
             var output = false
             var failure: StreamEvent.Failure? = null
+            var usageReported = false
+            val seenUsage = mutableSetOf<StreamEvent.Usage>()
             try {
                 delegate.streamChat(config, key.value, systemPrompt, messages, tools, attemptOptions)
                     .takeWhile { event ->
@@ -45,19 +49,38 @@ class RotatingKeyProvider(
                         if (failedAt >= 0) {
                             val before = batch.take(failedAt)
                             if (before.isNotEmpty()) {
-                                val prefix = if (before.size == 1) before.single() else StreamEvent.Batch(before)
+                                val unique = before.mapNotNull { item ->
+                                    if (item.containsUsage()) usageReported = true
+                                    item.withUniqueUsage(seenUsage)
+                                }
+                                val prefix = if (unique.size == 1) unique.single() else StreamEvent.Batch(unique)
                                 if (prefix.hasResponseOutput()) output = true
-                                emit(prefix)
+                                if (unique.isNotEmpty()) emit(prefix)
                             }
                             failure = batch[failedAt] as StreamEvent.Failure
                             false
-                        } else true
+                        } else {
+                            if (event.containsUsage()) usageReported = true
+                            val unique = event.withUniqueUsage(seenUsage)
+                            if (unique == null) true
+                            else {
+                                if (unique.containsInvalidUsage()) coroutineContext[TaskBudget]?.markUnpricedUsage()
+                                emit(unique)
+                                true
+                            }
+                        }
                     }.collect { event ->
                         if (event.hasResponseOutput()) output = true
                         emit(event)
                     }
             } catch (e: CancellationException) { throw e }
             catch (e: ApiException) { failure = StreamEvent.Failure(e.message.orEmpty(), e.code, e.errorCode) }
+            if (!usageReported) {
+                coroutineContext[TaskBudget]?.let { budget ->
+                    budget.markUnpricedUsage()
+                    budget.check()
+                }
+            }
             val rejected = failure ?: return@flow
             val canRotate = rejected.code in setOf(401, 402, 403, 429) ||
                 rejected.errorCode?.lowercase() in setOf("rate_limit_exceeded", "rate_limit_error", "insufficient_quota", "quota_exceeded", "resource_exhausted", "credit_balance_too_low")

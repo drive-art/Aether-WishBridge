@@ -32,6 +32,15 @@ class OpenAiResponsesProviderTest {
     }
 
     @Test
+    fun `malformed usage counters are marked invalid`() {
+        val usage = provider.parseEvent(
+            el("""{"type":"response.completed","response":{"usage":{"input_tokens":"many","output_tokens":5}}}"""),
+            linkedMapOf(),
+        ).filterIsInstance<StreamEvent.Usage>().single()
+        assertFalse(usage.valid)
+    }
+
+    @Test
     fun `request body is stateless with instructions and flattened tool schema`() {
         val body = provider.buildRequestBody(
             config = config,

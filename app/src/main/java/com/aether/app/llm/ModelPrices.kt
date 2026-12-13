@@ -55,24 +55,32 @@ object ModelPrices {
         "grok-beta" to Cost(5.0, 15.0, cacheRead = 0.25, cacheWrite = 1.0),
     )
 
-    fun costFor(model: String, providerKey: String? = null): Cost {
+    private fun knownCostFor(
+        model: String,
+        providerKey: String?,
+        allowOtherProviderCatalogMatches: Boolean,
+        allowPartialTableMatches: Boolean,
+    ): Cost? {
         if (com.aether.app.local.LocalModelCatalog.isLocal(model)) return Cost(0.0, 0.0, 0.0, 0.0)
-        // 1. Check live / cached ModelsDev catalog
-        ModelsDev.findCost(providerKey, model)?.let {
+        val catalogCost = if (allowOtherProviderCatalogMatches) ModelsDev.findCost(providerKey, model)
+            else ModelsDev.entry(providerKey, model)?.cost
+        catalogCost?.let {
             val cr = if (it.input > 0) (it.cacheRead / it.input) else 0.25
             val cw = if (it.input > 0) (it.cacheWrite / it.input) else 1.0
             return Cost(it.input, it.output, cr, cw)
         }
-
-        // 2. Check offline static table
         val normalized = model.lowercase().replace(":", "-").replace("/", "-")
-        val hit = table.firstOrNull { (prefix, _) ->
+        return table.firstOrNull { (prefix, _) ->
             val pNorm = prefix.lowercase().replace(":", "-").replace("/", "-")
-            normalized.contains(pNorm) || pNorm.contains(normalized)
+            normalized.contains(pNorm) || (allowPartialTableMatches && pNorm.contains(normalized))
         }?.second
-        if (hit != null) return hit
+    }
 
-        // 3. Fallback heuristic based on model name keywords
+    fun costFor(model: String, providerKey: String? = null): Cost {
+        knownCostFor(model, providerKey, allowOtherProviderCatalogMatches = true,
+            allowPartialTableMatches = true)?.let { return it }
+
+        val normalized = model.lowercase().replace(":", "-").replace("/", "-")
         return when {
             normalized.contains("free") ->
                 Cost(input = 0.0, output = 0.0, cacheRead = 0.0, cacheWrite = 0.0)
@@ -125,6 +133,26 @@ object ModelPrices {
     ): Double? {
         val base = estimate(model, totalInputTokens, outputTokens, cachedTokens, cacheWriteTokens, providerKey)
             ?: return null
+        return if (isDeepSeek(model) && deepSeekOffPeak(atMillis)) base * 0.5 else base
+    }
+
+    /** Strict estimate for budget enforcement; unknown models never receive heuristic prices. */
+    fun estimateKnownAt(
+        model: String,
+        totalInputTokens: Long,
+        outputTokens: Long,
+        cachedTokens: Long = 0,
+        cacheWriteTokens: Long = 0,
+        providerKey: String? = null,
+        atMillis: Long,
+    ): Double? {
+        val cost = knownCostFor(model, providerKey, allowOtherProviderCatalogMatches = false,
+            allowPartialTableMatches = false) ?: return null
+        val uncached = (totalInputTokens - cachedTokens - cacheWriteTokens).coerceAtLeast(0)
+        val base = (uncached / 1_000_000.0 * cost.input) +
+            (cachedTokens / 1_000_000.0 * cost.input * cost.cacheRead) +
+            (cacheWriteTokens / 1_000_000.0 * cost.input * cost.cacheWrite) +
+            (outputTokens / 1_000_000.0 * cost.output)
         return if (isDeepSeek(model) && deepSeekOffPeak(atMillis)) base * 0.5 else base
     }
 

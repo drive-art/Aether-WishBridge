@@ -274,18 +274,27 @@ class RunManager(
             when (event) {
                 is AgentEvent.SubagentMessageCommitted -> sessions.addMessage(run.sessionId, event.message, run.turnId)
                 is AgentEvent.Usage -> {
-                    val price = if (event.providerName.startsWith("ChatGPT · ")) null else com.aether.app.llm.ModelPrices.estimateAt(
+                    val price = if (event.providerName.startsWith("ChatGPT · ")) null else com.aether.app.llm.ModelPrices.estimateKnownAt(
                         model = event.model, totalInputTokens = event.inputTokens.toLong(), outputTokens = event.outputTokens.toLong(),
                         cachedTokens = event.cachedInputTokens.toLong(), cacheWriteTokens = event.cacheWriteTokens.toLong(),
                         providerKey = event.providerKey, atMillis = System.currentTimeMillis())
                     kotlin.coroutines.coroutineContext[TaskBudget]?.let { budget ->
                         budget.add(event.inputTokens, event.outputTokens, price)
                         val usage = budget.usage()
-                        controls.update(run.sessionId) {
-                            if (it.turnId != run.turnId) it else it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third)
+                        val hasUnpricedUsage = budget.hasUnpricedUsage()
+                        val costLimitBlocked = budget.costLimitBlocked()
+                        controls.update(run.sessionId) { saved ->
+                            if (saved.turnId != run.turnId) saved else saved.copy(
+                                usedTokens = usage.first,
+                                usedCost = usage.second,
+                                elapsedMs = usage.third,
+                                hasUnpricedUsage = hasUnpricedUsage,
+                                reason = if (costLimitBlocked) TaskBudget.COST_UNAVAILABLE_REASON else saved.reason,
+                            )
                         }
                     }
                     handleEvent(run.sessionId, event, run.turnId)
+                    kotlin.coroutines.coroutineContext[TaskBudget]?.check()
                 }
                 is AgentEvent.ProviderUsed -> controls.update(run.sessionId) { it.copy(usedProviderIds = it.usedProviderIds + event.providerId) }
                 is AgentEvent.SubagentStep -> if (mainRunningSessionIds.value.isEmpty()) RuntimeNotifier.update("${run.name}: ${event.line.take(120)}")
@@ -571,9 +580,23 @@ class RunManager(
             usedTokens = if (resume || subagentContinuation || goalContinuation) it.usedTokens else 0,
             usedCost = if (resume || subagentContinuation || goalContinuation) it.usedCost else 0.0,
             elapsedMs = if (resume || subagentContinuation || goalContinuation) it.elapsedMs else 0,
+            hasUnpricedUsage = if (resume || subagentContinuation || goalContinuation) it.hasUnpricedUsage else false,
             autoContinueAttempts = if (resume) it.autoContinueAttempts else 0,
         ) }
-        val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs)
+        val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs,
+            previouslyUnpricedUsage = record.hasUnpricedUsage,
+            onUnpricedUsage = { current ->
+                val usage = current.usage()
+                controls.update(sid) { saved ->
+                    if (saved.turnId != turnId) saved else saved.copy(
+                        usedTokens = usage.first,
+                        usedCost = usage.second,
+                        elapsedMs = usage.third,
+                        hasUnpricedUsage = true,
+                        reason = if (current.costLimitBlocked()) TaskBudget.COST_UNAVAILABLE_REASON else saved.reason,
+                    )
+                }
+            })
         synchronized(lock) {
             turnIds[sid] = turnId
             // Confirm everything means every action asks, so saved approvals stay out of those runs.
@@ -724,7 +747,7 @@ class RunManager(
                         if (event is AgentEvent.Finished) finishedNormally = event.reason == null
                         if (event is AgentEvent.Error) recoverableInterruption = event.recoverable
                         if (event is AgentEvent.Usage) {
-                            val price = if (event.providerName.startsWith("ChatGPT · ")) null else com.aether.app.llm.ModelPrices.estimateAt(
+                            val price = if (event.providerName.startsWith("ChatGPT · ")) null else com.aether.app.llm.ModelPrices.estimateKnownAt(
                                 model = event.model, totalInputTokens = event.inputTokens.toLong(),
                                 outputTokens = event.outputTokens.toLong(), cachedTokens = event.cachedInputTokens.toLong(),
                                 cacheWriteTokens = event.cacheWriteTokens.toLong(),
@@ -732,8 +755,17 @@ class RunManager(
                                 atMillis = System.currentTimeMillis(),
                             )
                             budget.add(event.inputTokens, event.outputTokens, price)
-                            if (record.limits.cost > 0 && price == null) {
-                                controls.update(sid) { it.copy(reason = "Cost unavailable for this model") }
+                            val usage = budget.usage()
+                            val hasUnpricedUsage = budget.hasUnpricedUsage()
+                            val costLimitBlocked = budget.costLimitBlocked()
+                            controls.update(sid) { saved ->
+                                saved.copy(
+                                    usedTokens = usage.first,
+                                    usedCost = usage.second,
+                                    elapsedMs = usage.third,
+                                    hasUnpricedUsage = hasUnpricedUsage,
+                                    reason = if (costLimitBlocked) TaskBudget.COST_UNAVAILABLE_REASON else saved.reason,
+                                )
                             }
                         }
                         handleEvent(sid, event)
@@ -741,6 +773,7 @@ class RunManager(
                             val usage = budget.usage()
                             controls.update(sid) { it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third) }
                         }
+                        if (event is AgentEvent.Usage) budget.check()
                     },
                 ).collect { }
                 completed = finishedNormally && live.value.error == null
@@ -766,7 +799,8 @@ class RunManager(
                 }.onFailure { live.update { it.copy(error = "Could not save the remote run outcome. Open this chat to review its results.") } }
                 runCatching { controls.update(sid) { it.copy(status = if (completed || cancelled) "idle" else "paused", completed = completed,
                     reason = if (completed || cancelled) null else it.reason ?: live.value.error ?: "Task interrupted",
-                    usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third) } }
+                    usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third,
+                    hasUnpricedUsage = budget.hasUnpricedUsage()) } }
                     .onFailure { failure -> live.update { it.copy(error = "Could not save progress: ${failure.message}") } }
                 RuntimeNotifier.setSessionPrompts(sid, emptyList())
                 val planText = if (mode == AgentMode.PLAN && completed) {
@@ -845,7 +879,8 @@ class RunManager(
                         else -> try {
                             val saved = controls.flow(sid).value
                             val continuing = action is RunFollowUps.Action.Continue
-                            if (continuing) TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs).check()
+                            if (continuing) TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs,
+                                previouslyUnpricedUsage = saved.hasUnpricedUsage).check()
                             val prompt = (action as? RunFollowUps.Action.Send)?.prompt
                             startRunLocked(sid, prompt?.text.orEmpty(), emptyList(), saved.provider ?: runConfig, apiKey,
                                 settings.settings.first().permissionMode, mode, maxOutputTokens,
@@ -1423,7 +1458,8 @@ class RunManager(
         val saved = controls.flow(sessionId).value
         check(saved.resumable) { "No interrupted task to resume" }
         val config = saved.provider ?: error("Saved provider is unavailable")
-        TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs).check()
+        TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs,
+            previouslyUnpricedUsage = saved.hasUnpricedUsage).check()
         val fs = workspace.forSession(sessionId)
         require(fs.displayPath == saved.workspacePath) { "The original workspace has changed" }
         startRun(sessionId, "", emptyList(), config, apiKey, settings.settings.first().permissionMode,
@@ -1833,7 +1869,8 @@ class RunManager(
                         else finish(GoalState.Status.LIMIT, judged.reason, "Goal stopped after ${current.turnLimit} turns: ${judged.reason}", ok = false)
                     val saved = controls.flow(sid).value
                     try {
-                        TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs).check()
+                        TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs,
+                            previouslyUnpricedUsage = saved.hasUnpricedUsage).check()
                         // The user's own improvement list comes before the check's suggestion, one per pass.
                         val queued = current.improveQueue.firstOrNull().takeIf { judged.outcome == GoalVerdict.Outcome.IMPROVE }
                         val step = if (queued == null) judged else judged.copy(next = queued)

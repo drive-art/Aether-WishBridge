@@ -59,7 +59,7 @@ class OpenAiCompatParsingTest {
             "choices":[{"finish_reason":{},"delta":{"content":[{"type":"text","text":{}},{"type":"text","text":"Hi"}],
             "tool_calls":[{"index":{},"id":{},"function":{"name":{},"arguments":""}},
                           {"index":1,"id":"valid","function":{"name":"list_dir","arguments":"{}"}}]}}]}""")
-        assertEquals(StreamEvent.Usage(0, 12), events.filterIsInstance<StreamEvent.Usage>().single())
+        assertEquals(StreamEvent.Usage(0, 12, valid = false), events.filterIsInstance<StreamEvent.Usage>().single())
         assertEquals(StreamEvent.TextDelta("Hi"), events.filterIsInstance<StreamEvent.TextDelta>().single())
         assertFalse(events.any { it is StreamEvent.Done })
         assertEquals("list_dir", provider.drainAccumulated(acc).single().name)
@@ -108,6 +108,14 @@ class OpenAiCompatParsingTest {
         assertEquals("""{"cmd":"ls"}""", ready.call.argumentsJson)
         assertEquals("tool_calls", (final[2] as StreamEvent.Done).finishReason)
         assertTrue("accumulator must be drained", acc.isEmpty())
+    }
+
+    @Test
+    fun `usage with malformed cache counts is marked invalid`() {
+        val usage = parse("""{"usage":{"prompt_tokens":100,"completion_tokens":20,
+            "prompt_tokens_details":{"cached_tokens":"unknown"}}}""")
+            .filterIsInstance<StreamEvent.Usage>().single()
+        assertFalse(usage.valid)
     }
 
     @Test

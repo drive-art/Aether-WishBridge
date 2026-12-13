@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
@@ -59,6 +60,10 @@ class GeminiProvider(
         var outputTokens = 0
         var cachedTokens = 0
         var cacheReported = false
+        var usageValid = true
+        var inputUsageReported = false
+        var candidateUsageReported = false
+        var thoughtUsageReported = false
         var finishReason: String? = null
 
         return flow {
@@ -76,11 +81,16 @@ class GeminiProvider(
                     }
 
                 chunk["usageMetadata"]?.jsonObjectOrAbsent()?.let { usage ->
-                    inputTokens = usage["promptTokenCount"]?.jsonPrimitive?.intOrNull ?: inputTokens
-                    outputTokens = usage["candidatesTokenCount"]?.jsonPrimitive?.intOrNull ?: outputTokens
-                    thoughtTokens = usage["thoughtsTokenCount"]?.jsonPrimitive?.intOrNull ?: thoughtTokens
-                    cacheReported = cacheReported || usage["cachedContentTokenCount"]?.jsonPrimitive?.intOrNull != null
-                    cachedTokens = usage["cachedContentTokenCount"]?.jsonPrimitive?.intOrNull ?: cachedTokens
+                    fun readCount(key: String, onValue: (Int) -> Unit) {
+                        val raw = usage[key] ?: return
+                        val primitive = raw as? JsonPrimitive
+                        val count = primitive?.takeUnless { it.isString }?.intOrNull
+                        if (count == null || count < 0) usageValid = false else onValue(count)
+                    }
+                    readCount("promptTokenCount") { inputTokens = it; inputUsageReported = true }
+                    readCount("candidatesTokenCount") { outputTokens = it; candidateUsageReported = true }
+                    readCount("thoughtsTokenCount") { thoughtTokens = it; thoughtUsageReported = true }
+                    readCount("cachedContentTokenCount") { cachedTokens = it; cacheReported = true }
                 }
 
                 val candidate = chunk["candidates"]?.jsonArrayOrAbsent()?.firstOrNull()?.jsonObjectOrAbsent()
@@ -122,8 +132,11 @@ class GeminiProvider(
             }
 
             if (inputTokens > 0) {
-                emit(StreamEvent.Usage(inputTokens, outputTokens + (thoughtTokens ?: 0), cachedTokens,
-                    cacheReported = cacheReported, reasoningTokens = thoughtTokens))
+                val totalOutput = outputTokens.toLong() + (thoughtTokens ?: 0)
+                emit(StreamEvent.Usage(inputTokens, totalOutput.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), cachedTokens,
+                    cacheReported = cacheReported, reasoningTokens = thoughtTokens,
+                    valid = usageValid && inputUsageReported && (candidateUsageReported || thoughtUsageReported) &&
+                        totalOutput <= Int.MAX_VALUE && cachedTokens <= inputTokens))
             }
             if (nativeParts.isNotEmpty()) emit(StreamEvent.ResponseState(
                 com.aether.app.core.ProviderMessageState.of(config, "gemini", nativeParts)))

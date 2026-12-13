@@ -148,6 +148,7 @@ sealed interface StreamEvent {
         val cacheWriteTokens: Int = 0,
         val cacheReported: Boolean = false,
         val reasoningTokens: Int? = null,
+        val valid: Boolean = true,
     ) : StreamEvent
     /** [code] is the provider's error status, even when the SSE HTTP response is 200. */
     data class Failure(val message: String, val code: Int? = null, val errorCode: String? = null,
@@ -163,6 +164,25 @@ sealed interface StreamEvent {
      * "MAX_TOKENS", or null when the server never reported one.
      */
     data class Done(val finishReason: String? = null) : StreamEvent
+}
+
+internal fun StreamEvent.containsUsage(): Boolean = when (this) {
+    is StreamEvent.Usage -> true
+    is StreamEvent.Batch -> events.any { it.containsUsage() }
+    else -> false
+}
+
+internal fun StreamEvent.containsInvalidUsage(): Boolean = when (this) {
+    is StreamEvent.Usage -> !valid
+    is StreamEvent.Batch -> events.any { it.containsInvalidUsage() }
+    else -> false
+}
+
+internal fun StreamEvent.withUniqueUsage(seen: MutableSet<StreamEvent.Usage>): StreamEvent? = when (this) {
+    is StreamEvent.Usage -> takeIf { seen.add(it) }
+    is StreamEvent.Batch -> events.mapNotNull { it.withUniqueUsage(seen) }
+        .takeIf { it.isNotEmpty() }?.let { copy(events = it) }
+    else -> this
 }
 
 class ApiException(val code: Int, message: String, retryAfterSecondsHeader: Long? = null) :
