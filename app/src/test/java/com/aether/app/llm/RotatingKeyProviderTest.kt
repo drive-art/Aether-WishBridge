@@ -21,6 +21,32 @@ class RotatingKeyProviderTest {
         assertEquals(saved, pool())
     }
 
+    @Test fun textDeltaAndUsageAreEmittedExactlyOnce() = runBlocking {
+        val rotating = RotatingKeyProvider(provider { key ->
+            emit(StreamEvent.TextDelta("OK"))
+            emit(StreamEvent.Usage(3, 4))
+            emit(StreamEvent.Done())
+        }, { pool(false) })
+        val events = rotating.streamChat(config, "ignored", "", emptyList(), emptyList(), RequestOptions()).toList()
+        assertEquals(listOf("OK"), events.filterIsInstance<StreamEvent.TextDelta>().map { it.text })
+        assertEquals(listOf(StreamEvent.Usage(3, 4)), events.filterIsInstance<StreamEvent.Usage>())
+        assertEquals(1, events.filterIsInstance<StreamEvent.Done>().size)
+    }
+
+    @Test fun batchedTextAndUsageAreEmittedExactlyOnceAndDuplicateUsageIsDropped() = runBlocking {
+        val usage = StreamEvent.Usage(3, 4)
+        val rotating = RotatingKeyProvider(provider { key ->
+            emit(StreamEvent.Batch(listOf(StreamEvent.TextDelta("OK"), usage)))
+            emit(usage)
+            emit(StreamEvent.Done())
+        }, { pool(false) })
+        val events = rotating.streamChat(config, "ignored", "", emptyList(), emptyList(), RequestOptions()).toList()
+        val flat = events.flatMap { if (it is StreamEvent.Batch) it.events else listOf(it) }
+        assertEquals(listOf("OK"), flat.filterIsInstance<StreamEvent.TextDelta>().map { it.text })
+        assertEquals(listOf(usage), flat.filterIsInstance<StreamEvent.Usage>())
+        assertEquals(1, events.filterIsInstance<StreamEvent.Batch>().size)
+    }
+
     @Test fun authenticationAndRateLimitsCanRecoverBeforeAnyResponseOutput() = runBlocking {
         for (status in listOf(401, 402, 403, 429)) {
             val keys = mutableListOf<String>()

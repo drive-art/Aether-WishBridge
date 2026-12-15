@@ -59,19 +59,16 @@ class RotatingKeyProvider(
                             }
                             failure = batch[failedAt] as StreamEvent.Failure
                             false
-                        } else {
-                            if (event.containsUsage()) usageReported = true
-                            val unique = event.withUniqueUsage(seenUsage)
-                            if (unique == null) true
-                            else {
-                                if (unique.containsInvalidUsage()) coroutineContext[TaskBudget]?.markUnpricedUsage()
-                                emit(unique)
-                                true
-                            }
-                        }
+                        } else true
                     }.collect { event ->
-                        if (event.hasResponseOutput()) output = true
-                        emit(event)
+                        // Emit exactly once, here in collect. The takeWhile predicate above
+                        // must stay side-effect free for events it lets through: emitting
+                        // there as well duplicated every event (e.g. TextDelta "OK" -> "OKOK").
+                        val unique = event.withUniqueUsage(seenUsage) ?: return@collect
+                        if (unique.containsUsage()) usageReported = true
+                        if (unique.containsInvalidUsage()) coroutineContext[TaskBudget]?.markUnpricedUsage()
+                        if (unique.hasResponseOutput()) output = true
+                        emit(unique)
                     }
             } catch (e: CancellationException) { throw e }
             catch (e: ApiException) { failure = StreamEvent.Failure(e.message.orEmpty(), e.code, e.errorCode) }
