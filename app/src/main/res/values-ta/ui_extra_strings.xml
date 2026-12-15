@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s அணுகல்: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s வரிசையில் நிற்கிறது"</string>
     <string name="ui_used_tokens_min">"பயன்படுத்தப்பட்டது: %1$s டோக்கன்கள் · $%2$s · %3$s நிமிடம்"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"பயன்படுத்தப்பட்டது: %1$s டோக்கன்கள் · செலவு கிடைக்கவில்லை · %2$s நிமிடம்"</string>
     <string name="ui_context_limits_extra71">"சூழல்/வரம்புகள்"</string>
     <string name="ui_estimated_cost_extra72">"மதிப்பிடப்பட்ட விலை: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"இந்த ஃபோன் அல்லது SD கார்டில் உள்ள ஏதேனும் கோப்புறை. உள்ளமைவில் அதைத் தேர்ந்தெடுக்கவும் "</string>

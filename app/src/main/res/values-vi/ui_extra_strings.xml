@@ -71,6 +71,7 @@
     <string name="ui_access">"Truy cập %1$s: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s đã xếp hàng"</string>
     <string name="ui_used_tokens_min">"Đã sử dụng: %1$s token · $%2$s · %3$s phút"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Đã sử dụng: %1$s token · chi phí không khả dụng · %2$s phút"</string>
     <string name="ui_context_limits_extra71">"Bối cảnh/giới hạn"</string>
     <string name="ui_estimated_cost_extra72">"Chi phí ước tính: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"Bất kỳ thư mục nào trên điện thoại hoặc thẻ SD này. Chọn nó trong phần tích hợp sẵn "</string>

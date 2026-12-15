@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s-Zugriff: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s in Warteschlange"</string>
     <string name="ui_used_tokens_min">"Verwendet: %1$s Tokens · $%2$s · %3$s Min"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Verwendet: %1$s Tokens · Kosten nicht verfügbar · %2$s Min"</string>
     <string name="ui_context_limits_extra71">"Kontext/Limits"</string>
     <string name="ui_estimated_cost_extra72">"Geschätzte Kosten: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"Jeder Ordner auf diesem Telefon oder der SD-Karte. Wähle ihn im integrierten "</string>

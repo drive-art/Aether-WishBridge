@@ -71,6 +71,7 @@
     <string name="ui_access">"Accès %1$s : %2$s"</string>
     <string name="ui_queued_extra69">"%1$s en file d\'attente"</string>
     <string name="ui_used_tokens_min">"Utilisé : jetons %1$s · $%2$s · %3$s min"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Utilisé : jetons %1$s · coût indisponible · %2$s min"</string>
     <string name="ui_context_limits_extra71">"Contexte/limites"</string>
     <string name="ui_estimated_cost_extra72">"Coût estimé : %1$s $"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"N\'importe quel dossier sur ce téléphone ou sur la carte SD. Choisissez-le dans le "</string>

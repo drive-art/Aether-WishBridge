@@ -71,6 +71,7 @@
     <string name="ui_access">"دسترسی %1$s: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s در صف انتظار"</string>
     <string name="ui_used_tokens_min">"مصرفی: %1$s توکن · %2$s$ · %3$s دقیقه"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"مصرفی: %1$s توکن · هزینه در دسترس نیست · %2$s دقیقه"</string>
     <string name="ui_context_limits_extra71">"زمینه و محدودیت‌ها"</string>
     <string name="ui_estimated_cost_extra72">"هزینه تخمینی: %1$s$"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"هر پوشه‌ای در این گوشی یا کارت حافظه. آن را در "</string>

@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s アクセス: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s がキューに入りました"</string>
     <string name="ui_used_tokens_min">"使用済み: %1$s トークン · $%2$s · %3$s 分"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"使用済み: %1$s トークン · コストは利用できません · %2$s 分"</string>
     <string name="ui_context_limits_extra71">"コンテキスト/制限"</string>
     <string name="ui_estimated_cost_extra72">"推定コスト: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"このスマートフォンまたはSDカード上の任意のフォルダ。内蔵 "</string>

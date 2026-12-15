@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s অ্যাক্সেস: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s সারিবদ্ধ"</string>
     <string name="ui_used_tokens_min">"ব্যবহৃত: %1$s টোকেন · $%2$s · %3$s মিনিট"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"ব্যবহৃত: %1$s টোকেন · খরচ পাওয়া যায়নি · %2$s মিনিট"</string>
     <string name="ui_context_limits_extra71">"প্রসঙ্গ/সীমা"</string>
     <string name="ui_estimated_cost_extra72">"আনুমানিক খরচ: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"এই ফোন বা এসডি কার্ডের যেকোনো ফোল্ডার। অন্তর্নির্মিত মধ্যে এটি বাছাই "</string>

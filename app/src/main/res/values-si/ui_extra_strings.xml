@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s ප් රවේශය : %2$s"</string>
     <string name="ui_queued_extra69">"%1$s කවදාහරි"</string>
     <string name="ui_used_tokens_min">"භාවිතා කිරීම : %1$s ටොකන් · $%2$s · %3$s මාන"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"භාවිතා කිරීම : %1$s ටොකන් · පිරිවැය ලබාගත නොහැක · %2$s මාන"</string>
     <string name="ui_context_limits_extra71">"සන්දර්භය/සීමා"</string>
     <string name="ui_estimated_cost_extra72">"අනුපාත වියදම: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"මෙම දුරකථනයේ ඕනෑම ෆෝල්ඩරය හෝ SD කාඩ්පත.In Built-In එය තෝරා ගන්න "</string>

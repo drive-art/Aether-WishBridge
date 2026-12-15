@@ -71,6 +71,7 @@
     <string name="ui_access">"การเข้าถึง %1$s: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s เข้าคิวแล้ว"</string>
     <string name="ui_used_tokens_min">"ใช้แล้ว: โทเค็น %1$s · $%2$s · %3$s ขั้นต่ำ"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"ใช้แล้ว: โทเค็น %1$s · ไม่ทราบค่าใช้จ่าย · %2$s ขั้นต่ำ"</string>
     <string name="ui_context_limits_extra71">"บริบท/ข้อจำกัด"</string>
     <string name="ui_estimated_cost_extra72">"ราคาโดยประมาณ: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"โฟลเดอร์ใดก็ได้ในโทรศัพท์หรือการ์ด SD นี้ เลือกมันในตัว "</string>

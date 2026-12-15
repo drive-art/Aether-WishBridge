@@ -71,6 +71,7 @@
     <string name="ui_access">"Akses %1$s: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s beratur"</string>
     <string name="ui_used_tokens_min">"Digunakan: token %1$s · $%2$s · %3$s min"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Digunakan: token %1$s · kos tidak tersedia · %2$s min"</string>
     <string name="ui_context_limits_extra71">"Konteks/had"</string>
     <string name="ui_estimated_cost_extra72">"Anggaran kos: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"Mana-mana folder pada telefon atau kad SD ini. Pilihnya dalam terbina dalam "</string>

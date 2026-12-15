@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s 액세스: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s 대기 중"</string>
     <string name="ui_used_tokens_min">"사용: %1$s 토큰 · $%2$s · 최소 %3$s"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"사용: %1$s 토큰 · 비용 정보 없음 · 최소 %2$s"</string>
     <string name="ui_context_limits_extra71">"상황/한계"</string>
     <string name="ui_estimated_cost_extra72">"예상 비용: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"이 휴대전화나 SD 카드에 있는 모든 폴더입니다. 내장에서 선택하세요 "</string>

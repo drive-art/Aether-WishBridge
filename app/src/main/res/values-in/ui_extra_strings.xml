@@ -71,6 +71,7 @@
     <string name="ui_access">"Akses %1$s: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s dalam antrean"</string>
     <string name="ui_used_tokens_min">"Terpakai: %1$s token · $%2$s · %3$s menit"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Terpakai: %1$s token · biaya tidak tersedia · %2$s menit"</string>
     <string name="ui_context_limits_extra71">"Konteks/batas"</string>
     <string name="ui_estimated_cost_extra72">"Perkiraan biaya: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"Folder mana pun di ponsel atau kartu SD ini. Pilih melalui "</string>

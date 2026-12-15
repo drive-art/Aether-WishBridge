@@ -71,6 +71,7 @@
     <string name="ui_access">"وصول %1$s: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s في الانتظار"</string>
     <string name="ui_used_tokens_min">"المستهلك: %1$s رمز · $%2$s · %3$s دقيقة"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"المستهلك: %1$s رمز · التكلفة غير متاحة · %2$s دقيقة"</string>
     <string name="ui_context_limits_extra71">"السياق والحدود"</string>
     <string name="ui_estimated_cost_extra72">"التكلفة التقديرية: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"أي مجلد على هذا الهاتف أو بطاقة SD. اختره في "</string>

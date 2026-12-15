@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s 的訪問許可權：%2$s"</string>
     <string name="ui_queued_extra69">"%1$s 條排隊訊息"</string>
     <string name="ui_used_tokens_min">"已用：%1$s 個 Token · $%2$s · %3$s 分鐘"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"已用：%1$s 個 Token · 無法取得費用 · %2$s 分鐘"</string>
     <string name="ui_context_limits_extra71">"上下文和限制"</string>
     <string name="ui_estimated_cost_extra72">"預計費用：$%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"此手機或 SD 卡上的任意資料夾。使用內建"</string>

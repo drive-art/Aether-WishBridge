@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s erişimi: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s sıraya alındı"</string>
     <string name="ui_used_tokens_min">"Kullanılan: %1$s jetonları · $%2$s · %3$s dk."</string>
+    <string name="ui_used_tokens_min_unknown_cost">"Kullanılan: %1$s jetonları · maliyet kullanılamıyor · %2$s dk."</string>
     <string name="ui_context_limits_extra71">"Bağlam/sınırlamalar"</string>
     <string name="ui_estimated_cost_extra72">"Tahmini maliyet: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"Bu telefondaki veya SD karttaki herhangi bir klasör. Yerleşik olarak seçin "</string>

@@ -71,6 +71,7 @@
     <string name="ui_access">"%1$s पहुंच: %2$s"</string>
     <string name="ui_queued_extra69">"%1$s पंक्तिबद्ध"</string>
     <string name="ui_used_tokens_min">"प्रयुक्त: %1$s टोकन · $%2$s · %3$s मिनट"</string>
+    <string name="ui_used_tokens_min_unknown_cost">"प्रयुक्त: %1$s टोकन · लागत उपलब्ध नहीं · %2$s मिनट"</string>
     <string name="ui_context_limits_extra71">"प्रसंग/सीमाएँ"</string>
     <string name="ui_estimated_cost_extra72">"अनुमानित लागत: $%1$s"</string>
     <string name="ui_any_folder_on_this_phone_or_sd">"इस फ़ोन या SD कार्ड पर कोई भी फ़ोल्डर. इसे बिल्ट-इन में चुनें "</string>
