@@ -165,9 +165,11 @@ class ProviderThinkingIntegrationTest {
 
     @Test fun `Gemini malformed usage counts are marked invalid`() = runBlocking {
         val c = config("gemini-2.5-flash", ProviderType.GEMINI, "https://generativelanguage.googleapis.com/v1beta")
+        // Keep the fixture on one physical line: client() prefixes the whole
+        // event with "data: ", and the SSE parser skips lines without that
+        // prefix, so a wrapped JSON line would be dropped before parsing.
         val provider = GeminiProvider(client(
-            """{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}],
-                "usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":"many"}}"""), json)
+            """{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":"many"}}"""), json)
         val usage = provider.streamChat(c, "fixture", "sys", listOf(user), tools, RequestOptions())
             .toList().filterIsInstance<StreamEvent.Usage>().single()
         assertFalse(usage.valid)
