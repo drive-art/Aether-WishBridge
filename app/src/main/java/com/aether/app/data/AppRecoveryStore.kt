@@ -16,11 +16,18 @@ import java.io.File
  * только его копия (нет дублирующего флага telegram_bot_enabled).
  * Состояние текущей задачи живёт в TaskControlStore (файлы task-controls/*.json),
  * где статус "running" при потере процесса автоматически становится "interrupted".
+ *
+ * Определение падения: при старте процесса пишется session_started_at + last_alive.
+ * Каждые 30 секунд last_alive обновляется. Если при следующем старте
+ * session_started_at старой сессии > 0, а last_alive <= session_started_at,
+ * значит процесс умер между стартом и первым обновлением last_alive — это падение.
  */
 @Serializable
 data class AppRecoveryState(
-    /** true, если прошлый запуск завершился нормально (записывается при уходе в фон). */
-    val shutdown_clean: Boolean = false,
+    /** Время начала текущей сессии процесса (epoch ms). */
+    val session_started_at: Long = 0,
+    /** Последнее обновление "я живой" (epoch ms), обновляется каждые 30 с. */
+    val last_alive: Long = 0,
     val active_provider_id: String? = null,
     val active_model: String? = null,
     val permission_mode: String? = null,

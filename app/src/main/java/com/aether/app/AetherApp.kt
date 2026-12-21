@@ -24,6 +24,7 @@ import com.aether.app.tools.ToolRegistry
 import com.aether.app.workspace.WorkspaceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -63,12 +64,6 @@ class AetherApp : Application() {
         super.onTrimMemory(level)
         if (::container.isInitialized && level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
             memoryScope.launch { container.localModels.releaseCachedModel() }
-        }
-        // Нормальный уход в фон: следующий старт будет чистым.
-        if (::container.isInitialized && level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-            memoryScope.launch {
-                runCatching { container.saveRecoveryState { it.copy(shutdown_clean = true) } }
-            }
         }
     }
     override fun onLowMemory() {
@@ -603,14 +598,27 @@ class AppContainer(val appContext: Context) {
 
         // ------------------------------------------------------------------
         // Recovery state: загружаем при старте, увеличиваем start_count,
-        // помечаем shutdown_clean = false (этот запуск может быть нечистым).
-        // При нормальном уходе в фон флаг будет установлен в true
-        // (AetherApp.onTrimMemory). Сохраняем при каждом изменении настроек
-        // и Telegram, чтобы падение не стерло состояние.
+        // пишем session_started_at + last_alive. Падение определяем по
+        // оборвавшейся сессии: если session_started_at > 0, а last_alive
+        // <= session_started_at, процесс умер между стартом и первым
+        // обновлением last_alive.
+        // Сохраняем при каждом изменении настроек и Telegram.
         // ------------------------------------------------------------------
-        // Старт процесса: инкремент start_count, флаг нечистого завершения.
+        // Старт процесса: инкремент start_count, новая сессия.
         kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            saveRecoveryState { it.copy(start_count = it.start_count + 1, shutdown_clean = false) }
+            val now = System.currentTimeMillis()
+            saveRecoveryState { it.copy(start_count = it.start_count + 1, session_started_at = now, last_alive = now) }
+        }
+
+        // Периодическое обновление last_alive — пока процесс жив, обновляем каждые 30 с.
+        kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            while (true) {
+                delay(30_000)
+                runCatching {
+                    val now = System.currentTimeMillis()
+                    saveRecoveryState { it.copy(last_alive = now) }
+                }
+            }
         }
 
         // Настройки: модель, провайдер, режим работы агента.
