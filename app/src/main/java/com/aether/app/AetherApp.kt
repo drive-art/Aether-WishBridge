@@ -8,6 +8,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.room.Room
 import com.aether.app.agent.AgentEngine
 import com.aether.app.agent.TodoStore
+import com.aether.app.data.AppRecoveryState
+import com.aether.app.data.AppRecoveryStore
 import com.aether.app.data.ChatBackupManager
 import com.aether.app.data.CheckpointStore
 import com.aether.app.data.ImageStore
@@ -62,6 +64,12 @@ class AetherApp : Application() {
         if (::container.isInitialized && level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
             memoryScope.launch { container.localModels.releaseCachedModel() }
         }
+        // Нормальный уход в фон: следующий старт будет чистым.
+        if (::container.isInitialized && level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            memoryScope.launch {
+                runCatching { container.saveRecoveryState { it.copy(shutdown_clean = true) } }
+            }
+        }
     }
     override fun onLowMemory() {
         super.onLowMemory()
@@ -91,6 +99,7 @@ class AppContainer(val appContext: Context) {
     val keys = KeyStoreManager(appContext)
     init { com.aether.app.llm.ProviderNetwork.settings = keys::providerProxy }
     val settings = SettingsRepository(appContext)
+    val recovery = AppRecoveryStore(appContext)
 
     /** Durable request log; opened lazily so a user who never enables it pays nothing. */
     val debugLog: com.aether.app.llm.debug.DebugLogRepository by lazy {
@@ -584,11 +593,6 @@ class AppContainer(val appContext: Context) {
         // failures never demote a Ready environment (retried next launch).
         kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             val repaired = linuxEnv.repairIfNeeded()
-            // A repair changes prefix content (reinstalled pip, rewritten
-            // shebangs) without necessarily changing the package-set hash, and
-            // StateFlow conflates the unchanged Ready state so the deploy
-            // collector above never re-fires, re-stage the shell-tier copy
-            // explicitly so it picks the fixes up.
             if (repaired != null &&
                 shizuku.state.value == com.aether.app.data.env.ShizukuState.GRANTED &&
                 shizuku.serviceState.value.isReady
@@ -596,5 +600,41 @@ class AppContainer(val appContext: Context) {
                 linuxEnv.ensureShellDeploy(shizuku)
             }
         }
+
+        // ------------------------------------------------------------------
+        // Recovery state: загружаем при старте, увеличиваем start_count,
+        // помечаем shutdown_clean = false (этот запуск может быть нечистым).
+        // При нормальном уходе в фон флаг будет установлен в true
+        // (AetherApp.onTrimMemory). Сохраняем при каждом изменении настроек
+        // и Telegram, чтобы падение не стерло состояние.
+        // ------------------------------------------------------------------
+        // Старт процесса: инкремент start_count, флаг нечистого завершения.
+        kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            saveRecoveryState { it.copy(start_count = it.start_count + 1, shutdown_clean = false) }
+        }
+
+        // Настройки: модель, провайдер, режим работы агента.
+        kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            settings.settings.collect { s ->
+                saveRecoveryState { it.copy(
+                    active_provider_id = s.activeProviderId,
+                    active_model = s.activeModel,
+                    permission_mode = s.permissionMode.name,
+                ) }
+            }
+        }
+
+        // Telegram: копия TelegramConnection.enabled (один источник правды).
+        kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            telegram.setup.state.collect { st ->
+                saveRecoveryState { it.copy(telegram_enabled = st.enabled) }
+            }
+        }
+    }
+
+    /** Сохранить состояние восстановления с модификацией текущего значения на диске. */
+    internal suspend fun saveRecoveryState(modify: (AppRecoveryState) -> AppRecoveryState) {
+        val current = recovery.load() ?: AppRecoveryState()
+        runCatching { recovery.save(modify(current)) }
     }
 }

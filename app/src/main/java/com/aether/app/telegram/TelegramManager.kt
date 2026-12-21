@@ -90,8 +90,21 @@ internal class TelegramManager(
     }
     fun restoreIfEnabled() {
         scope.launch {
-            if (setup.state.value.enabled && c.runtimePolicy.canRun()) try { startService() } catch (_: Exception) {
-                errorMutable.value = "Open Aether and enable Telegram to reconnect."
+            val enabled = setup.state.value.enabled
+            // Не проверяем canRun() синхронно и не выходим молча, если runtimePolicy
+            // ещё не готов (холодный старт, BOOT_COMPLETED). Дожидаемся готовности
+            // асинхронно с таймаутом, а потом решаем.
+            val canRun = withTimeoutOrNull(10_000) {
+                c.runtimePolicy.state.first { it.canRun }
+            } ?: false
+            val decision = if (enabled && canRun) "start" else "skip"
+            android.util.Log.i("TelegramManager",
+                "restoreIfEnabled: called, enabled=$enabled, canRun=$canRun, decision=$decision")
+            if (enabled && canRun) {
+                try { startService() } catch (e: Exception) {
+                    errorMutable.value = "Open Aether and enable Telegram to reconnect."
+                    android.util.Log.e("TelegramManager", "restoreIfEnabled: start failed", e)
+                }
             }
         }
     }
