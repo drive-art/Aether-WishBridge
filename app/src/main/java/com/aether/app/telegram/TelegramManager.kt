@@ -94,9 +94,10 @@ internal class TelegramManager(
             // Не проверяем canRun() синхронно и не выходим молча, если runtimePolicy
             // ещё не готов (холодный старт, BOOT_COMPLETED). Дожидаемся готовности
             // асинхронно с таймаутом, а потом решаем.
-            val canRun = withTimeoutOrNull(10_000) {
+            val readyState = withTimeoutOrNull(10_000) {
                 c.runtimePolicy.state.first { it.canRun }
-            } ?: false
+            }
+            val canRun = readyState?.canRun ?: false
             val decision = if (enabled && canRun) "start" else "skip"
             android.util.Log.i("TelegramManager",
                 "restoreIfEnabled: called, enabled=$enabled, canRun=$canRun, decision=$decision")
