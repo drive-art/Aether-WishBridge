@@ -2772,6 +2772,23 @@ private fun UpdatesCard(container: AppContainer) {
             )
             UpdateInstallationChoice(container)
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val autoCheck by container.updates.autoCheckEnabled.collectAsStateWithLifecycle(initialValue = true)
+                Switch(
+                    checked = autoCheck,
+                    onCheckedChange = { container.updates.setAutoCheckUpdates(it) },
+                )
+                Text(
+                    text = stringResource(R.string.settings_auto_check_updates),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                text = stringResource(R.string.settings_auto_check_updates_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Button(
                     onClick = { scope.launch { container.updates.check(manual = true) } },
                     enabled = step !is com.aether.app.data.update.UpdateManager.Step.Checking &&

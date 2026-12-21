@@ -77,6 +77,8 @@
     <string name="settings_page_usage_desc">Token usage, costs and activity over time</string>
     <string name="settings_page_updates_title">Updates</string>
     <string name="settings_page_updates_desc">Check GitHub Releases for a newer build</string>
+    <string name="settings_auto_check_updates">Check for updates automatically</string>
+    <string name="settings_auto_check_updates_desc">Automatically check GitHub Releases for new builds on app start.</string>
     <string name="settings_page_setup_title">Setup guide</string>
     <string name="settings_page_setup_desc">Revisit the app setup steps</string>
     <string name="settings_page_about_title">About</string>

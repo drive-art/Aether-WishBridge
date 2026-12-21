@@ -53,6 +53,8 @@ class UpdateManager(
         val apkName: String?,
         val apkBytes: Long,
         val apkSha256: String? = null,
+        /** True when GitHub marks the release as a pre-release. */
+        val prerelease: Boolean = false,
     )
 
     sealed interface Step {
@@ -79,6 +81,12 @@ class UpdateManager(
         if (_step.value is Step.Downloading || _step.value is Step.Installing) return
         preferences.edit().putString("method", method.name).apply(); mutableMethod.value = method
     }
+    private val mutableAutoCheck = MutableStateFlow(preferences.getBoolean("auto_check_updates", true))
+    val autoCheckEnabled: StateFlow<Boolean> = mutableAutoCheck.asStateFlow()
+    fun setAutoCheckUpdates(enabled: Boolean) {
+        preferences.edit().putBoolean("auto_check_updates", enabled).apply()
+        mutableAutoCheck.value = enabled
+    }
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -91,11 +99,15 @@ class UpdateManager(
 
     private val foregroundChecks = ForegroundUpdateChecks()
 
-    suspend fun checkOnForeground() = foregroundChecks.run { check() }
+    suspend fun checkOnForeground() = foregroundChecks.run {
+        if (!preferences.getBoolean("auto_check_updates", true)) return@run
+        check(manual = false)
+    }
 
     /** Manual checks always report their outcome; automatic failures stay quiet and retry. */
     suspend fun check(manual: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         if (_step.value is Step.Downloading || _step.value is Step.Installing) return@withContext true
+        if (!manual && !preferences.getBoolean("auto_check_updates", true)) return@withContext false
         operation.withLock {
             val state = _step.value
             if (state is Step.Downloading || state is Step.Installing ||
@@ -105,9 +117,11 @@ class UpdateManager(
             }.getOrDefault("")
             try {
                 _step.value = Step.Checking
-                val release = fetchLatest()
+                val release = fetchLatest(includePreviews = manual)
                 _step.value = when {
                     release == null -> if (manual) Step.Error("No published release with a compatible APK found.") else Step.Idle
+                    !manual && !isNewer(releaseVersion(release.tag, release.name), current) -> Step.Idle
+                    !manual && preferences.getString("dismissed_update_tag", null)?.let { it == release.tag } == true -> Step.Idle
                     isNewer(releaseVersion(release.tag, release.name), current) -> Step.Available(release)
                     manual -> Step.UpToDate(current)
                     else -> Step.Idle
@@ -124,12 +138,15 @@ class UpdateManager(
         }
     }
 
-    fun dismiss() {
+    fun dismiss(tag: String? = null) {
         if (_step.value is Step.Installing) return
+        if (_step.value is Step.Available && tag != null) {
+            preferences.edit().putString("dismissed_update_tag", tag).apply()
+        }
         cancelled.set(true); activeCall?.cancel(); _step.value = Step.Idle
     }
 
-    private suspend fun fetchLatest(): LatestRelease? {
+    private suspend fun fetchLatest(includePreviews: Boolean): LatestRelease? {
         // Include pre-releases, but do not assume GitHub's creation order is version order.
         val request = Request.Builder().url("$RELEASES_API?per_page=100")
             .header("Accept", "application/vnd.github+json").build()
@@ -154,7 +171,7 @@ class UpdateManager(
                 }
             })
         }
-        return selectRelease(json.parseToJsonElement(body).jsonArray, android.os.Build.SUPPORTED_ABIS.toList())
+        return selectRelease(json.parseToJsonElement(body).jsonArray, android.os.Build.SUPPORTED_ABIS.toList(), includePreviews)
     }
 
     /** Stage under a fixed name, never a filename supplied by a release asset. */
@@ -291,12 +308,13 @@ class UpdateManager(
         internal fun releaseVersion(tag: String, name: String): String =
             tag.takeIf { parseParts(it) != null } ?: name
 
-        internal fun selectRelease(roots: kotlinx.serialization.json.JsonArray, supportedAbis: List<String>): LatestRelease? {
+        internal fun selectRelease(roots: kotlinx.serialization.json.JsonArray, supportedAbis: List<String>, includePreviews: Boolean): LatestRelease? {
             var best: LatestRelease? = null
             for (element in roots) {
                 val root = element as? kotlinx.serialization.json.JsonObject ?: continue
                 if (root["draft"]?.jsonPrimitive?.content == "true") continue
                 val candidate = runCatching { parseRelease(root, supportedAbis) }.getOrNull() ?: continue
+                if (!includePreviews && (candidate.prerelease || isPreviewTag(candidate.tag))) continue
                 if (candidate.apkUrl == null || parseParts(releaseVersion(candidate.tag, candidate.name)) == null) continue
                 val previous = best
                 if (previous == null || isNewer(releaseVersion(candidate.tag, candidate.name), releaseVersion(previous.tag, previous.name))) best = candidate
@@ -309,6 +327,7 @@ class UpdateManager(
             val name = root["name"]?.jsonPrimitive?.content.orEmpty()
             val body = root["body"]?.jsonPrimitive?.content.orEmpty()
             val url = root["html_url"]?.jsonPrimitive?.content.orEmpty()
+            val prerelease = root["prerelease"]?.jsonPrimitive?.content?.toBooleanOrNull() == true
             var apkUrl: String? = null
             var apkName: String? = null
             var apkBytes = 0L
@@ -328,10 +347,16 @@ class UpdateManager(
                 }
             }
             if (tag.isBlank()) return null
-            return LatestRelease(tag, name.ifBlank { tag }, body, url, apkUrl, apkName, apkBytes, apkSha256)
+            return LatestRelease(tag, name.ifBlank { tag }, body, url, apkUrl, apkName, apkBytes, apkSha256, prerelease)
         }
 
 
         private val VERSION_CORE_RE = Regex("""\d+(?:\.\d+)+""")
+
+        /** Fallback preview detection when GitHub's `prerelease` field is absent. */
+        private fun isPreviewTag(tag: String): Boolean {
+            val lower = tag.lowercase()
+            return lower.contains("preview") || lower.contains("prerelease") || lower.contains("pre-release")
+        }
     }
 }

@@ -188,7 +188,7 @@ class MainActivity : AppCompatActivity() {
                 val step by container.updates.step.collectAsStateWithLifecycle()
                 UpdateDialog(
                     step = step,
-                    onDismiss = { container.updates.dismiss() },
+                    onDismiss = { tag -> container.updates.dismiss(tag) },
                     onUpdate = {
                         val s = container.updates.step.value
                         val release = when (s) {

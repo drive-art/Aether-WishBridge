@@ -76,7 +76,7 @@ import com.aether.app.ui.common.TextButton
 @Composable
 fun UpdateDialog(
     step: UpdateManager.Step,
-    onDismiss: () -> Unit,
+    onDismiss: (String?) -> Unit,
     onUpdate: () -> Unit,
     onOpenSystemInstaller: (File) -> Unit = {},
     onOpenUnknownSources: () -> Unit = {},
@@ -229,7 +229,7 @@ private fun UpdateHeader(
         }
         if (!isBusy) {
             IconButton(
-                onClick = onDismiss,
+                onClick = { onDismiss(currentRelease?.tag) },
                 modifier = Modifier.size(32.dp),
             ) {
                 Icon(
@@ -597,7 +597,7 @@ private fun UpdateActions(
         when (step) {
             is UpdateManager.Step.Available -> {
                 OutlinedButton(
-                    onClick = onDismiss,
+                    onClick = { onDismiss(release?.tag) },
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text(uiContext.getString(R.string.ui_later))

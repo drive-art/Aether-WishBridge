@@ -56,6 +56,8 @@
     <string name="settings_page_usage_desc">"Расход токенов, стоимость и история активности"</string>
     <string name="settings_page_updates_title">"Обновления"</string>
     <string name="settings_page_updates_desc">"Проверка новых сборок в GitHub Releases"</string>
+    <string name="settings_auto_check_updates">"Автоматическая проверка обновлений"</string>
+    <string name="settings_auto_check_updates_desc">"Автоматически проверять GitHub Releases на новые сборки при запуске приложения"</string>
     <string name="settings_page_setup_title">"Руководство по настройке"</string>
     <string name="settings_page_setup_desc">"Повторное прохождение настройки приложения"</string>
     <string name="settings_page_about_title">"О приложении"</string>
