@@ -403,8 +403,23 @@ private fun LimitMeters(record: com.aether.app.agent.TaskRecord, tokens: String,
             uiContext.getString(R.string.context_limit_used, com.aether.app.ui.common.formatTokenCount(record.usedTokens), com.aether.app.ui.common.formatTokenCount(it))) },
         cost.toDoubleOrNull()?.takeIf { it > 0 }?.let { Triple(uiContext.getString(R.string.ui_estimated_cost_usd), (record.usedCost / it).toFloat(),
             uiContext.getString(R.string.context_limit_used, "$%.4f".format(record.usedCost), "$%.2f".format(it))) },
-        minutes.toLongOrNull()?.takeIf { it > 0 }?.let { Triple(uiContext.getString(R.string.ui_active_time_minutes), record.elapsedMs / 60000f / it,
-            uiContext.getString(R.string.context_limit_used, "${record.elapsedMs / 60000}", "$it")) },
+        minutes.toLongOrNull()?.takeIf { it > 0 }?.let {
+            val elapsedMin = record.elapsedMs / 60000f
+            val fraction = elapsedMin / it
+            val detail = uiContext.getString(R.string.context_limit_used, "${elapsedMin.roundToInt()}", "$it")
+            val estimate = if (record.usedTokens > 0 && record.limits.tokens > 0) {
+                // Честная оценка по шагам: (остаток токенов) / (токенов в минуту)
+                val rate = record.usedTokens.toFloat() / elapsedMin.coerceAtLeast(1f)
+                val remainingTokens = (record.limits.tokens - record.usedTokens).toFloat()
+                val estMin = (remainingTokens / rate.coerceAtLeast(1f)).roundToInt().coerceIn(0, 10000)
+                " · ~${estMin} мин до лимита"
+            } else if (elapsedMin > 0) {
+                // Fallback: линейная экстраполяция по времени
+                val estMin = (it - elapsedMin).coerceIn(0f, 10000f).roundToInt()
+                " · ~${estMin} мин осталось"
+            } else ""
+            Triple(uiContext.getString(R.string.ui_active_time_minutes), fraction, detail + estimate)
+        },
     )
     meters.forEachIndexed { index, (label, fraction, detail) ->
         val fill = remember { androidx.compose.animation.core.Animatable(0f) }
