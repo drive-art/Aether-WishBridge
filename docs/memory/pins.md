@@ -23,3 +23,10 @@
 
 - CI run 51061400212 (commit 08a8ff76) — **success**, APK артефакт ~90.8 МБ, SHA-256 `bb55df5757ae07b60195036cfe327d0e7ff4b30a1dbeb2a4953dd813bec3a9cf`, ссылка: https://github.com/drive-art/Aether-WishBridge/actions/runs/51061400212.
 - APK из CI поверх рабочего 3.3 на телефоне не устанавливать, пока не проверены подпись APK и совместимость локального движка (разные версии APK 3.3 vs исходники 3.2).
+
+## Факты задачи (2026-12-22)
+- `aether-source/app/build.gradle.kts`: удалён `applicationIdSuffix = ".debug"` из debug-блока; package debug-сборки теперь `com.aether.app`; `versionCode = 46` (fixed = 45); versionName `0.1`; app_name Aletheia.
+- CI run 51108384047 (branch `feature/autonomous-recovery`, форк `drive-art/Aether-WishBridge`): **success**.
+- Сравнение CI artifact (`apk_artifact_new.zip` -> app-debug.apk) vs fixed `Aether-3.3-fixed.apk`: DT_NEEDED и SONAME всех 14 arm64-v8a `.so` совпадают; экспортируемые JNI-символы (`Java_*`) совпадают для всех 14; `.so.0` нет; хеши различаются у 11 библиотек - это не сломанные, пересадка не нужна, кандидат собирается с родными CI библиотеками.
+- Пароль keystore не найден ни в файлах, ни в истории коммитов ветки `feature/autonomous-recovery`.
+- Регрессия: озвучка ответов сломана во всех чатах, раньше работала. Записать как регрессию 3.3; проверить на 0.1 после установки кандидата.

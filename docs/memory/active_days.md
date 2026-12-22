@@ -19,3 +19,9 @@
 - CI run 51061400212 (commit 08a8ff76): **success**, APK артефакт ~90.8 МБ, SHA-256 `bb55df57...`, ссылка: https://github.com/drive-art/Aether-WishBridge/actions/runs/51061400212
 - paths-ignore для docs/** и AGENTS.md добавлен в workflow.
 - Следующий шаг: Шаг 3 — транзакция смены модели с откатом при старте и защитой от петли смерти.
+
+## 2026-12-22 (дополнение)
+- Сверка библиотек CI artifact vs fixed: DT_NEEDED/SONAME всех 14 arm64 `.so` совпадают, Java_* экспорты совпадают, .so.0 нет -> пересадка не нужна.
+- CI run 51108384047 (feature/autonomous-recovery, форк): **success**.
+- versionCode = 46, debug-суффикс .debug удалён, package = com.aether.app.
+- Озвучка ответов сломана во всех чатах (регрессия 3.3; проверить на 0.1 после установки).

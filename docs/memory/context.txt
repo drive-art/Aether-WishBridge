@@ -24,3 +24,8 @@
 - Нативный SIGSEGV в DefaultDispatch убивает процесс целиком.
 - CI run 51061400212 (commit 08a8ff76): **success**, APK ~90.8 МБ, ссылка: https://github.com/drive-art/Aether-WishBridge/actions/runs/51061400212
 - APK на телефон не устанавливать (запрет в pins.md)
+
+## Факты (дополнение)
+- versionCode кандидата 46 (fixed 45); package com.aether.app (суффикс .debug удалён).
+- CI run 51108384047 success; библиотеки CI artifact совместимы с fixed (DT_NEEDED/SONAME/Java_* совпадают, .so.0 нет) - пересадка не нужна.
+- Озвучка ответов сломана во всех чатах (регрессия 3.3).
