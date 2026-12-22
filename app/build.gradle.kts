@@ -63,7 +63,7 @@ android {
         applicationId = "com.aether.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 45
+        versionCode = 46
         versionName = "0.1"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
@@ -121,9 +121,6 @@ android {
             isMinifyEnabled = optimize
             isShrinkResources = optimize
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-        debug {
-            applicationIdSuffix = ".debug"
         }
         // Opt-in, non-debuggable release-equivalent window for card frame measurements.
         // Test hosts never enter the normal release APK.
