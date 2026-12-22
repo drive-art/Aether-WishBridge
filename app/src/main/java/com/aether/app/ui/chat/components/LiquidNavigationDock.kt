@@ -51,7 +51,7 @@ internal fun LiquidNavigationDock(
             !inHub && isChat, onChat, Modifier.weight(1f))
         DockItem(stringResource(R.string.conversation_code), Icons.Outlined.Code,
             !inHub && !isChat && !isDot, onCode, Modifier.weight(1f))
-        DockItem("Aether", null, !inHub && isDot, onDot, Modifier.weight(1f))
+        DockItem("Aletheia", null, !inHub && isDot, onDot, Modifier.weight(1f))
         DockItem(stringResource(R.string.work_more), Icons.Outlined.Widgets,
             inHub, onMore, Modifier.weight(1f))
     }

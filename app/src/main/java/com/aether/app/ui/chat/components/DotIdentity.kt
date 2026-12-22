@@ -30,7 +30,7 @@ internal fun DotIdentityBar(workspace: String, busy: Boolean, enabled: Boolean, 
         Spacer(Modifier.size(48.dp))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             com.aether.app.ui.common.AetherMark(44.dp)
-            Text("Aether", style = MaterialTheme.typography.titleMedium)
+            Text("Aletheia", style = MaterialTheme.typography.titleMedium)
             if (workspace.isNotBlank()) Text(workspace, style = MaterialTheme.typography.labelSmall,
                 color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (busy) LinearProgressIndicator(Modifier.width(64.dp).padding(top = 4.dp))

@@ -2172,7 +2172,7 @@ class ChatViewModel(
                     c.sessions.saveConversation(sid, config.copy(draftText = draft))
                 }
                 val workspaceId = sessionId?.let { c.sessions.session(it)?.projectId } ?: c.workspace.currentProjectOnce().id
-                val id = c.sessions.createSession("Aether", workspaceId,
+                val id = c.sessions.createSession("Aletheia", workspaceId,
                     com.aether.app.data.ConversationConfig(kind = com.aether.app.data.ConversationKind.CODE, dotMode = true))
                 c.chatModels.initialize(id)
                 c.settings.setLastActiveSessionId(id)

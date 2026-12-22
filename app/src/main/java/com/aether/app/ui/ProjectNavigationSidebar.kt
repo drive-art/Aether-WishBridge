@@ -280,7 +280,7 @@ internal fun ProjectNavigationSidebar(
                             onClickLabel = uiContext.getString(R.string.ui_replay_intro)) { brandReplay++ },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             com.aether.app.ui.common.SidebarBrandLogo(opened, 30.dp, description = uiContext.getString(R.string.ui_aether_icon), replay = brandReplay)
-                            com.aether.app.ui.common.SidebarBrandName("Aether", opened, MaterialTheme.typography.titleMedium, Modifier.weight(1f), replay = brandReplay)
+                            com.aether.app.ui.common.SidebarBrandName("Aletheia", opened, MaterialTheme.typography.titleMedium, Modifier.weight(1f), replay = brandReplay)
                         }
                         ExpressiveIconButton(onClick = onCollapse) { Icon(Icons.AutoMirrored.Outlined.MenuOpen, uiContext.getString(R.string.ui_collapse_sidebar), Modifier.size(19.dp)) }
                     }
