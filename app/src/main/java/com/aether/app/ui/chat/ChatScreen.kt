@@ -3070,7 +3070,7 @@ private fun ChatScreenContent(
                         onCompact = { viewModel.send("/compact") },
                     ),
                     modelControlOpen = composerThinkingMenu,
-                    modelControl = if (!desktopLayout) {
+                    modelControl = if (!desktopLayout && state.conversation.isChat) {
                         {
                             com.aether.app.ui.chat.components.HeaderThinkingControl(
                                 thinkingLevel = thinking?.level ?: state.thinkingLevel,

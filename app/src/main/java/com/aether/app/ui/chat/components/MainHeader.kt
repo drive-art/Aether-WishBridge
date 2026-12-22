@@ -89,7 +89,7 @@ import com.aether.app.ui.common.ExpressiveIconButton
 import com.aether.app.ui.common.TextButton
 
 /**
- * Phones keep Code model and reasoning in the composer; Chat retains its own header.
+ * Phones show model and reasoning at top for both Chat and Code; Chat retains its own header.
  * Desktop uses its own compact header.
  * Labels and touch targets grow with the system font size.
  */
@@ -179,14 +179,13 @@ internal fun MainHeader(
                     }
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         if (!conversation.isChat) {
-                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                if (workspaceControl != null) workspaceControl() else Text(
-                                    workspaceName?.takeIf { it.isNotBlank() } ?: "Aether",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    color = scheme.onSurface,
-                                )
+                            // Code mode: show model picker and thinking control at top (like Chat on desktop)
+                            HeaderModelPicker(pickerLabel, onPickModel, Modifier.weight(1f, fill = false), scopeLabel = modelScopeLabel,
+                                compact = true)
+                            if (thinkingResolved?.customConfig != null || thinkingLevels.isNotEmpty() || thinkingResolved?.spec?.style == com.aether.app.agent.ThinkingSpecs.Style.AUTOMATIC) {
+                                Spacer(Modifier.width(4.dp))
+                                HeaderThinkingControl(thinkingLevel, thinkingLevels, thinkingMenu,
+                                    { thinkingMenu = it }, onSetThinking, onPickModel, thinkingResolved, busy, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel)
                             }
                         } else if (modelInComposer) {
                             Text("Aether", style = MaterialTheme.typography.titleMedium,

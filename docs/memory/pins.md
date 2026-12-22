@@ -33,3 +33,5 @@
 
 - Голосовой набор Google сломан в 3.3, работал в 3.0; вместе с озвучкой похоже на одну причину.
 - Откатный APK (versionCode 47, имя Aletheia-3.3-rollback.apk) НЕ собран: патч versionCode=47 в бинарном AndroidManifest.xml требует build toolchain (aapt2/Gradle), локально недоступен.
+
+- Откатный APK Aether-3.3-rollback.apk собран: versionCode 47, versionName 3.3, package com.aether.app, cert SHA-256 07b227a8..., v2/v3 verified, размер 122896770 б, SHA-256 19c4f8b16327d1b5bdbad9514c202ab9a8d8e2f11cc5296c4188ea8df2926b06, .so.0 нет, .so выровнены 16КБ, библиотеки идентичны fixed.
