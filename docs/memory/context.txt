@@ -1,0 +1,25 @@
+# Снимок контекста для вставки в чат
+
+## Задача
+Автономное восстановление Aether после падения/перезапуска/перезагрузки телефона.
+
+## Где мы
+- Ветка `feature/autonomous-recovery` в форке `drive-art/Aether-WishBridge`.
+- Шаги 0–1 выполнены и закоммичены (a539074, e90861f, f6c37dc, 079777e8).
+- Шаг 3 (транзакция смены модели с откатом) не начат — ждёт проверки на устройстве.
+
+## Ключевые файлы
+- `aether-source/app/src/main/java/com/aether/app/data/AppRecoveryStore.kt` — nuevo
+- `aether-source/app/src/main/java/com/aether/app/telegram/TelegramManager.kt` — restoreIfEnabled()
+- `aether-source/app/src/main/java/com/aether/app/AetherApp.kt` — recovery state, наблюдатели
+- `aether-source/.github/workflows/autonomous-recovery-ci.yml` — CI для APK
+
+## Что не проверено
+- Защита от дублей "я вернулся" (start_count vs welcome_sent_count)
+- Сборка APK в CI (push в fork заблокирован workflow scope)
+- Шаг 3: транзакция смены модели, откат при старте, защита от петли смерти
+
+## Факты
+- Рабочее приложение на телефоне: Aether 3.3. Исходники: 3.2.
+- canRun = ready && (visible || runInBackground). runInBackground = true по умолчанию.
+- Нативный SIGSEGV в DefaultDispatch убивает процесс целиком.
