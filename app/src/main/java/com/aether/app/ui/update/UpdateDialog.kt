@@ -108,7 +108,7 @@ fun UpdateDialog(
 
     Dialog(
         onDismissRequest = {
-            if (!isBusy) onDismiss(null)
+            if (!isBusy) onDismiss(currentRelease?.tag)
         },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

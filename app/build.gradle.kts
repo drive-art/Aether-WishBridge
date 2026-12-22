@@ -63,8 +63,8 @@ android {
         applicationId = "com.aether.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 44
-        versionName = "3.2"
+        versionCode = 45
+        versionName = "0.1"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {

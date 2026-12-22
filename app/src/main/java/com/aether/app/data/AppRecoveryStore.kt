@@ -6,6 +6,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.nio.file.AtomicMoveNotSupportedException
 
 /**
  * Состояние восстановления Aether после падения/перезапуска.
@@ -49,8 +52,16 @@ class AppRecoveryStore(private val context: Context) {
     /** Атомарная запись: пишем во временный файл, потом переименовываем. */
     suspend fun save(state: AppRecoveryState): Unit = withContext(Dispatchers.IO) {
         tmpFile.writeText(json.encodeToString(AppRecoveryState.serializer(), state))
-        file.delete()
-        tmpFile.renameTo(file)
+        try {
+            Files.move(
+                tmpFile.toPath(), file.toPath(),
+                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING,
+            )
+        } catch (e: AtomicMoveNotSupportedException) {
+            // Файловая система не поддерживает атомарный перемещение: Falls back to обычный move.
+            file.delete()
+            tmpFile.renameTo(file)
+        }
     }
 
     /** Чтение. null, если файла нет или он битый. */
