@@ -14,7 +14,7 @@ import java.io.File
  * переименование), чтобы падение во время записи не оставило битый JSON.
  * Один источник правды для Telegram — TelegramConnection.enabled; здесь
  * только его копия (нет дублирующего флага telegram_bot_enabled).
- * Состояние текущей задачи живёт в TaskControlStore (файлы task-controls/*.json),
+ * Состояние текущей задачи живёт в TaskControlStore (файлы task-controls с расширением .json),
  * где статус "running" при потере процесса автоматически становится "interrupted".
  *
  * Определение падения: при старте процесса пишется session_started_at + last_alive.

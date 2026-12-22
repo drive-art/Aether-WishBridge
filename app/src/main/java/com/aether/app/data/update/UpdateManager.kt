@@ -100,7 +100,7 @@ class UpdateManager(
     private val foregroundChecks = ForegroundUpdateChecks()
 
     suspend fun checkOnForeground() = foregroundChecks.run {
-        if (!preferences.getBoolean("auto_check_updates", true)) return@run
+        if (!preferences.getBoolean("auto_check_updates", true)) return@run false
         check(manual = false)
     }
 
@@ -327,7 +327,7 @@ class UpdateManager(
             val name = root["name"]?.jsonPrimitive?.content.orEmpty()
             val body = root["body"]?.jsonPrimitive?.content.orEmpty()
             val url = root["html_url"]?.jsonPrimitive?.content.orEmpty()
-            val prerelease = root["prerelease"]?.jsonPrimitive?.content?.toBooleanOrNull() == true
+            val prerelease = root["prerelease"]?.jsonPrimitive?.content == "true"
             var apkUrl: String? = null
             var apkName: String? = null
             var apkBytes = 0L

@@ -108,7 +108,7 @@ fun UpdateDialog(
 
     Dialog(
         onDismissRequest = {
-            if (!isBusy) onDismiss()
+            if (!isBusy) onDismiss(null)
         },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
@@ -132,7 +132,7 @@ fun UpdateDialog(
                     step = step,
                     release = release,
                     isBusy = isBusy,
-                    onDismiss = onDismiss,
+                    onDismiss = { onDismiss(release?.tag) },
                 )
 
                 Spacer(Modifier.height(14.dp))
@@ -161,7 +161,7 @@ fun UpdateDialog(
                 UpdateActions(
                     step = step,
                     release = release,
-                    onDismiss = onDismiss,
+                    onDismiss = { onDismiss(release?.tag) },
                     onUpdate = onUpdate,
                 )
             }
@@ -174,7 +174,7 @@ private fun UpdateHeader(
     step: UpdateManager.Step,
     release: UpdateManager.LatestRelease?,
     isBusy: Boolean,
-    onDismiss: () -> Unit,
+    onDismiss: (String?) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val icon = when (step) {
@@ -229,7 +229,7 @@ private fun UpdateHeader(
         }
         if (!isBusy) {
             IconButton(
-                onClick = { onDismiss(currentRelease?.tag) },
+                onClick = { onDismiss(release?.tag) },
                 modifier = Modifier.size(32.dp),
             ) {
                 Icon(
@@ -585,7 +585,7 @@ private fun ErrorContent(step: UpdateManager.Step.Error, release: UpdateManager.
 private fun UpdateActions(
     step: UpdateManager.Step,
     release: UpdateManager.LatestRelease?,
-    onDismiss: () -> Unit,
+    onDismiss: (String?) -> Unit,
     onUpdate: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
@@ -618,7 +618,7 @@ private fun UpdateActions(
             }
 
             is UpdateManager.Step.Downloading -> {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_action_cancel)) }
+                TextButton(onClick = { onDismiss(null) }) { Text(stringResource(R.string.settings_action_cancel)) }
             }
 
             is UpdateManager.Step.Installing -> {
@@ -631,7 +631,7 @@ private fun UpdateActions(
 
             is UpdateManager.Step.Done -> {
                 Button(
-                    onClick = onDismiss,
+                    onClick = { onDismiss(null) },
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text(uiContext.getString(R.string.settings_action_done))
@@ -640,7 +640,7 @@ private fun UpdateActions(
 
             is UpdateManager.Step.Error -> {
                 OutlinedButton(
-                    onClick = onDismiss,
+                    onClick = { onDismiss(null) },
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text(uiContext.getString(R.string.settings_action_close))
@@ -656,7 +656,7 @@ private fun UpdateActions(
 
             else -> {
                 Button(
-                    onClick = onDismiss,
+                    onClick = { onDismiss(null) },
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text(uiContext.getString(R.string.settings_action_close))
