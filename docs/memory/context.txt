@@ -16,10 +16,11 @@
 
 ## Что не проверено
 - Защита от дублей "я вернулся" (start_count vs welcome_sent_count)
-- Сборка APK в CI (push в fork заблокирован workflow scope)
-- Шаг 3: транзакция смены модели, откат при старте, защита от петли смерти
+- Шаг 3: транзакция смены модели, откат при старте, защита от петли смерти (не начат)
 
 ## Факты
 - Рабочее приложение на телефоне: Aether 3.3. Исходники: 3.2.
 - canRun = ready && (visible || runInBackground). runInBackground = true по умолчанию.
 - Нативный SIGSEGV в DefaultDispatch убивает процесс целиком.
+- CI run 51061400212 (commit 08a8ff76): **success**, APK ~90.8 МБ, ссылка: https://github.com/drive-art/Aether-WishBridge/actions/runs/51061400212
+- APK на телефон не устанавливать (запрет в pins.md)

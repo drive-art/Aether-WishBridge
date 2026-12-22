@@ -9,3 +9,13 @@
 - Пункт 2: создан `.github/workflows/autonomous-recovery-ci.yml` для CI сборки APK.
 - git push в origin (upstream) отвергнут (403). git push в fork отвергнут GitHub (PAT без workflow scope).
 - Bundle создан: `META/feature-autonomous-recovery.bundle`.
+
+## 2025-12-22 (продолжение)
+- Диагностика CI ошибки: `AppRecoveryStore.kt:62:1 Unclosed comment` — причина: `task-controls/*.json` внутри блочного комментария содержит `/*` (слэш после `task-controls` + звёздочка), открывающий вложенный комментарий без закрытия. Счёт: 10 `/*` против 9 `*/`.
+- Исправления (коммит 80a06f3d, затем 08a8ff76):
+  1. AppRecoveryStore.kt: строка 17 `task-controls/*.json` → `task-controls с расширением .json`; добавлен `: Unit` к `save`; `moveTo` заменён на `delete()` + `renameTo()`.
+  2. UpdateManager.kt: строка 103 `return@run` → `return@run false`; строка 330 `?.toBooleanOrNull() == true` → `== "true"`.
+  3. UpdateDialog.kt: 10 правок — сигнатуры `onDismiss: (String?) -> Unit` в UpdateHeader/UpdateActions, вызовы `onDismiss(null)`, `currentRelease?.tag` → `release?.tag`.
+- CI run 51061400212 (commit 08a8ff76): **success**, APK артефакт ~90.8 МБ, SHA-256 `bb55df57...`, ссылка: https://github.com/drive-art/Aether-WishBridge/actions/runs/51061400212
+- paths-ignore для docs/** и AGENTS.md добавлен в workflow.
+- Следующий шаг: Шаг 3 — транзакция смены модели с откатом при старте и защитой от петли смерти.
