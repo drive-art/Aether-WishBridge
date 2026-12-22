@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.aether.app.data.AppSettings
 import com.aether.app.data.SteeringMode
 import com.aether.app.ui.chat.components.RunTipHost
+import com.aether.app.ui.settings.SettingsPage
 import com.aether.app.ui.settings.settingsTarget
 import com.aether.app.data.audio.TtsError
 import com.aether.app.data.audio.TtsPhase
@@ -571,7 +572,6 @@ private fun ChatScreenContent(
     var showUndoDialog by remember { mutableStateOf(false) }
     // Chosen checkpoint awaiting confirmation with a per-file preview.
     var confirmRewindTurn by remember { mutableStateOf<String?>(null) }
-    var showChatSettings by rememberSaveable(viewModel) { mutableStateOf(false) }
     var showChatAgents by rememberSaveable(viewModel) { mutableStateOf(false) }
     var showFeatureHub by rememberSaveable(viewModel) { mutableStateOf(false) }
     var newAgentId by rememberSaveable(viewModel) { mutableStateOf<String?>(null) }
@@ -773,23 +773,6 @@ private fun ChatScreenContent(
         if (!showChatSources) return@LaunchedEffect
         chatSources = null
         chatSources = runCatching { viewModel.loadChatSources() }.getOrDefault(emptyList())
-    }
-    if (showChatSettings) {
-        com.aether.app.ui.chat.components.ChatSettingsSheet(
-            instructions = state.conversation.instructions,
-            useGlobalInstructions = state.conversation.useGlobalInstructions,
-            globalInstructions = globalSettings.chatInstructions,
-            personalization = state.conversation.personalizationEnabled,
-            imageFrequency = state.conversation.imageFrequency,
-            globalImageFrequency = globalSettings.chatImageFrequency,
-            saving = state.conversationSaving,
-            saveError = state.chatSettingsError,
-            onSave = { text, enabled, frequency, inherit ->
-                viewModel.setChatSettings(text, enabled, frequency, inherit, onSaved = { showChatSettings = false })
-            },
-            onDismiss = { showChatSettings = false },
-            onOpenAgents = { showChatSettings = false; showChatAgents = true },
-        )
     }
     if (showChatSources) {
         com.aether.app.ui.chat.components.ChatSourceLibrarySheet(
@@ -1713,7 +1696,7 @@ private fun ChatScreenContent(
                 onSetMode = viewModel::setMode,
                 onToggleDualPlanning = viewModel::toggleDualPlanning,
                 onOpenContext = { showContext = true },
-                onOpenChatSettings = { showChatSettings = true },
+                onOpenChatSettings = { viewModel.container.pendingSettingsScroll.value = settingsTarget(SettingsPage.CHAT_OPTIONS, R.string.chat_global_instructions) },
                 onOpenSources = { chatSources = null; showChatSources = true },
                 chatPinned = state.sessionId in globalSettings.pinnedSessions,
                 chatArchived = state.sessionId in globalSettings.archivedSessions,
