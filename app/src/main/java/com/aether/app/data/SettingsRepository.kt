@@ -22,6 +22,30 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 @kotlinx.serialization.Serializable
 enum class ProgressBarStyle { FLAT, SQUIGGLY }
 
+/** How models are selected for tasks. */
+@kotlinx.serialization.Serializable
+enum class ModelSelectionMode { MANUAL, AUTOMATIC }
+
+/** Background tasks operation mode. */
+@kotlinx.serialization.Serializable
+enum class BackgroundMode { DISABLED, MANUAL, AUTOMATIC }
+
+/** Self-optimization output mode. */
+@kotlinx.serialization.Serializable
+enum class SelfOptimizationMode { REPORT_ONLY, COMMIT_TO_BRANCH }
+
+/** Provider auto-switch error classification. */
+@kotlinx.serialization.Serializable
+enum class ProviderErrorKind { RATE_LIMIT, NETWORK, GARBAGE_RESPONSE }
+
+/** Background task triggers. */
+@kotlinx.serialization.Serializable
+enum class BackgroundTrigger { TIME, CHARGING, WIFI_UNMETERED }
+
+/** Soul/persona preset. */
+@kotlinx.serialization.Serializable
+enum class SoulPreset { WARM_COMPANION, STRICT_ENGINEER, BALANCED, CUSTOM }
+
 @kotlinx.serialization.Serializable
 data class AppSettings(
     val permissionMode: PermissionMode = PermissionMode.FULL_AUTO,
@@ -30,6 +54,51 @@ data class AppSettings(
     val subagentCompletionNotifications: Boolean = true,
     val subagentProviderId: String? = null,
     val subagentModel: String? = null,
+
+    /** Model selection mode: manual (default) or automatic. */
+    val modelSelectionMode: ModelSelectionMode = ModelSelectionMode.MANUAL,
+    /** Background tasks mode: disabled (default), manual, or automatic. */
+    val backgroundMode: BackgroundMode = BackgroundMode.DISABLED,
+    /** Max CPU percentage for background tasks (10-50). */
+    val backgroundMaxCpuPercent: Int = 20,
+    /** Max memory percentage for background tasks (10-50). */
+    val backgroundMaxMemoryPercent: Int = 20,
+    /** Battery threshold below which background pauses (percent). */
+    val backgroundBatteryThreshold: Int = 20,
+    /** Temperature threshold above which background throttles (Celsius). */
+    val backgroundTempThreshold: Int = 45,
+    /** Enabled background triggers. */
+    val backgroundTriggers: Set<BackgroundTrigger> = setOf(BackgroundTrigger.CHARGING, BackgroundTrigger.WIFI_UNMETERED),
+    /** Self-optimization mode: report only or commit to branch. */
+    val selfOptimizationMode: SelfOptimizationMode = SelfOptimizationMode.COMMIT_TO_BRANCH,
+    /** Provider auto-switch chain (provider IDs in priority order). */
+    val providerSwitchChain: List<String> = emptyList(),
+    /** Enable provider auto-switch. */
+    val providerAutoSwitchEnabled: Boolean = false,
+    /** Memory promotion: usage count threshold for permanent memory. */
+    val memoryPromotionThreshold: Int = 5,
+    /** Dangerous tool actions requiring confirmation. */
+    val dangerousToolActions: Set<String> = setOf("file_delete", "shell", "pm_uninstall", "settings_reset", "root_command"),
+    /** Soul/persona preset. */
+    val soulPreset: SoulPreset = SoulPreset.WARM_COMPANION,
+    /** Soul humor slider (0-100). */
+    val soulHumor: Int = 50,
+    /** Soul warmth slider (0-100). */
+    val soulWarmth: Int = 50,
+    /** Custom soul.md content. */
+    val soulCustomContent: String = "",
+    /** Speculative decoding enabled. */
+    val speculativeDecodingEnabled: Boolean = false,
+    /** Speculative decoding draft model (local). */
+    val speculativeDraftModel: String = "",
+    /** Speculative decoding main model (online). */
+    val speculativeMainModel: String = "",
+    /** Constrained decoding enabled for tool calls. */
+    val constrainedDecodingEnabled: Boolean = false,
+    /** Offline speech recognition (sherpa-onnx) enabled. */
+    val offlineSpeechEnabled: Boolean = false,
+    /** Offline speech model path. */
+    val offlineSpeechModelPath: String = "",
     val themeMode: ThemeMode = ThemeMode.AMOLED,
     val dynamicColor: Boolean = true,
     val colorPalette: ThemePalette = ThemePalette.BLUE,
@@ -476,6 +545,28 @@ class SettingsRepository(private val context: Context) {
         val CAVEMAN_INSTALLED = booleanPreferencesKey("caveman_installed")
         val CAVEMAN_INTENSITY = stringPreferencesKey("caveman_intensity")
         val CAVEMAN_WENYAN = booleanPreferencesKey("caveman_wenyan")
+        val MODEL_SELECTION_MODE = stringPreferencesKey("model_selection_mode")
+        val BACKGROUND_MODE = stringPreferencesKey("background_mode")
+        val BACKGROUND_MAX_CPU_PERCENT = intPreferencesKey("background_max_cpu_percent")
+        val BACKGROUND_MAX_MEMORY_PERCENT = intPreferencesKey("background_max_memory_percent")
+        val BACKGROUND_BATTERY_THRESHOLD = intPreferencesKey("background_battery_threshold")
+        val BACKGROUND_TEMP_THRESHOLD = intPreferencesKey("background_temp_threshold")
+        val BACKGROUND_TRIGGERS = stringSetPreferencesKey("background_triggers")
+        val SELF_OPTIMIZATION_MODE = stringPreferencesKey("self_optimization_mode")
+        val PROVIDER_SWITCH_CHAIN = stringPreferencesKey("provider_switch_chain")
+        val PROVIDER_AUTO_SWITCH_ENABLED = booleanPreferencesKey("provider_auto_switch_enabled")
+        val MEMORY_PROMOTION_THRESHOLD = intPreferencesKey("memory_promotion_threshold")
+        val DANGEROUS_TOOL_ACTIONS = stringSetPreferencesKey("dangerous_tool_actions")
+        val SOUL_PRESET = stringPreferencesKey("soul_preset")
+        val SOUL_HUMOR = intPreferencesKey("soul_humor")
+        val SOUL_WARMTH = intPreferencesKey("soul_warmth")
+        val SOUL_CUSTOM_CONTENT = stringPreferencesKey("soul_custom_content")
+        val SPECULATIVE_DECODING_ENABLED = booleanPreferencesKey("speculative_decoding_enabled")
+        val SPECULATIVE_DRAFT_MODEL = stringPreferencesKey("speculative_draft_model")
+        val SPECULATIVE_MAIN_MODEL = stringPreferencesKey("speculative_main_model")
+        val CONSTRAINED_DECODING_ENABLED = booleanPreferencesKey("constrained_decoding_enabled")
+        val OFFLINE_SPEECH_ENABLED = booleanPreferencesKey("offline_speech_enabled")
+        val OFFLINE_SPEECH_MODEL_PATH = stringPreferencesKey("offline_speech_model_path")
     }
 
     /** Device-local dismissal shared by the empty Chat and Code screens. */
@@ -644,6 +735,28 @@ class SettingsRepository(private val context: Context) {
                 runCatching { com.aether.app.caveman.CavemanIntensity.valueOf(it) }.getOrNull()
             } ?: com.aether.app.caveman.CavemanIntensity.OFF,
             cavemanWenyan = prefs[Keys.CAVEMAN_WENYAN] ?: false,
+            modelSelectionMode = prefs[Keys.MODEL_SELECTION_MODE]?.let { runCatching { ModelSelectionMode.valueOf(it) }.getOrNull() } ?: ModelSelectionMode.MANUAL,
+            backgroundMode = prefs[Keys.BACKGROUND_MODE]?.let { runCatching { BackgroundMode.valueOf(it) }.getOrNull() } ?: BackgroundMode.DISABLED,
+            backgroundMaxCpuPercent = (prefs[Keys.BACKGROUND_MAX_CPU_PERCENT] ?: 20).coerceIn(10, 50),
+            backgroundMaxMemoryPercent = (prefs[Keys.BACKGROUND_MAX_MEMORY_PERCENT] ?: 20).coerceIn(10, 50),
+            backgroundBatteryThreshold = (prefs[Keys.BACKGROUND_BATTERY_THRESHOLD] ?: 20).coerceIn(5, 50),
+            backgroundTempThreshold = (prefs[Keys.BACKGROUND_TEMP_THRESHOLD] ?: 45).coerceIn(35, 55),
+            backgroundTriggers = prefs[Keys.BACKGROUND_TRIGGERS]?.toSet().mapNotNull { runCatching { BackgroundTrigger.valueOf(it) }.getOrNull() } ?: setOf(BackgroundTrigger.CHARGING, BackgroundTrigger.WIFI_UNMETERED),
+            selfOptimizationMode = prefs[Keys.SELF_OPTIMIZATION_MODE]?.let { runCatching { SelfOptimizationMode.valueOf(it) }.getOrNull() } ?: SelfOptimizationMode.COMMIT_TO_BRANCH,
+            providerSwitchChain = prefs[Keys.PROVIDER_SWITCH_CHAIN]?.split("|").filter { it.isNotBlank() } ?: emptyList(),
+            providerAutoSwitchEnabled = prefs[Keys.PROVIDER_AUTO_SWITCH_ENABLED] ?: false,
+            memoryPromotionThreshold = (prefs[Keys.MEMORY_PROMOTION_THRESHOLD] ?: 5).coerceIn(1, 20),
+            dangerousToolActions = prefs[Keys.DANGEROUS_TOOL_ACTIONS]?.toSet() ?: setOf("file_delete", "shell", "pm_uninstall", "settings_reset", "root_command"),
+            soulPreset = prefs[Keys.SOUL_PRESET]?.let { runCatching { SoulPreset.valueOf(it) }.getOrNull() } ?: SoulPreset.WARM_COMPANION,
+            soulHumor = (prefs[Keys.SOUL_HUMOR] ?: 50).coerceIn(0, 100),
+            soulWarmth = (prefs[Keys.SOUL_WARMTH] ?: 50).coerceIn(0, 100),
+            soulCustomContent = prefs[Keys.SOUL_CUSTOM_CONTENT] ?: "",
+            speculativeDecodingEnabled = prefs[Keys.SPECULATIVE_DECODING_ENABLED] ?: false,
+            speculativeDraftModel = prefs[Keys.SPECULATIVE_DRAFT_MODEL] ?: "",
+            speculativeMainModel = prefs[Keys.SPECULATIVE_MAIN_MODEL] ?: "",
+            constrainedDecodingEnabled = prefs[Keys.CONSTRAINED_DECODING_ENABLED] ?: false,
+            offlineSpeechEnabled = prefs[Keys.OFFLINE_SPEECH_ENABLED] ?: false,
+            offlineSpeechModelPath = prefs[Keys.OFFLINE_SPEECH_MODEL_PATH] ?: "",
             debugConsoleEnabled = prefs[Keys.DEBUG_CONSOLE_ENABLED] ?: false,
             debugConsoleBodies = prefs[Keys.DEBUG_CONSOLE_BODIES] ?: false,
             debugConsolePersist = prefs[Keys.DEBUG_CONSOLE_PERSIST] ?: false,
@@ -760,6 +873,28 @@ class SettingsRepository(private val context: Context) {
             p[Keys.CAVEMAN_INSTALLED] = s.cavemanInstalled
             p[Keys.CAVEMAN_INTENSITY] = s.cavemanIntensity.name
             p[Keys.CAVEMAN_WENYAN] = s.cavemanWenyan
+            p[Keys.MODEL_SELECTION_MODE] = s.modelSelectionMode.name
+            p[Keys.BACKGROUND_MODE] = s.backgroundMode.name
+            p[Keys.BACKGROUND_MAX_CPU_PERCENT] = s.backgroundMaxCpuPercent
+            p[Keys.BACKGROUND_MAX_MEMORY_PERCENT] = s.backgroundMaxMemoryPercent
+            p[Keys.BACKGROUND_BATTERY_THRESHOLD] = s.backgroundBatteryThreshold
+            p[Keys.BACKGROUND_TEMP_THRESHOLD] = s.backgroundTempThreshold
+            p[Keys.BACKGROUND_TRIGGERS] = s.backgroundTriggers.joinToString("|")
+            p[Keys.SELF_OPTIMIZATION_MODE] = s.selfOptimizationMode.name
+            p[Keys.PROVIDER_SWITCH_CHAIN] = s.providerSwitchChain.joinToString("|")
+            p[Keys.PROVIDER_AUTO_SWITCH_ENABLED] = s.providerAutoSwitchEnabled
+            p[Keys.MEMORY_PROMOTION_THRESHOLD] = s.memoryPromotionThreshold
+            p[Keys.DANGEROUS_TOOL_ACTIONS] = s.dangerousToolActions.joinToString("|")
+            p[Keys.SOUL_PRESET] = s.soulPreset.name
+            p[Keys.SOUL_HUMOR] = s.soulHumor
+            p[Keys.SOUL_WARMTH] = s.soulWarmth
+            p[Keys.SOUL_CUSTOM_CONTENT] = s.soulCustomContent
+            p[Keys.SPECULATIVE_DECODING_ENABLED] = s.speculativeDecodingEnabled
+            p[Keys.SPECULATIVE_DRAFT_MODEL] = s.speculativeDraftModel
+            p[Keys.SPECULATIVE_MAIN_MODEL] = s.speculativeMainModel
+            p[Keys.CONSTRAINED_DECODING_ENABLED] = s.constrainedDecodingEnabled
+            p[Keys.OFFLINE_SPEECH_ENABLED] = s.offlineSpeechEnabled
+            p[Keys.OFFLINE_SPEECH_MODEL_PATH] = s.offlineSpeechModelPath
             p[Keys.PLANNING_MODELS_ENABLED] = s.planningModelsEnabled
             p[Keys.SAME_MODEL_ACROSS_CHATS] = s.sameModelAcrossChats
             listOf(Keys.ACTIVE_PROVIDER to s.activeProviderId, Keys.ACTIVE_MODEL to s.activeModel,
@@ -1592,6 +1727,95 @@ class SettingsRepository(private val context: Context) {
             if (sessionId.isNullOrBlank()) prefs.remove(Keys.LAST_ACTIVE_SESSION)
             else prefs[Keys.LAST_ACTIVE_SESSION] = sessionId
         }
+    }
+
+    // Autonomous system setters
+    suspend fun setModelSelectionMode(mode: ModelSelectionMode) {
+        context.settingsStore.edit { it[Keys.MODEL_SELECTION_MODE] = mode.name }
+    }
+
+    suspend fun setBackgroundMode(mode: BackgroundMode) {
+        context.settingsStore.edit { it[Keys.BACKGROUND_MODE] = mode.name }
+    }
+
+    suspend fun setBackgroundMaxCpuPercent(percent: Int) {
+        context.settingsStore.edit { it[Keys.BACKGROUND_MAX_CPU_PERCENT] = percent.coerceIn(10, 50) }
+    }
+
+    suspend fun setBackgroundMaxMemoryPercent(percent: Int) {
+        context.settingsStore.edit { it[Keys.BACKGROUND_MAX_MEMORY_PERCENT] = percent.coerceIn(10, 50) }
+    }
+
+    suspend fun setBackgroundBatteryThreshold(percent: Int) {
+        context.settingsStore.edit { it[Keys.BACKGROUND_BATTERY_THRESHOLD] = percent.coerceIn(5, 50) }
+    }
+
+    suspend fun setBackgroundTempThreshold(celsius: Int) {
+        context.settingsStore.edit { it[Keys.BACKGROUND_TEMP_THRESHOLD] = celsius.coerceIn(35, 55) }
+    }
+
+    suspend fun setBackgroundTriggers(triggers: Set<BackgroundTrigger>) {
+        context.settingsStore.edit { it[Keys.BACKGROUND_TRIGGERS] = triggers.map { it.name }.joinToString("|") }
+    }
+
+    suspend fun setSelfOptimizationMode(mode: SelfOptimizationMode) {
+        context.settingsStore.edit { it[Keys.SELF_OPTIMIZATION_MODE] = mode.name }
+    }
+
+    suspend fun setProviderSwitchChain(chain: List<String>) {
+        context.settingsStore.edit { it[Keys.PROVIDER_SWITCH_CHAIN] = chain.joinToString("|") }
+    }
+
+    suspend fun setProviderAutoSwitchEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.PROVIDER_AUTO_SWITCH_ENABLED] = enabled }
+    }
+
+    suspend fun setMemoryPromotionThreshold(threshold: Int) {
+        context.settingsStore.edit { it[Keys.MEMORY_PROMOTION_THRESHOLD] = threshold.coerceIn(1, 20) }
+    }
+
+    suspend fun setDangerousToolActions(actions: Set<String>) {
+        context.settingsStore.edit { it[Keys.DANGEROUS_TOOL_ACTIONS] = actions.joinToString("|") }
+    }
+
+    suspend fun setSoulPreset(preset: SoulPreset) {
+        context.settingsStore.edit { it[Keys.SOUL_PRESET] = preset.name }
+    }
+
+    suspend fun setSoulHumor(humor: Int) {
+        context.settingsStore.edit { it[Keys.SOUL_HUMOR] = humor.coerceIn(0, 100) }
+    }
+
+    suspend fun setSoulWarmth(warmth: Int) {
+        context.settingsStore.edit { it[Keys.SOUL_WARMTH] = warmth.coerceIn(0, 100) }
+    }
+
+    suspend fun setSoulCustomContent(content: String) {
+        context.settingsStore.edit { it[Keys.SOUL_CUSTOM_CONTENT] = content }
+    }
+
+    suspend fun setSpeculativeDecodingEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.SPECULATIVE_DECODING_ENABLED] = enabled }
+    }
+
+    suspend fun setSpeculativeDraftModel(model: String) {
+        context.settingsStore.edit { it[Keys.SPECULATIVE_DRAFT_MODEL] = model }
+    }
+
+    suspend fun setSpeculativeMainModel(model: String) {
+        context.settingsStore.edit { it[Keys.SPECULATIVE_MAIN_MODEL] = model }
+    }
+
+    suspend fun setConstrainedDecodingEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.CONSTRAINED_DECODING_ENABLED] = enabled }
+    }
+
+    suspend fun setOfflineSpeechEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.OFFLINE_SPEECH_ENABLED] = enabled }
+    }
+
+    suspend fun setOfflineSpeechModelPath(path: String) {
+        context.settingsStore.edit { it[Keys.OFFLINE_SPEECH_MODEL_PATH] = path }
     }
 }
 

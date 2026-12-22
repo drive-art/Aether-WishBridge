@@ -7,20 +7,31 @@ import androidx.compose.foundation.ComposeFoundationFlags
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.room.Room
 import com.aether.app.agent.AgentEngine
+import com.aether.app.agent.ContextEconomy
 import com.aether.app.agent.TodoStore
+import com.aether.app.automation.BackgroundTaskQueue
 import com.aether.app.data.AppRecoveryState
 import com.aether.app.data.AppRecoveryStore
 import com.aether.app.data.ChatBackupManager
 import com.aether.app.data.CheckpointStore
+import com.aether.app.data.FileManager
 import com.aether.app.data.ImageStore
 import com.aether.app.data.KeyStoreManager
+import com.aether.app.data.MemoryPromotion
+import com.aether.app.data.OfflineSpeech
 import com.aether.app.data.ProviderRepository
 import com.aether.app.data.SessionRepository
 import com.aether.app.data.SettingsRepository
+import com.aether.app.data.SoulManager
 import com.aether.app.data.db.AppDatabase
+import com.aether.app.llm.ConstrainedDecoding
+import com.aether.app.llm.ProviderAutoSwitch
 import com.aether.app.llm.ProviderFactory
-import com.aether.app.llm.effectiveApiKey
-import com.aether.app.tools.ToolRegistry
+import com.aether.app.llm.SpeculativeDecoding
+import com.aether.app.local.LocalModelManager
+import com.aether.app.local.ModelManager
+import com.aether.app.tools.DangerousActionConfirmation
+import com.aether.app.tools.SecurityHardening
 import com.aether.app.workspace.WorkspaceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -663,4 +674,20 @@ class AppContainer(val appContext: Context) {
         val current = recovery.load() ?: AppRecoveryState()
         runCatching { recovery.save(modify(current)) }
     }
+
+    // Autonomous system components
+    val modelManager by lazy { ModelManager(this, settings, providers, localModelManager) }
+    val backgroundTaskQueue by lazy { BackgroundTaskQueue(appContext, settings, com.aether.app.tools.BgShell(linuxEnv, shellRouter, deviceAccess), backgroundProcesses, this) }
+    val providerAutoSwitch by lazy { ProviderAutoSwitch(settings, providers, this) }
+    val memoryPromotion by lazy { MemoryPromotion(this, settings, memory) }
+    val dangerousActionConfirmation by lazy { DangerousActionConfirmation(appContext, settings, this) }
+    val securityHardening by lazy { SecurityHardening(appContext) }
+    val speculativeDecoding by lazy { SpeculativeDecoding(settings, localModelManager, providers, this) }
+    val soulManager by lazy { SoulManager(this, settings) }
+    val constrainedDecoding by lazy { ConstrainedDecoding(localModelManager) }
+    val offlineSpeech by lazy { OfflineSpeech(appContext, settings) }
+    val fileManager by lazy { FileManager(appContext, this) }
+    val contextEconomy by lazy { ContextEconomy(settings, memory, providers) }
+    var pendingSoulProposal: com.aether.app.data.SoulManager.SoulState? = null
+        @Volatile private set
 }
