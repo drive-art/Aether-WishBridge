@@ -71,3 +71,5 @@ node_modules/
 *.bundle
 job_logs.txt
 .aether-scratch/
+*.zip
+job_logs*.txt
