@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.KeyEventType
 
 import androidx.compose.ui.input.key.Key
+import androidx.core.view.inputmethod.EditorInfoCompat
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -490,7 +491,10 @@ internal fun MessageComposer(
                         keyboardOptions = KeyboardOptions(
                             capitalization = if (chatOnly) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
                             autoCorrectEnabled = chatOnly,
+                            keyboardType = KeyboardType.Text,
                             imeAction = ImeAction.Default,
+                            imeOptions = androidx.core.view.inputmethod.EditorInfoCompat.IME_FLAG_NO_FULLSCREEN
+                                or androidx.core.view.inputmethod.EditorInfoCompat.IME_FLAG_NO_EXTRACT_UI,
                         ),
                         decorator = TextFieldDecorator { innerTextField ->
                             // Placeholder, glyphs and cursor share one padded viewport.
