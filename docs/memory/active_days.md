@@ -25,3 +25,6 @@
 - CI run 51108384047 (feature/autonomous-recovery, форк): **success**.
 - versionCode = 46, debug-суффикс .debug удалён, package = com.aether.app.
 - Озвучка ответов сломана во всех чатах (регрессия 3.3; проверить на 0.1 после установки).
+
+- Голосовой набор Google сломан в 3.3, работал в 3.0; вместе с озвучкой похоже на одну причину.
+- Откатный APK (versionCode 47) не собран: патч versionCode невозможен без aapt2/Gradle.
