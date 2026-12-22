@@ -185,6 +185,17 @@ internal class TelegramManager(
     suspend fun unpair() { try { stopTasks() } finally { withContext(NonCancellable) { pause(); cancelPairing(); setup.unpair() } } }
     suspend fun disconnect() { try { stopTasks() } finally { withContext(NonCancellable) { pause(); cancelPairing(); setup.disconnect() } } }
     suspend fun sendConnectionTest() { setup.sendTestMessage() }
+    /** Отправить "я вернулся" при перезапуске после краша. */
+    suspend fun sendWelcomeBack() {
+        val conn = setup.state.value
+        if (!conn.enabled || conn.token.isNullOrEmpty() || conn.ownerChatId == null) return
+        try {
+            api(conn.token).sendMessage(conn.ownerChatId!!, "🔄 Я вернулся — приложение перезапустилось после непредвиденного завершения.")
+        } catch (e: Exception) {
+            // Игнорируем ошибки отправки приветствия
+            android.util.Log.w("TelegramManager", "Failed to send welcome back: ${e.message}")
+        }
+    }
     suspend fun target(): TelegramTarget? = edits.withLock {
         setup.state.value.projectId?.let { project ->
             bridge.target(project, setup.state.value.sessionId, setup.state.value.mode).also { if (setup.state.value.sessionId == null) setup.selectDestination(project, it.sessionId) }

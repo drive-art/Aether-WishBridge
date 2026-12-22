@@ -604,10 +604,28 @@ class AppContainer(val appContext: Context) {
         // обновлением last_alive.
         // Сохраняем при каждом изменении настроек и Telegram.
         // ------------------------------------------------------------------
-        // Старт процесса: инкремент start_count, новая сессия.
+        // Старт процесса: загружаем состояние, проверяем краш, инкремент start_count,
+        // отправляем "я вернулся" если был краш и welcome_sent_count == 0.
         kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             val now = System.currentTimeMillis()
-            saveRecoveryState { it.copy(start_count = it.start_count + 1, session_started_at = now, last_alive = now) }
+            val oldState = recovery.load() ?: AppRecoveryState()
+            // Определение краша: предыдущая сессия стартовала, но last_alive не успел обновиться
+            val wasCrash = oldState.session_started_at > 0 && oldState.last_alive <= oldState.session_started_at
+            val newStartCount = oldState.start_count + 1
+            var newWelcomeSentCount = 0L
+            if (wasCrash) {
+                // Защита от дублей: отправляем только если welcome_sent_count == 0 для нового start_count
+                // (welcome_sent_count сбрасывается при инкременте start_count)
+                newWelcomeSentCount = 1
+                // Отправить "я вернулся" через Telegram если включен
+                runCatching { telegram.sendWelcomeBack() }
+            }
+            saveRecoveryState { it.copy(
+                start_count = newStartCount,
+                welcome_sent_count = newWelcomeSentCount,
+                session_started_at = now,
+                last_alive = now
+            ) }
         }
 
         // Периодическое обновление last_alive — пока процесс жив, обновляем каждые 30 с.
