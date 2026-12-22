@@ -47,9 +47,10 @@ class AppRecoveryStore(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     /** Атомарная запись: пишем во временный файл, потом переименовываем. */
-    suspend fun save(state: AppRecoveryState) = withContext(Dispatchers.IO) {
+    suspend fun save(state: AppRecoveryState): Unit = withContext(Dispatchers.IO) {
         tmpFile.writeText(json.encodeToString(AppRecoveryState.serializer(), state))
-        tmpFile.moveTo(file, overwrite = true)
+        file.delete()
+        tmpFile.renameTo(file)
     }
 
     /** Чтение. null, если файла нет или он битый. */
