@@ -769,7 +769,7 @@ class SettingsRepository(private val context: Context) {
             providerSwitchChain = prefs[Keys.PROVIDER_SWITCH_CHAIN]?.split("|").filter { it.isNotBlank() } ?: emptyList(),
             providerAutoSwitchEnabled = prefs[Keys.PROVIDER_AUTO_SWITCH_ENABLED] ?: false,
             memoryPromotionThreshold = (prefs[Keys.MEMORY_PROMOTION_THRESHOLD] ?: 5).coerceIn(1, 20),
-            dangerousToolActions = prefs[Keys.DANGEROUS_TOOL_ACTIONS]?.toSet() ?: setOf("file_delete", "shell", "pm_uninstall", "settings_reset", "root_command"),
+            dangerousToolActions = prefs[Keys.DANGEROUS_TOOL_ACTIONS]?.toSet() ?: emptySet(),
             soulPreset = prefs[Keys.SOUL_PRESET]?.let { runCatching { SoulPreset.valueOf(it) }.getOrNull() } ?: SoulPreset.WARM_COMPANION,
             soulHumor = (prefs[Keys.SOUL_HUMOR] ?: 50).coerceIn(0, 100),
             soulWarmth = (prefs[Keys.SOUL_WARMTH] ?: 50).coerceIn(0, 100),
