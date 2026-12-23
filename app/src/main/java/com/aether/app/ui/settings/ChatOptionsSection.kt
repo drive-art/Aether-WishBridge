@@ -41,6 +41,7 @@ internal fun ChatOptionsSection(
     onKeepThinkingCollapsed: (Boolean) -> Unit,
     onImageFrequency: (ImageFrequency) -> Unit,
     onInstructions: suspend (String) -> Unit,
+    onAdvancedMode: (Boolean) -> Unit,
     agentCount: Int = 0,
     onManageAgents: () -> Unit = {},
     onSearchCodeChats: (Boolean) -> Unit = {},
@@ -60,6 +61,17 @@ internal fun ChatOptionsSection(
                 Text(stringResource(R.string.aether_studio_auto_preview_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(checked = automaticPreviews, onCheckedChange = null)
+        }
+    }
+    SettingsAnchor(R.string.settings_advanced_mode) {
+        SettingsPanel(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().settingsAnchor(R.string.settings_advanced_mode).toggleable(value = settings.advancedModeEnabled, role = Role.Switch, onValueChange = onAdvancedMode).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(stringResource(R.string.settings_advanced_mode), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.settings_advanced_mode_desc), style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = settings.advancedModeEnabled, onCheckedChange = null)
+            }
         }
     }
     SettingsAnchor(R.string.chat_agents_title) {

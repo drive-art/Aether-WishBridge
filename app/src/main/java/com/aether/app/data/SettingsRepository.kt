@@ -69,6 +69,9 @@ data class AppSettings(
     val subagentProviderId: String? = null,
     val subagentModel: String? = null,
 
+    /** Advanced mode: shows model selection, thinking controls, and other advanced settings. */
+    val advancedModeEnabled: Boolean = false,
+
     /** Model selection mode: manual (default) or automatic. */
     val modelSelectionMode: ModelSelectionMode = ModelSelectionMode.MANUAL,
     /** Background tasks mode: disabled (default), manual, or automatic. */
@@ -535,6 +538,7 @@ class SettingsRepository(private val context: Context) {
         val SEARCH_DEPTH = stringPreferencesKey("search_depth")
         val STEERING_MODE = stringPreferencesKey("steering_mode")
         val RUN_TIPS_ENABLED = booleanPreferencesKey("run_tips_enabled")
+        val ADVANCED_MODE_ENABLED = booleanPreferencesKey("advanced_mode_enabled")
         val AGENT_SETTINGS_ACCESS = stringPreferencesKey("agent_settings_access")
         val RUN_TIP_CURSOR = intPreferencesKey("run_tip_cursor")
         val CHAT_MEMORY_ENABLED = booleanPreferencesKey("chat_memory_enabled")
@@ -669,6 +673,7 @@ class SettingsRepository(private val context: Context) {
             executionModel = prefs[Keys.EXECUTION_MODEL],
             subagentProviderId = prefs[Keys.SUBAGENT_PROVIDER],
             subagentModel = prefs[Keys.SUBAGENT_MODEL],
+            advancedModeEnabled = prefs[Keys.ADVANCED_MODE_ENABLED] ?: false,
             planningModelsPromoSeen = prefs[Keys.PLANNING_PROMO_SEEN] ?: false,
             forkPromoSeen = prefs[Keys.FORK_PROMO_SEEN] ?: false,
             biometricLockEnabled = prefs[Keys.BIOMETRIC_LOCK_ENABLED] ?: false,
@@ -1571,6 +1576,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setChatRemindersEnabled(value: Boolean) {
         context.settingsStore.edit { it[Keys.CHAT_REMINDERS_ENABLED] = value }
+    }
+
+    suspend fun setAdvancedModeEnabled(value: Boolean) {
+        context.settingsStore.edit { it[Keys.ADVANCED_MODE_ENABLED] = value }
     }
 
     suspend fun setReadImageText(value: Boolean) {

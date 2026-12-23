@@ -890,6 +890,8 @@
     <string name="settings_group_chat_options">Chat</string>
     <string name="settings_page_chat_options_title">Chat settings</string>
     <string name="settings_page_chat_options_desc">Chat instructions, images and startup</string>
+    <string name="settings_advanced_mode">Advanced mode</string>
+    <string name="settings_advanced_mode_desc">Show model selection, thinking controls, and other advanced settings</string>
     <string name="settings_start_screen">Start screen</string>
     <string name="settings_start_code_desc">Open Code when the app starts.</string>
     <string name="settings_start_chat_desc">Open Chat when the app starts.</string>
@@ -1432,4 +1434,10 @@
     <string name="aether_voice_unavailable">Speech recognition is unavailable on this device.</string>
     <string name="aether_voice_failed">Voice input failed. Check microphone access or speech settings and try again.</string>
     <string name="aether_search_agents">Search agents</string>
+    <string name="continuation_files">Related files</string>
+    <string name="continuation_commits">Related commits</string>
+    <string name="continuation_links">Related links</string>
+    <string name="continuation_no_files">No related files found</string>
+    <string name="continuation_no_commits">No related commits found</string>
+    <string name="continuation_no_links">No related links found</string>
 </resources>

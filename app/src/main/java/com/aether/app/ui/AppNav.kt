@@ -528,15 +528,6 @@ fun AppNav(container: AppContainer) {
             changesSummary = changes.takeIf { it.isNotEmpty() }?.let { uiContext.getString(R.string.ui_files_changed_758, (it.size).toString()) },
             onChanges = { currentSessionId?.let { sid -> navigateFromSidebar { nav.navigate("changes/${encode(sid)}") } } },
             snackbar = sidebarSnackbar,
-            chatOnly = activeConversation.isChat,
-            sectionSwitchEnabled = workspaceChatViewModel?.state?.value?.let { it.conversationReady && !it.conversationSaving } ?: true,
-            onSelectSection = { kind ->
-                searchQuery = ""
-                val source = workspaceChatViewModel
-                if (source != null && isConversationRoute) {
-                    source.requestSectionSwitch(kind)?.let { error -> scope.launch { sidebarSnackbar.showSnackbar(error) } }
-                } else navigateFromSidebar { selectSection(kind) }
-            },
             projectsView = settings.sidebarProjects && !activeConversation.isChat,
             onProjectsViewChange = { scope.launch { container.settings.setSidebarProjects(it) } },
             projectPins = settings.pinnedProjects, projectArchives = settings.archivedProjects,

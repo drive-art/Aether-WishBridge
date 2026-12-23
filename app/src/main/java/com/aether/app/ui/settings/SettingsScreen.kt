@@ -493,6 +493,7 @@ private fun SettingsScreenContent(
                             onKeepThinkingCollapsed = { value -> scope.launch { container.settings.setChatKeepThinkingCollapsed(value) } },
                             onImageFrequency = { value -> scope.launch { container.settings.setChatImageFrequency(value) } },
                             onInstructions = { container.settings.setChatInstructions(it) },
+                            onAdvancedMode = { value -> scope.launch { container.settings.setAdvancedModeEnabled(value) } },
                             agentCount = settings.chatAgents.size,
                             onManageAgents = { showChatAgents = true },
                             onSearchCodeChats = { value -> scope.launch { container.settings.setChatSearchCodeChats(value) } },

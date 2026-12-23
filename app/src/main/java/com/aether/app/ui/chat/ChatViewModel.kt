@@ -226,6 +226,7 @@ data class ChatUiState(
     val installingEnvironment: com.aether.app.agent.EnvironmentRequest? = null,
     val shizukuState: com.aether.app.data.env.ShizukuState =
         com.aether.app.data.env.ShizukuState.NOT_INSTALLED,
+    val advancedModeEnabled: Boolean = false,
 ) {
     val activeProvider: ProviderConfig?
         get() = when {
@@ -498,7 +499,8 @@ class ChatViewModel(
         viewModelScope.launch {
             c.settings.settings.collect {
                 _state.update { st -> st.copy(showLiveCode = it.showLiveCode, showTodoList = it.showTodoList,
-                    streamStallTimeoutSeconds = it.streamStallTimeoutSeconds, readImageText = it.readImageText) }
+                    streamStallTimeoutSeconds = it.streamStallTimeoutSeconds, readImageText = it.readImageText,
+                    advancedModeEnabled = it.advancedModeEnabled) }
             }
         }
         viewModelScope.launch {
@@ -1990,6 +1992,14 @@ class ChatViewModel(
         startingRun = true
         viewModelScope.launch {
             try {
+                // Auto-detect task type on first message of a new session
+                if (targetSession == null && sessionId == null) {
+                    val taskType = com.aether.app.data.detectTaskType(payload)
+                    val detectedKind = com.aether.app.data.taskTypeToConversationKind(taskType)
+                    if (detectedKind != _state.value.conversation.kind) {
+                        _state.update { it.copy(conversation = it.conversation.copy(kind = detectedKind)) }
+                    }
+                }
                 val boundSession = targetSession ?: ensureSession(com.aether.app.core.response.UserMessageContent.visibleText(payload).take(48))
                 val runWorkspace = c.workspace.forSession(boundSession)
                 // Aether free-tier models live behind different wires per model; probe

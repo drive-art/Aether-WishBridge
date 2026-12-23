@@ -2353,6 +2353,22 @@ private fun ChatScreenContent(
                                                             scheduleKeyboard?.show()
                                                         }
                                                     }
+                                                    // Continuation hints (files, commits, links)
+                                                    com.aether.app.ui.chat.components.ContinuationHints(
+                                                        message = message,
+                                                        onOpenFile = { path ->
+                                                            onOpenFile(path, 0)
+                                                        },
+                                                        onOpenCommit = { commit ->
+                                                            // Open commit in browser or show details
+                                                            webPreviewUrl = "https://github.com/commit/$commit"
+                                                            showWebPreview = true
+                                                        },
+                                                        onOpenLink = { link ->
+                                                            webPreviewUrl = link
+                                                            showWebPreview = true
+                                                        },
+                                                    )
                                                 }
                                                 com.aether.app.ui.chat.components.ChatSources(conversationTurn) { url -> webPreviewUrl = url; showWebPreview = true }
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3078,7 +3094,7 @@ private fun ChatScreenContent(
                         onCompact = { viewModel.send("/compact") },
                     ),
                     modelControlOpen = composerThinkingMenu,
-                    modelControl = if (!desktopLayout && state.conversation.isChat) {
+                    modelControl = if (!desktopLayout && state.conversation.isChat && state.settings.advancedModeEnabled) {
                         {
                             com.aether.app.ui.chat.components.HeaderThinkingControl(
                                 thinkingLevel = thinking?.level ?: state.thinkingLevel,

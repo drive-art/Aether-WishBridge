@@ -520,8 +520,7 @@ internal fun MessageComposer(
                                         isInbuiltListening -> uiContext.getString(R.string.ui_listening)
                                         !attachedSkill.isNullOrBlank() -> uiContext.getString(R.string.ui_add_a_note_or_send)
                                         busy -> uiContext.getString(R.string.ui_queue_message)
-                                        !chatOnly -> uiContext.getString(R.string.ui_describe_a_task)
-                                        else -> uiContext.getString(R.string.ui_message)
+                                        else -> uiContext.getString(R.string.ui_what_needs_to_be_done)
                                     },
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
