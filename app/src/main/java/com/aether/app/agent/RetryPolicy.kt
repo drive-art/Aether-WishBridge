@@ -41,7 +41,7 @@ internal object RetryPolicy {
     }
 
     /**
-     * Aether's free models share Kilo's anonymous gateway, which throttles in
+     * Aletheia's free models share Kilo's anonymous gateway, which throttles in
      * short windows. Three quick retries over about 7 seconds rarely outlast
      * the window, so a "temporarily limited" reply gets more, slower attempts
      * (about a minute in all) before the run stops and asks the user.

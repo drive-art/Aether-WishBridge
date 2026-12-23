@@ -594,7 +594,7 @@ class RunManager(
         }
         if (runConfig.model != config.model) sessions.addMessage(sid, ChatMessage(
             role = Role.ASSISTANT,
-            text = "${config.model} is no longer available in Aether. Using ${runConfig.model}.",
+            text = "${config.model} is no longer available in Aletheia. Using ${runConfig.model}.",
         ), turnId)
         if (!resume && conversation.draftText.isNotBlank()) sessions.saveConversation(sid, conversation.copy(draftText = ""))
         controls.update(sid) { it.copy(queue = it.queue.filterNot { q -> q.id == initialId }) }

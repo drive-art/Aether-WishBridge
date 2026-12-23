@@ -229,7 +229,7 @@ class DoctorTool(
 
     /**
      * Rulesets/branch-protection return 403 ("Upgrade to GitHub Pro") for
-     * private repos on free accounts. Nothing else in Aether errors,
+     * private repos on free accounts. Nothing else in Aletheia errors,
      * the repo just silently has NO protection and force-pushes succeed, so
      * the paywall must be surfaced explicitly. Checks the user's most recently
      * pushed private repo, then one org's.

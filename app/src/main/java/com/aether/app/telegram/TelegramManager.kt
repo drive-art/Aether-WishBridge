@@ -84,7 +84,7 @@ internal class TelegramManager(
         errorMutable.value = null
         try { startService() } catch (e: Exception) {
             setup.setEnabled(false)
-            errorMutable.value = "Could not start Telegram. Keep Aether open and try enabling it again."
+            errorMutable.value = "Could not start Telegram. Keep Aletheia open and try enabling it again."
             throw IllegalStateException(errorMutable.value)
         }
     }
@@ -103,7 +103,7 @@ internal class TelegramManager(
                 "restoreIfEnabled: called, enabled=$enabled, canRun=$canRun, decision=$decision")
             if (enabled && canRun) {
                 try { startService() } catch (e: Exception) {
-                    errorMutable.value = "Open Aether and enable Telegram to reconnect."
+                    errorMutable.value = "Open Aletheia and enable Telegram to reconnect."
                     android.util.Log.e("TelegramManager", "restoreIfEnabled: start failed", e)
                 }
             }

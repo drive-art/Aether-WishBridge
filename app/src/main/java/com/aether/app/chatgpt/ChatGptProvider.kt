@@ -50,7 +50,7 @@ class ChatGptProvider(
         if (tools.isNotEmpty()) body["tools"] = buildJsonArray {
             add(buildJsonObject {
                 put("type", "namespace"); put("name", ChatGptProtocol.NAMESPACE)
-                put("description", "Aether tools for coding and working with the user's project.")
+                put("description", "Aletheia tools for coding and working with the user's project.")
                 put("tools", body.getValue("tools"))
             })
         }

@@ -36,7 +36,7 @@ class RootManager(private val context: Context) {
     private val connectedState = MutableStateFlow(false)
     /** True only while a bound runner is attached; cleared the moment the binding is lost. */
     internal val connected = connectedState.asStateFlow()
-    @Volatile internal var service: IAetherService? = null
+    @Volatile internal var service: IAletheiaService? = null
         private set(value) { field = value; connectedState.value = value != null }
 
     // Kept in no-backup storage: a grant belongs to this device's root manager only.
@@ -55,7 +55,7 @@ class RootManager(private val context: Context) {
         )
     }
     @Volatile private var connection: ServiceConnection? = null
-    private var waiting: CompletableDeferred<IAetherService>? = null
+    private var waiting: CompletableDeferred<IAletheiaService>? = null
     private val requestLock = kotlinx.coroutines.sync.Mutex()
 
     internal suspend fun requestAccess(): Boolean {
@@ -140,20 +140,20 @@ class RootManager(private val context: Context) {
             check(Shell.getShell().isRoot) { "Root was denied or no working su provider is available." }
         }
         android.util.Log.d("AetherRoot", "bindRunner: su shell reports root")
-        val deferred = CompletableDeferred<IAetherService>()
+        val deferred = CompletableDeferred<IAletheiaService>()
         waiting = deferred
         val conn = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
                 // Catches a reaped runner even when no disconnect callback arrives.
                 runCatching { binder.linkToDeath({ lost(this, "The root service stopped.") }, 0) }
-                deferred.complete(IAetherService.Stub.asInterface(binder))
+                deferred.complete(IAletheiaService.Stub.asInterface(binder))
             }
             override fun onServiceDisconnected(name: ComponentName) { lost(this, "The root service disconnected.") }
             override fun onBindingDied(name: ComponentName) { lost(this, "The root service stopped.") }
             override fun onNullBinding(name: ComponentName) { deferred.completeExceptionally(IllegalStateException("Root service could not start.")) }
         }
         connection = conn
-        withContext(Dispatchers.Main) { RootService.bind(Intent(context, RootAetherService::class.java), conn) }
+        withContext(Dispatchers.Main) { RootService.bind(Intent(context, RootAletheiaService::class.java), conn) }
         service = withTimeout(20_000) { deferred.await() }
         // A rebind can reuse a service instance that was stopped earlier.
         if (resumeCommands) runCatching { service?.resumeCommands() }

@@ -110,7 +110,7 @@ class McpConnection(
                     )
                     putJsonObject("capabilities") {}
                     putJsonObject("clientInfo") {
-                        put("name", "Aether")
+                        put("name", "Aletheia")
                         put("version", "0.4-alpha")
                     }
                 },

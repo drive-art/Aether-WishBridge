@@ -139,9 +139,9 @@
     <string name="settings_search_license_title">"लाइसेंस"</string>
     <string name="settings_search_license_desc">"· MIT लाइसेंस के बारे में और फोर्क्स के लिए इसका क्या मतलब है"</string>
     <string name="settings_search_credits_title">"श्रेय"</string>
-    <string name="settings_search_credits_desc">"· Aether के पीछे ओपन सोर्स प्रोजेक्ट के बारे में"</string>
+    <string name="settings_search_credits_desc">"· Aletheia के पीछे ओपन सोर्स प्रोजेक्ट के बारे में"</string>
     <string name="settings_search_author_title">"लेखक"</string>
-    <string name="settings_search_author_desc">"इसके बारे में · Aether कौन बनाता है और इसे कहां खोजें"</string>
+    <string name="settings_search_author_desc">"इसके बारे में · Aletheia कौन बनाता है और इसे कहां खोजें"</string>
     <string name="settings_anchor_progress_bar_style">"प्रगति बार शैली"</string>
     <string name="settings_anchor_fallbacks">"फ़ॉलबैक"</string>
     <string name="settings_anchor_continue_chatgpt">"ChatGPT के साथ जारी रखें"</string>
@@ -287,10 +287,10 @@
     <string name="settings_restore_reconnect_title">"पुनर्स्थापित चैट पुनः कनेक्ट करें"</string>
     <string name="settings_restore_reconnect_note">"केवल पढ़ने योग्य पहुंच केवल पढ़ने योग्य ही रहती है। जिन चैट में एकाधिक कार्यस्थानों का उपयोग किया जाता है, उनमें प्रत्येक के लिए अलग-अलग फ़ोल्डर की आवश्यकता होती है।"</string>
     <string name="settings_accounts_using_plan">"आप अपनी ChatGPT योजना का उपयोग कर रहे हैं"</string>
-    <string name="settings_accounts_using_plan_desc">"Aether में योग्य अनुरोध आपके ChatGPT प्लान या क्रेडिट का उपयोग करते हैं। उपयोग की समीक्षा करें और ChatGPT सेटिंग्स में इस ऐप की पहुंच प्रबंधित करें।"</string>
+    <string name="settings_accounts_using_plan_desc">"Aletheia में योग्य अनुरोध आपके ChatGPT प्लान या क्रेडिट का उपयोग करते हैं। उपयोग की समीक्षा करें और ChatGPT सेटिंग्स में इस ऐप की पहुंच प्रबंधित करें।"</string>
     <string name="settings_action_got_it">"समझ गया"</string>
     <string name="settings_accounts_signout_title">"इस खाते से साइन आउट करें?"</string>
-    <string name="settings_accounts_signout_message">"यह खाते को Aether से डिस्कनेक्ट कर देता है और इसे स्वचालित स्विचिंग से हटा देता है। आप बाद में फिर से साइन इन कर सकते हैं."</string>
+    <string name="settings_accounts_signout_message">"यह खाते को Aletheia से डिस्कनेक्ट कर देता है और इसे स्वचालित स्विचिंग से हटा देता है। आप बाद में फिर से साइन इन कर सकते हैं."</string>
     <string name="settings_action_continue">"जारी रखें"</string>
     <string name="settings_progress_bar_subtitle">"चुनें कि प्रगति पट्टियाँ कैसी दिखेंगी। तुरंत लागू होता है."</string>
     <string name="settings_provider_select">"चयन करें"</string>
@@ -335,7 +335,7 @@
     <string name="settings_action_disconnect">"डिस्कनेक्ट करें"</string>
     <string name="settings_local_models_on_device">"इस फ़ोन पर"</string>
     <string name="settings_local_models_system_tools">"सिस्टम निर्देश और उपकरण"</string>
-    <string name="settings_local_models_system_tools_desc">"डिफ़ॉल्ट रूप से बंद. स्थानीय मॉडल केवल आपके चैट संदेश प्राप्त करते हैं। अपने प्रोजेक्ट पर काम करने के लिए उन्हें Aether निर्देशों और टूल का उपयोग करने देने के लिए चालू करें।"</string>
+    <string name="settings_local_models_system_tools_desc">"डिफ़ॉल्ट रूप से बंद. स्थानीय मॉडल केवल आपके चैट संदेश प्राप्त करते हैं। अपने प्रोजेक्ट पर काम करने के लिए उन्हें Aletheia निर्देशों और टूल का उपयोग करने देने के लिए चालू करें।"</string>
     <string name="settings_local_models_system_tools_warning">"इसे सक्षम करने से बहुत अधिक इनपुट जुड़ता है, अधिक मेमोरी और प्रोसेसिंग पावर का उपयोग होता है, और उत्तर शुरू होने में कई मिनट लग सकते हैं। परिवर्तन अगले उत्तर पर लागू होते हैं."</string>
     <string name="settings_local_models_yours">"आपके मॉडल"</string>
     <string name="settings_local_models_empty_title">"अभी तक कोई मॉडल नहीं जोड़ा गया"</string>
@@ -484,7 +484,7 @@
     <string name="settings_storage_no_manifest">"इस पुराने इंस्टाल में कोई फ़ाइल मेनिफ़ेस्ट नहीं है। स्वामित्व, आकार और कार्यक्षेत्र का उपयोग अज्ञात है; निष्कासन सुरक्षित रहता है."</string>
     <string name="settings_storage_unverified">"कुछ स्वामित्व वाली फ़ाइलें सत्यापित नहीं की जा सकीं. यह पैकेज सुरक्षित रहता है."</string>
     <string name="settings_storage_release_confirm">"रिहाई की आवश्यकता"</string>
-    <string name="settings_storage_release_note">"रिकॉर्ड किए गए उपयोगों में Aether के बाहर शुरू किए गए कमांड शामिल नहीं हो सकते हैं। किसी भी कार्यस्थान के लिए एक आवश्यकता रखें जो अभी भी इस उपकरण का उपयोग करता है।"</string>
+    <string name="settings_storage_release_note">"रिकॉर्ड किए गए उपयोगों में Aletheia के बाहर शुरू किए गए कमांड शामिल नहीं हो सकते हैं। किसी भी कार्यस्थान के लिए एक आवश्यकता रखें जो अभी भी इस उपकरण का उपयोग करता है।"</string>
     <string name="settings_storage_cleanup_skip_note">"परिवर्तित या लिंक की गई फ़ाइलें छोड़ दी जाती हैं। स्रोत फ़ोल्डर, मॉडल और पुनर्प्राप्ति डेटा रखे रहते हैं।"</string>
     <string name="settings_subagent_choose_model">"सबएजेंट मॉडल चुनें"</string>
     <string name="settings_subagent_use_main">"मुख्य एजेंट मॉडल का प्रयोग करें"</string>
@@ -912,7 +912,7 @@
     <string name="chat_handoff_picker_note">"चुनें कि कहां निर्माण करना है. आपका Chat प्लान साथ आता है।"</string>
     <string name="chat_handoff_close">"कार्यस्थान पिकर बंद करें"</string>
     <string name="chat_handoff_no_workspace">"जारी रखने के लिए Code में एक कार्यक्षेत्र जोड़ें।"</string>
-    <string name="chat_share_target">"Aether Chat"</string>
+    <string name="chat_share_target">"Aletheia Chat"</string>
     <string name="chat_share_title">"Chat पर साझा करें"</string>
     <string name="chat_share_review">"अपने साझा किए गए आइटम की समीक्षा करें, एक Chat चुनें और एक प्रश्न जोड़ें। जब तक आप Chat में भेजें पर टैप नहीं करते तब तक कुछ भी नहीं भेजा जाता है।"</string>
     <string name="chat_share_new">"नया Chat"</string>
@@ -981,7 +981,7 @@
     <string name="dhizuku_denied">"पहुंच अस्वीकृत · ढिज़ुकु में पहुंच प्रदान करें"</string>
     <string name="dhizuku_error">"कनेक्शन विफल · ढिज़ुकु की जाँच करें और पुनः प्रयास करें"</string>
     <string name="settings_language_sinhala">"සිංහල"</string>
-    <string name="glass_title">"Aether ग्लास (प्रायोगिक)"</string>
+    <string name="glass_title"> ग्लास (प्रायोगिक)"</string>
     <string name="glass_description">"नेविगेशन, नियंत्रण और कार्ड के लिए ग्लास प्रभाव।"</string>
     <string name="glass_enable">"पाले सेओढ़ लिया गिलास"</string>
     <string name="glass_enable_hint">"हल्की धुंधली पृष्ठभूमि वाली पारभासी सतहों का उपयोग करें।"</string>
@@ -990,7 +990,7 @@
     <string name="glass_unsupported">"ग्लास इफ़ेक्ट के लिए Android 12 या बाद के संस्करण की आवश्यकता है।"</string>
     <string name="glass_liquid_unsupported">"लिक्विड ग्लास को Android 13 या बाद के संस्करण की आवश्यकता है। इस डिवाइस पर फ्रॉस्टेड ग्लास उपलब्ध है।"</string>
     <string name="glass_preview_label">"ग्लास पूर्वावलोकन"</string>
-    <string name="glass_preview_title">"Aether"</string>
+    <string name="glass_preview_title">"Aletheia"</string>
     <string name="glass_preview_text">"साफ़ पाठ. एक नरम पृष्ठभूमि."</string>
     <string name="glass_transparency">"पारदर्शिता"</string>
     <string name="glass_transparency_percent">"%1$d%%"</string>
@@ -1017,9 +1017,9 @@
     <string name="auto_compact_saved">"यह चैट लगभग %1$s संदर्भ टोकन पर स्वतः संक्षिप्त करके जारी रहेगी। उत्तर के लिए जगह सुरक्षित है।"</string>
     <string name="auto_compact_reset">"डिफ़ॉल्ट का पालन: लगभग %1$s संदर्भ टोकन पर स्वतः संक्षिप्त करें।"</string>
     <string name="tip_auto_compact">"350,000 टोकन पर संदर्भ को स्वतः सारांशित करके इस चैट को जारी रखने के लिए /autocompact 350K का उपयोग करें। 258K या 1M भी स्वीकार करता है। /autocompact default सेटिंग → कोडिंग → एजेंट का व्यवहार का पालन करता है।"</string>
-    <string name="aether_free_quota_title">"Aether का मुफ़्त कोटा ख़त्म हो गया है"</string>
+    <string name="aether_free_quota_title">"Aletheia का मुफ़्त कोटा ख़त्म हो गया है"</string>
     <string name="aether_free_quota_body">"मुफ़्त कोटा आपके नेटवर्क में साझा है और हर घंटे में नवीनीकृत होता है। रीसेट होने की प्रतीक्षा करें या जारी रखने के लिए प्रदाता बदलें।"</string>
-    <string name="aether_free_rate_title">"Aether के मुफ़्त मॉडल अस्थायी रूप से सीमित हैं"</string>
+    <string name="aether_free_rate_title">"Aletheia के मुफ़्त मॉडल अस्थायी रूप से सीमित हैं"</string>
     <string name="aether_free_rate_body">"यह मॉडल अस्थायी रूप से व्यस्त या दर-सीमित है। थोड़ी देर बाद पुनः प्रयास करें, या जारी रखने के लिए प्रदाता बदलें।"</string>
     <string name="aether_switch_provider">"प्रदाता बदलें"</string>
     <string name="aether_free_wait">"मैं प्रतीक्षा करूँगा"</string>
@@ -1110,7 +1110,7 @@
     <string name="reminders_on_time">"समय पर रिमाइंडर"</string>
     <string name="reminders_on_time_on">"चालू। रिमाइंडर ठीक मिनट पर दिखते हैं।"</string>
     <string name="reminders_on_time_off">"बंद। Android रिमाइंडर कुछ मिनट देर से दिखा सकता है। अनुमति देने के लिए टैप करें।"</string>
-    <string name="reminders_notifications_blocked">"Aether के लिए सूचनाएँ बंद हैं, इसलिए रिमाइंडर नहीं दिखेंगे। अनुमति देने के लिए टैप करें।"</string>
+    <string name="reminders_notifications_blocked">"Aletheia के लिए सूचनाएँ बंद हैं, इसलिए रिमाइंडर नहीं दिखेंगे। अनुमति देने के लिए टैप करें।"</string>
     <string name="reminders_upcoming">"आने वाले"</string>
     <string name="reminders_cancel">"रिमाइंडर रद्द करें"</string>
     <string name="reminders_channel">"रिमाइंडर"</string>
@@ -1256,8 +1256,8 @@
     <string name="slash_init_hint">"AGENTS.md लिखें या ताज़ा करें"</string>
     <string name="slash_env_title">"लिनक्स वातावरण"</string>
     <string name="slash_env_hint">"जाँचें, अपडेट करें, इंस्टॉल करें या ठीक करें"</string>
-    <string name="slash_doctor_title">"Aether डॉक्टर"</string>
-    <string name="slash_doctor_hint">"हर Aether टूल का स्व-परीक्षण"</string>
+    <string name="slash_doctor_title">"Aletheia डॉक्टर"</string>
+    <string name="slash_doctor_hint">"हर Aletheia टूल का स्व-परीक्षण"</string>
     <string name="slash_usage_skill">"निर्देश, वैकल्पिक"</string>
     <string name="slash_snippet_hint">"सहेजा गया प्रॉम्प्ट स्निपेट"</string>
     <string name="slash_usage_snippet">"$ARG के लिए टेक्स्ट"</string>
@@ -1354,7 +1354,7 @@
     <string name="goal_set">"लक्ष्य सेट हो गया। एजेंट तब तक चलता रहेगा जब तक कोई जाँच न कहे कि यह पूरा हो गया, अधिकतम %1$d बारियाँ। इसे ट्रैक करने के लिए संदेश बॉक्स के ऊपर लक्ष्य पट्टी दबाएँ।"</string>
     <string name="goal_cleared">"लक्ष्य हटा दिया गया।"</string>
     <string name="goal_none">"इस चैट में कोई लक्ष्य नहीं है। /goal और पूरा होने का मतलब लिखें, जैसे /goal सभी टेस्ट पास हों।"</string>
-    <string name="theme_palette_studio">Aether Studio</string>
+    <string name="theme_palette_studio">Aletheia Studio</string>
     <string name="aether_take_photo">फ़ोटो लें</string>
     <string name="aether_camera_unavailable">कैमरा उपलब्ध नहीं है</string>
     <string name="aether_voice_unavailable">इस डिवाइस पर वाक् पहचान उपलब्ध नहीं है।</string>

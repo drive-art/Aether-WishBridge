@@ -45,7 +45,7 @@ object SkillParser {
     }
 
     /**
-     * Reads a skill written for another Aether app without touching its file. A missing or invalid name falls back to
+     * Reads a skill written for another Aletheia app without touching its file. A missing or invalid name falls back to
      * [folderName], a missing description to the first paragraph, and the other frontmatter fields are kept.
      * The returned [ParsedSkill.raw] is the corrected text, held in memory only.
      */

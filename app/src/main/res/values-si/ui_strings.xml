@@ -631,7 +631,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku අසාර්ථකයි"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku තවදුරටත් ලබා ගත නොහැක. එහි සේවාදායකය නතර වී ඇති හෝ මරා දැම්මා "</string>
     <string name="ui_in_the_background_or_this_app_s">"පසුබිම තුළ, හෝ මෙම යෙදුම ප්‍රවේශය අවලංගු විය හැකිය. "</string>
-    <string name="ui_start_shizuku_and_allow_aether_access_to">"ආරම්භ කරන්න Shizuku අවසරය Aether නැවතත් එය භාවිතා කිරීම සඳහා පිවිසෙන්න."</string>
+    <string name="ui_start_shizuku_and_allow_aether_access_to">"ආරම්භ කරන්න Shizuku අවසරය Aletheia නැවතත් එය භාවිතා කිරීම සඳහා පිවිසෙන්න."</string>
     <string name="ui_never_show_this_message_again">"නැවතත් මෙම පණිවිඩය පෙන්වන්න එපා"</string>
     <string name="ui_limits_resets">"සීමාවන් සහ Resets"</string>
     <string name="ui_view_live_limits_in_chatgpt">"Live limits in බලන්න ChatGPT"</string>
@@ -1047,14 +1047,14 @@
     <string name="ui_ready">"සූදානම්"</string>
     <string name="ui_local_semantic_code_graph_for_symbols_callers">"සංකේත, ඇමතුම්කරුවන්, බලපෑම් සහ බලපෑම් ඇති පරීක්ෂණ සඳහා දේශීය සංඛ්යාත කේත ග්රැෆික්"</string>
     <string name="ui_working">"වැඩ කරන්න..."</string>
-    <string name="ui_aether_installs_codegraph_into_its_private_linux">"Aether CodeGraph ඔහුගේ පෞද්ගලික Linux පරිසරයේ ස්ථාපිත කරයි. අවශ්ය Node Runtime සමඟ මෙගාබයිට් 170ක් පමණ වේ. ඔබේ නියෝජිතයන් සඳහා Termux යෙදුමක්, Shizuku හෝ වෙනම CodeGraph සැකසුමක් අවශ්ය නොවේ."</string>
+    <string name="ui_aether_installs_codegraph_into_its_private_linux">"Aletheia CodeGraph ඔහුගේ පෞද්ගලික Linux පරිසරයේ ස්ථාපිත කරයි. අවශ්ය Node Runtime සමඟ මෙගාබයිට් 170ක් පමණ වේ. ඔබේ නියෝජිතයන් සඳහා Termux යෙදුමක්, Shizuku හෝ වෙනම CodeGraph සැකසුමක් අවශ්ය නොවේ."</string>
     <string name="ui_no_workspace">"වැඩපිළිවෙළක් නැත"</string>
     <string name="ui_this_workspace_does_not_expose_a_real">"මෙම වැඩපිළිවෙළ සැබෑ ගොනු පද්ධතිය මාර්ගය පෙන්වා දෙන්නේ නැත"</string>
     <string name="ui_indexed">"දර්ශකයක්"</string>
     <string name="ui_not_indexed">"indexed නැත"</string>
     <string name="ui_codegraph_needs_a_shell_capable_workspace_with">"CodeGraph සැබෑ උපකරණ මාර්ගය සමඟ shell-capable වැඩපිළිවෙලක් අවශ්ය වේ."</string>
     <string name="ui_install_codegraph_first_then_enable_it_for">"ස්ථාපනය කරන්න CodeGraph පළමුවෙන්ම, එවිට මෙම වැඩපිළිවෙළ සඳහා එය ක්‍රියාත්මක කරන්න."</string>
-    <string name="ui_when_this_workspace_is_indexed_aether_exposes">"මෙම වැඩබිම දර්ශකගත කළ විට, Aether CodeGraph ගවේෂණ, නෝඩ්, බලපෑම්, පරීක්ෂණ සහ පාලන මෙවලම් එකතු කරයි. aether.json හරහා පෙළ පහළින් බලන්න."</string>
+    <string name="ui_when_this_workspace_is_indexed_aether_exposes">"මෙම වැඩබිම දර්ශකගත කළ විට, Aletheia CodeGraph ගවේෂණ, නෝඩ්, බලපෑම්, පරීක්ෂණ සහ පාලන මෙවලම් එකතු කරයි. aether.json හරහා පෙළ පහළින් බලන්න."</string>
     <string name="ui_keyless">"යතුරක් රහිත"</string>
     <string name="ui_public_search_engines_no_setup">"පොදු සෙවුම් එන්ජිම, කිසිදු ස්ථාපනය"</string>
     <string name="ui_key_saved">"%1$s · යතුර ඉතිරි කර ඇත"</string>
@@ -1104,7 +1104,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"පරිගණක: අවශ් ය node/python සිට The Linux පරිසරය"</string>
     <string name="ui_not_installed_optional">"ස්ථාපනය නොකළේ: Optional"</string>
     <string name="ui_installed_not_running">"වැඩ කරන්න, වැඩ කරන්න එපා."</string>
-    <string name="ui_running_grant_aether_access">"ප් රවේශය : Grant Aether access එක"</string>
+    <string name="ui_running_grant_aether_access">"ප් රවේශය : Grant Aletheia access එක"</string>
     <string name="ui_connected_shell_privileges_ready">"Link: ෂෙල් ප් රමුඛතා සූදානම්"</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"අනුකූලතාව තත්වයේ සම්බන්ධ වී ඇත: ෂෙල් ප් රමුඛතා සූදානම්."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"ප්‍රවේශය ලබා දෙන ලදී. shell runner වෙත සම්බන්ධ වීම..."</string>
@@ -1151,10 +1151,10 @@
     <string name="ui_open_source">"විවෘත මූලාශ්රය"</string>
     <string name="ui_use_it_change_it_ship_it_even">"එය භාවිතා කරන්න, එය වෙනස් කරන්න, එය නැව්ගත කරන්න, ව්යාපාරික යෙදුමක් ඇතුළත පවා. එක් තත්වයක් වන්නේ "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"ප්රකාශන හිමිකම් ප්රකාශනය සහ බලපත්ර පෙළ කේතය සමඟ ගමන්. එය කිසිදු වගකීමක් සමඟ පැමිණේ."</string>
-    <string name="ui_aether_is_built_on_open_source_work">"Aether එය විවෘත මූලාශ් ර වැඩ මත ගොඩනැගීම සහ එය පෙර පැමිණ ඇති නියෝජිතයින්ගෙන් අදහස් ණය කරයි."</string>
+    <string name="ui_aether_is_built_on_open_source_work">"Aletheia එය විවෘත මූලාශ් ර වැඩ මත ගොඩනැගීම සහ එය පෙර පැමිණ ඇති නියෝජිතයින්ගෙන් අදහස් ණය කරයි."</string>
     <string name="ui_built_with">"ගොඩනැගීම සමග"</string>
     <string name="ui_inspired_by">"ආකර්ෂණීය"</string>
-    <string name="ui_every_project_keeps_its_own_license_aether">"සෑම ව්‍යාපෘතියකටම තමන්ගේම බලපත් රයක් තියෙනවා. Aether ඔවුන්ට සම්බන්ධ වී නැත."</string>
+    <string name="ui_every_project_keeps_its_own_license_aether">"සෑම ව්‍යාපෘතියකටම තමන්ගේම බලපත් රයක් තියෙනවා. Aletheia ඔවුන්ට සම්බන්ධ වී නැත."</string>
     <string name="ui_exported_chats_messages">"අපනයන %1$s චැට් (%2$s පණිවිඩය , %3$s මතකයන් )"</string>
     <string name="ui_export_failed">"අපනයන අසාර්ථකයි"</string>
     <string name="ui_export_failed_1230">"අපනයන අසාර්ථක : %1$s"</string>
@@ -1243,7 +1243,7 @@
     <string name="ui_status">"තත්ත්වය"</string>
     <string name="ui_retry_resume">"නැවත උත්සාහ කරන්න / ඉදිරියට ගෙනයන්න"</string>
     <string name="ui_pause_telegram">"විවේකය Telegram"</string>
-    <string name="ui_welcome_to_aether">"සාදරයෙන් පිළිගනිමු Aether"</string>
+    <string name="ui_welcome_to_aether">"සාදරයෙන් පිළිගනිමු Aletheia"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"කේතය ආරම්භ කිරීම සඳහා ගබඩා ප්‍රවේශය ලබා දීම. දැනුම් දීමනා සහ අනෙකුත් මෙවලම් විකල්ප වේ."</string>
     <string name="ui_device_storage_access_granted">"උපාංග ගබඩා කිරීමේ ප්‍රවේශය ලබා දෙයි"</string>
     <string name="ui_required_allow_access_to_device_files_and">"අවශ් යතාවය: උපකරණ ගොනු හා ෆෝල්ඩර් වෙත ප්‍රවේශය ලබා දෙයි"</string>
@@ -1261,7 +1261,7 @@
     <string name="ui_optional_keeps_long_runs_alive_on_aggressive">"විකල්පය: ආක්රමීය OEM මත දිගු ධාවනය තබා"</string>
     <string name="ui_ready_to_begin">"ආරම්භ කිරීමට සූදානම්"</string>
     <string name="ui_allow_storage_access_to_begin">"ගබඩා කිරීමේ ප්‍රවේශය ආරම්භ කිරීමට ඉඩ දෙන්න"</string>
-    <string name="ui_start_aether">"Aether ආරම්භ කරන්න"</string>
+    <string name="ui_start_aether">"Aletheia ආරම්භ කරන්න"</string>
     <string name="ui_optional">"විකල්පයි"</string>
     <string name="ui_model_activity_and_ai_code_changes">"ආකෘති ක්‍රියාකාරකම් සහ AI කේත වෙනස්කම්"</string>
     <string name="ui_model_activity">"ආකෘතිය ක්‍රියාකාරකම්"</string>
@@ -1581,7 +1581,7 @@
     <string name="ui_access_mode">"Access Mode එක: %1$s"</string>
     <string name="ui_scheduled_tasks">"වැඩසටහන"</string>
     <string name="ui_project_and_chat_sidebar">"ව්‍යාපෘතිය සහ චැට් සයිඩ්බාර්"</string>
-    <string name="ui_aether_icon">"Aether අයිකන්"</string>
+    <string name="ui_aether_icon">"Aletheia අයිකන්"</string>
     <string name="ui_collapse_sidebar">"පිටුපස පිටුපසය"</string>
     <string name="ui_search_chats_and_messages">"චැට් සහ පණිවිඩ සෙවීම"</string>
     <string name="ui_search_chats">"සෙවීම චැට්"</string>
@@ -1630,7 +1630,7 @@
         <item quantity="other">"%1$d රේඛාව"</item>
     </plurals>
     <string name="voice_transcribing">"පරිවර්තනය කිරීම..."</string>
-    <string name="donate_funding_message">"අපි පවත්වාගෙන යාමට මුදල් අඩුයි. Aether සංවර්ධනය යනවා.ඔබගේ සහාය අපට ගොඩනැගීමට උදව් කරයි."</string>
+    <string name="donate_funding_message">"අපි පවත්වාගෙන යාමට මුදල් අඩුයි. Aletheia සංවර්ධනය යනවා.ඔබගේ සහාය අපට ගොඩනැගීමට උදව් කරයි."</string>
     <string name="donate_dismiss_message">"Dismiss තෑග්ග පණිවිඩය"</string>
     <string name="background_settings_title">"පසුබිම &amp; දැනුම් දීමනා"</string>
     <string name="background_settings_description">"පසුබිම වැඩ සහ දැනුම් දීම කළමනාකරණය කරන්න."</string>
@@ -1640,7 +1640,7 @@
     <string name="background_notifications_description">"යෙදුම් අනතුරු ඇඟවීම් ඉඩ දෙන්න.අන්ඩ්රොයිඩ් සේවා අනතුරු ඇඟවීම් කළමනාකරණය."</string>
     <string name="background_android_title">"Android දැනුම්දීමේ සැකසුම්"</string>
     <string name="background_android_description">"සියලු Android දැනුම් දත්ත සැකසුම් කළමනාකරණය කරන්න."</string>
-    <string name="background_run_blocked">"පසුබිම ක්‍රියාත්මක වන අතර, විවෘත Aether වැඩ ආරම්භ කිරීම හෝ දිගටම කිරීම."</string>
+    <string name="background_run_blocked">"පසුබිම ක්‍රියාත්මක වන අතර, විවෘත Aletheia වැඩ ආරම්භ කිරීම හෝ දිගටම කිරීම."</string>
     <string name="background_service_notice">"Background සේවා ක්‍රියාත්මක වේ"</string>
     <string name="local_gpu_download_title">GPU සහාය</string>
     <string name="local_gpu_runtime_repository">මූලාශ්‍ර: Sanuu7/AH-GPU-Runtime</string>

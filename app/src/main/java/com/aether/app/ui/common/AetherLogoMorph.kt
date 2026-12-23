@@ -44,7 +44,7 @@ enum class LogoShape { Monogram, Sparkles, Code, Eye, Magnifier, Pencil, Termina
  * never recomposes.
  */
 @Composable
-fun AetherLogoMorph(
+fun AletheiaLogoMorph(
     morph: LogoMorph,
     color: Color,
     progress: () -> Float,
@@ -76,7 +76,7 @@ fun AetherLogoMorph(
  * With [animate] off it snaps between shapes and holds still.
  */
 @Composable
-fun AetherActivityLogo(
+fun AletheiaActivityLogo(
     shape: LogoShape,
     color: Color,
     modifier: Modifier = Modifier,

@@ -45,7 +45,7 @@ internal fun DotIdentityBar(workspace: String, busy: Boolean, enabled: Boolean, 
 
 /** Optional starters only fill the composer; no commands run until the user sends. */
 @Composable
-internal fun AetherStartPanel(modifier: Modifier, showStarters: Boolean, onPrefill: (String) -> Unit) {
+internal fun AletheiaStartPanel(modifier: Modifier, showStarters: Boolean, onPrefill: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val ru = context.resources.configuration.locales[0].language == "ru"
     val scheme = MaterialTheme.colorScheme

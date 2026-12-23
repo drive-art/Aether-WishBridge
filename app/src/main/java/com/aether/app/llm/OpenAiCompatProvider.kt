@@ -456,8 +456,8 @@ class OpenAiCompatProvider(
             AetherProvider.withSession(requestBuilder, options.cacheKey)
         }
         if ("openrouter.ai" in host) {
-            requestBuilder.header("HTTP-Referer", "https://github.com/Sanuu7/Aether")
-            requestBuilder.header("X-Title", "Android Aether")
+            requestBuilder.header("HTTP-Referer", "https://github.com/Sanuu7/Aletheia")
+            requestBuilder.header("X-Title", "Android Aletheia")
         }
         return ProviderHeaders.apply(requestBuilder, config, options.debugAttempt, options.debugKeySlot, options.debugGroup, options.cacheKey).post(body).build()
     }

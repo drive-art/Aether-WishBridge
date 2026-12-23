@@ -40,7 +40,7 @@ object CavemanPolicy {
     }
 
     /**
-     * Final system prompt for one request: the Aether prompt plus the style
+     * Final system prompt for one request: the Aletheia prompt plus the style
      * block, when installed. The style text is appended last so it is the most
      * recent instruction the model reads.
      */

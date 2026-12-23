@@ -2843,7 +2843,7 @@ private fun appVersionLabel(context: Context): String = runCatching {
     context.packageManager.getPackageInfo(context.packageName, 0).versionName
 }.getOrNull().orEmpty().ifBlank { "?" }
 
-/** A project Aether leans on, listed on the About page. */
+/** A project Aletheia leans on, listed on the About page. */
 private data class Credit(val name: String, val role: String, val url: String)
 
 private val BUILT_WITH = listOf(
@@ -2886,7 +2886,7 @@ private fun AboutSection(container: AppContainer) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             AetherMark(size = 58.dp)
-            Text("Aether", style = MaterialTheme.typography.titleLarge)
+            Text("Aletheia", style = MaterialTheme.typography.titleLarge)
             Text(
                 uiContext.getString(R.string.ui_a_coding_agent_that_lives_on_your),
                 style = MaterialTheme.typography.bodyMedium,
@@ -2908,7 +2908,7 @@ private fun AboutSection(container: AppContainer) {
     SettingsPanel(Modifier.fillMaxWidth()) {
         SettingsRow(
             leading = { GitHubMark() },
-            title = "Aether",
+            title = "Aletheia",
             subtitle = "github.com/aether-aiagent",
             onClick = { open(AUTHOR_URL) },
             divider = true,
@@ -2962,7 +2962,7 @@ private fun AboutSection(container: AppContainer) {
     SettingsPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
-                uiContext.getString(R.string.ui_aether_is_built_on_open_source_work),
+                uiContext.getString(R.string.ui_aletheia_is_built_on_aether),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
             )
@@ -2972,7 +2972,7 @@ private fun AboutSection(container: AppContainer) {
         HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.4f))
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
-                uiContext.getString(R.string.ui_every_project_keeps_its_own_license_aether),
+                uiContext.getString(R.string.ui_every_project_keeps_its_own_license_aletheia),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
             )

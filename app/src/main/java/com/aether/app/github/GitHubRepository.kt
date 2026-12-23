@@ -38,12 +38,12 @@ internal fun parseGitChanges(output: String): List<GitChange> {
             require(i < parts.size && parts[i].isNotEmpty()) { "Git returned an incomplete rename. Refresh before committing." }
             parts[i++]
         } else null
-        if (!privateAetherPath(path) && (original == null || !privateAetherPath(original))) result += GitChange(path, status, original)
+        if (!privateAletheiaPath(path) && (original == null || !privateAletheiaPath(original))) result += GitChange(path, status, original)
     }
     return result
 }
 
-private fun privateAetherPath(path: String) = path.split('/').any { it == ".aether" || it == ".git" }
+private fun privateAletheiaPath(path: String) = path.split('/').any { it == ".aether" || it == ".git" }
 
 private const val MAX_PR_COMMITS = 50
 private const val MAX_PR_FILES = 300
@@ -59,7 +59,7 @@ internal fun parseNumstat(output: String): List<PullRequestFile> {
         val fields = entry.trimStart('\n').split('\t', limit = 3)
         if (fields.size < 3) continue
         val path = if (fields[2].isEmpty() && i + 1 < parts.size) parts[i + 1].also { i += 2 } else fields[2]
-        if (privateAetherPath(path)) continue
+        if (privateAletheiaPath(path)) continue
         result += PullRequestFile(path, fields[0].toIntOrNull(), fields[1].toIntOrNull())
     }
     return result
@@ -125,7 +125,7 @@ class GitHubRepository(private val run: suspend (List<String>) -> GitCommandResu
             val changes = current.changes.filter { it.path in selected }
             require(changes.isNotEmpty() && changes.size == selected.size) { "The selected files changed. Refresh and review them." }
             val paths = changes.flatMap { listOfNotNull(it.path, it.originalPath.takeIf { _ -> 'R' in it.status }) }.distinct()
-            require(paths.none(::privateAetherPath)) { "App history cannot be committed." }
+            require(paths.none(::privateAletheiaPath)) { "App history cannot be committed." }
             // --only keeps unrelated staged changes out of this commit and leaves them staged.
             // A staged rename/deletion has already removed the old path from the index.
             // Only paths with worktree changes need staging again.

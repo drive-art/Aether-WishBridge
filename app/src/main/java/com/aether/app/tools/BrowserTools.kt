@@ -466,7 +466,7 @@ class BrowserScreenshotTool(
     override val name = "browser_screenshot"
     override val description =
         "Capture a screenshot image of the current page/WebView viewport. The image is shown inline in the " +
-        "chat transcript. Works without the preview open, including while Aether is in the background. " +
+        "chat transcript. Works without the preview open, including while Aletheia is in the background. " +
         "Waits for loaded fonts, images and finite animations first."
     override val parametersSchema = Schema.obj(emptyMap())
     override val isReadOnly = true

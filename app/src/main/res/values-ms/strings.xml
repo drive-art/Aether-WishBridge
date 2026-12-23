@@ -139,9 +139,9 @@
     <string name="settings_search_license_title">"Lesen"</string>
     <string name="settings_search_license_desc">"Mengenai · Lesen MIT dan maksudnya untuk garpu"</string>
     <string name="settings_search_credits_title">"Kredit"</string>
-    <string name="settings_search_credits_desc">"Mengenai · Projek sumber terbuka di belakang Aether"</string>
+    <string name="settings_search_credits_desc">"Mengenai · Projek sumber terbuka di belakang Aletheia"</string>
     <string name="settings_search_author_title">"Pengarang"</string>
-    <string name="settings_search_author_desc">"Mengenai · Siapa yang membina Aether dan di mana untuk mencarinya"</string>
+    <string name="settings_search_author_desc">"Mengenai · Siapa yang membina Aletheia dan di mana untuk mencarinya"</string>
     <string name="settings_anchor_progress_bar_style">"Gaya bar kemajuan"</string>
     <string name="settings_anchor_fallbacks">"Fallbacks"</string>
     <string name="settings_anchor_continue_chatgpt">"Teruskan dengan ChatGPT"</string>
@@ -287,10 +287,10 @@
     <string name="settings_restore_reconnect_title">"Sambung semula sembang yang dipulihkan"</string>
     <string name="settings_restore_reconnect_note">"Akses baca sahaja kekal baca sahaja. Sembang yang menggunakan berbilang ruang kerja memerlukan folder berasingan untuk setiap satu."</string>
     <string name="settings_accounts_using_plan">"Anda menggunakan pelan ChatGPT anda"</string>
-    <string name="settings_accounts_using_plan_desc">"Permintaan yang layak dalam Aether menggunakan pelan atau kredit ChatGPT anda. Semak penggunaan dan urus akses apl ini dalam tetapan ChatGPT."</string>
+    <string name="settings_accounts_using_plan_desc">"Permintaan yang layak dalam Aletheia menggunakan pelan atau kredit ChatGPT anda. Semak penggunaan dan urus akses apl ini dalam tetapan ChatGPT."</string>
     <string name="settings_action_got_it">"Faham"</string>
     <string name="settings_accounts_signout_title">"Log keluar daripada akaun ini?"</string>
-    <string name="settings_accounts_signout_message">"Ini memutuskan sambungan akaun daripada Aether dan mengeluarkannya daripada penukaran automatik. Anda boleh log masuk semula kemudian."</string>
+    <string name="settings_accounts_signout_message">"Ini memutuskan sambungan akaun daripada Aletheia dan mengeluarkannya daripada penukaran automatik. Anda boleh log masuk semula kemudian."</string>
     <string name="settings_action_continue">"Teruskan"</string>
     <string name="settings_progress_bar_subtitle">"Pilih bagaimana bar kemajuan kelihatan. Berlaku serta merta."</string>
     <string name="settings_provider_select">"Pilih"</string>
@@ -335,7 +335,7 @@
     <string name="settings_action_disconnect">"Putuskan sambungan"</string>
     <string name="settings_local_models_on_device">"Pada telefon ini"</string>
     <string name="settings_local_models_system_tools">"Arahan dan alatan sistem"</string>
-    <string name="settings_local_models_system_tools_desc">"Mati secara lalai. Model tempatan hanya menerima mesej sembang anda. Hidupkan untuk membenarkan mereka menggunakan arahan dan alatan Aether untuk mengerjakan projek anda."</string>
+    <string name="settings_local_models_system_tools_desc">"Mati secara lalai. Model tempatan hanya menerima mesej sembang anda. Hidupkan untuk membenarkan mereka menggunakan arahan dan alatan Aletheia untuk mengerjakan projek anda."</string>
     <string name="settings_local_models_system_tools_warning">"Mendayakan ini menambahkan banyak input, menggunakan lebih banyak memori dan kuasa pemprosesan, dan boleh mengambil masa beberapa minit sebelum balasan bermula. Perubahan dikenakan pada balasan seterusnya."</string>
     <string name="settings_local_models_yours">"Model anda"</string>
     <string name="settings_local_models_empty_title">"Tiada model ditambah lagi"</string>
@@ -484,7 +484,7 @@
     <string name="settings_storage_no_manifest">"Pemasangan yang lebih lama ini tidak mempunyai manifes fail. Pemilikan, saiz dan penggunaan ruang kerja tidak diketahui; penyingkiran kekal dilindungi."</string>
     <string name="settings_storage_unverified">"Beberapa fail yang dimiliki tidak dapat disahkan. Pakej ini kekal dilindungi."</string>
     <string name="settings_storage_release_confirm">"Keperluan pelepasan"</string>
-    <string name="settings_storage_release_note">"Penggunaan yang direkodkan mungkin tidak termasuk arahan yang dimulakan di luar Aether. Kekalkan keperluan untuk mana-mana ruang kerja yang masih menggunakan alat ini."</string>
+    <string name="settings_storage_release_note">"Penggunaan yang direkodkan mungkin tidak termasuk arahan yang dimulakan di luar Aletheia. Kekalkan keperluan untuk mana-mana ruang kerja yang masih menggunakan alat ini."</string>
     <string name="settings_storage_cleanup_skip_note">"Fail yang diubah atau dipautkan dilangkau. Folder sumber, model dan data pemulihan kekal disimpan."</string>
     <string name="settings_subagent_choose_model">"Pilih model subagen"</string>
     <string name="settings_subagent_use_main">"Gunakan model ejen utama"</string>
@@ -911,7 +911,7 @@
     <string name="chat_handoff_picker_note">"Pilih tempat untuk dibina. Pelan Chat anda disertakan."</string>
     <string name="chat_handoff_close">"Tutup pemilih ruang kerja"</string>
     <string name="chat_handoff_no_workspace">"Tambahkan ruang kerja dalam Code untuk meneruskan."</string>
-    <string name="chat_share_target">"Aether Chat"</string>
+    <string name="chat_share_target">"Aletheia Chat"</string>
     <string name="chat_share_title">"Kongsi kepada Chat"</string>
     <string name="chat_share_review">"Semak item kongsi anda, pilih Chat dan tambahkan soalan. Tiada apa-apa dihantar sehingga anda mengetik Hantar dalam Chat."</string>
     <string name="chat_share_new">"Chat baharu"</string>
@@ -980,7 +980,7 @@
     <string name="dhizuku_denied">"Akses ditolak · berikan akses dalam Dhizuku"</string>
     <string name="dhizuku_error">"Sambungan gagal · semak Dhizuku dan cuba lagi"</string>
     <string name="settings_language_sinhala">"සිංහල"</string>
-    <string name="glass_title">"Kaca Aether (Percubaan)"</string>
+    <string name="glass_title">"Kaca Aletheia (Percubaan)"</string>
     <string name="glass_description">"Kesan kaca untuk navigasi, kawalan dan kad."</string>
     <string name="glass_enable">"Kaca berbuih"</string>
     <string name="glass_enable_hint">"Gunakan permukaan lut sinar dengan latar belakang kabur lembut."</string>
@@ -989,7 +989,7 @@
     <string name="glass_unsupported">"Kesan kaca memerlukan Android 12 atau lebih baru."</string>
     <string name="glass_liquid_unsupported">"Kaca Cecair memerlukan Android 13 atau lebih baru. Kaca beku tersedia pada peranti ini."</string>
     <string name="glass_preview_label">"Pratonton kaca"</string>
-    <string name="glass_preview_title">"Aether"</string>
+    <string name="glass_preview_title">"Aletheia"</string>
     <string name="glass_preview_text">"Kosongkan teks. Latar belakang yang lebih lembut."</string>
     <string name="glass_transparency">"Ketelusan"</string>
     <string name="glass_transparency_percent">"%1$d%%"</string>
@@ -1016,9 +1016,9 @@
     <string name="auto_compact_saved">Perbualan ini akan memadatkan secara automatik pada kira-kira %1$s token konteks kemudian meneruskan. Ruang untuk balasan dikekalkan.</string>
     <string name="auto_compact_reset">Mengikut lalai: padatkan secara automatik pada kira-kira %1$s token konteks.</string>
     <string name="tip_auto_compact">Gunakan /autocompact 350K untuk meringkaskan konteks secara automatik pada 350,000 token dan meneruskan perbualan ini. Turut menerima 258K atau 1M. /autocompact default mengikut Tetapan → Pengekodan → Tingkah laku ejen.</string>
-    <string name="aether_free_quota_title">"Kuota percuma Aether telah habis"</string>
+    <string name="aether_free_quota_title">"Kuota percuma Aletheia telah habis"</string>
     <string name="aether_free_quota_body">"Elaun percuma dikongsi oleh rangkaian anda dan diperbaharui setiap jam. Tunggu sehingga ditetapkan semula, atau tukar penyedia untuk meneruskan."</string>
-    <string name="aether_free_rate_title">"Model percuma Aether terhad buat sementara"</string>
+    <string name="aether_free_rate_title">"Model percuma Aletheia terhad buat sementara"</string>
     <string name="aether_free_rate_body">"Model ini sibuk atau terhad kadar buat sementara. Cuba lagi sebentar lagi, atau tukar penyedia untuk meneruskan."</string>
     <string name="aether_switch_provider">"Tukar penyedia"</string>
     <string name="aether_free_wait">"Saya akan tunggu"</string>
@@ -1107,7 +1107,7 @@
     <string name="reminders_on_time">"Peringatan tepat masa"</string>
     <string name="reminders_on_time_on">"Hidup. Peringatan muncul pada minit yang tepat."</string>
     <string name="reminders_on_time_off">"Mati. Android mungkin menunjukkan peringatan beberapa minit lewat. Ketik untuk benarkan."</string>
-    <string name="reminders_notifications_blocked">"Pemberitahuan Aether disekat, jadi peringatan tidak akan muncul. Ketik untuk benarkan."</string>
+    <string name="reminders_notifications_blocked">"Pemberitahuan Aletheia disekat, jadi peringatan tidak akan muncul. Ketik untuk benarkan."</string>
     <string name="reminders_upcoming">"Akan datang"</string>
     <string name="reminders_cancel">"Batal peringatan"</string>
     <string name="reminders_channel">"Peringatan"</string>
@@ -1245,8 +1245,8 @@
     <string name="slash_init_hint">"Tulis atau segarkan AGENTS.md"</string>
     <string name="slash_env_title">"Persekitaran Linux"</string>
     <string name="slash_env_hint">"Semak, kemas kini, pasang atau baiki"</string>
-    <string name="slash_doctor_title">"Doktor Aether"</string>
-    <string name="slash_doctor_hint">"Uji sendiri setiap alat Aether"</string>
+    <string name="slash_doctor_title">"Doktor Aletheia"</string>
+    <string name="slash_doctor_hint">"Uji sendiri setiap alat Aletheia"</string>
     <string name="slash_usage_skill">"arahan, pilihan"</string>
     <string name="slash_snippet_hint">"Coretan prompt tersimpan"</string>
     <string name="slash_usage_snippet">"teks untuk $ARG"</string>
@@ -1341,7 +1341,7 @@
     <string name="goal_set">"Matlamat ditetapkan. Ejen terus berjalan sehingga semakan menyatakan siap, sehingga %1$d pusingan. Ketik bar matlamat di atas kotak mesej untuk mengikutinya."</string>
     <string name="goal_cleared">"Matlamat dikosongkan."</string>
     <string name="goal_none">"Tiada matlamat dalam sembang ini. Taip /goal dan rupa selesainya, cth. /goal semua ujian lulus."</string>
-    <string name="theme_palette_studio">Aether Studio</string>
+    <string name="theme_palette_studio">Aletheia Studio</string>
     <string name="aether_take_photo">Ambil foto</string>
     <string name="aether_camera_unavailable">Kamera tidak tersedia</string>
     <string name="aether_voice_unavailable">Pengecaman pertuturan tidak tersedia pada peranti ini.</string>

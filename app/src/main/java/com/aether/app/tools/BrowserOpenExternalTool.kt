@@ -6,7 +6,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 class BrowserOpenExternalTool(private val controller: BrowserController) : Tool {
     override val name = "browser_open_external"
-    override val description = "Ask Android to open an http/https URL in the user's default browser (or its browser chooser). Works without shell, Shizuku or root. Keep Aether visible when opening it."
+    override val description = "Ask Android to open an http/https URL in the user's default browser (or its browser chooser). Works without shell, Shizuku or root. Keep Aletheia visible when opening it."
     override val parametersSchema = Schema.obj(mapOf("url" to Schema.string("Absolute http or https URL, including localhost URLs.")), listOf("url"))
     override val isReadOnly = false
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {

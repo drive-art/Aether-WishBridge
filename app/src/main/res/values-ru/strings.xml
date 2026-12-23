@@ -141,9 +141,9 @@
     <string name="settings_search_license_title">"Лицензия"</string>
     <string name="settings_search_license_desc">"О приложении · Лицензия MIT и условия для форков"</string>
     <string name="settings_search_credits_title">"Благодарности"</string>
-    <string name="settings_search_credits_desc">"О приложении · Открытые проекты, используемые в Aether"</string>
+    <string name="settings_search_credits_desc">"О приложении · Открытые проекты, используемые в Aletheia"</string>
     <string name="settings_search_author_title">"Автор"</string>
-    <string name="settings_search_author_desc">"О приложении · Кто создаёт Aether и как с ним связаться"</string>
+    <string name="settings_search_author_desc">"О приложении · Кто создаёт Aletheia и как с ним связаться"</string>
     <string name="settings_anchor_progress_bar_style">"Стиль индикатора прогресса"</string>
     <string name="settings_anchor_live_character">"Живой персонаж"</string>
     <string name="settings_anchor_fallbacks">"Резервные модели"</string>
@@ -248,6 +248,11 @@
     <string name="settings_about_source">"Исходный код"</string>
     <string name="settings_about_license">"Лицензия MIT"</string>
     <string name="settings_about_read_license">"Прочитать полную лицензию"</string>
+
+    <!-- About section: Aletheia lineage -->
+    <string name="ui_aletheia_is_built_on_aether">Aletheia основана на Aether — автономном агенте для кода от Sanuu. Этот форк продолжает проект с новыми функциями, сохраняя исходную лицензию MIT. Посетите <a href="https://github.com/aether-aiagent/aether">оригинальный репозиторий</a> для истории и кредитов.</string>
+    <string name="ui_every_project_keeps_its_own_license_aletheia">Каждый проект сохраняет свою лицензию. Aletheia не связана с этими проектами.</string>
+
     <string name="settings_backup_chat_backup">"Резервная копия чатов"</string>
     <string name="settings_agent_instructions_content">"Содержимое AGENTS.md"</string>
     <string name="settings_agent_context_cap_subtitle">Задаёт предел контекста Код. Чат использует до 250 тысяч токенов.</string>
@@ -290,10 +295,10 @@
     <string name="settings_restore_reconnect_title">"Подключить восстановленные чаты"</string>
     <string name="settings_restore_reconnect_note">"Доступ только на чтение остаётся таким же. Для чатов с несколькими рабочими областями нужно указать отдельную папку для каждой."</string>
     <string name="settings_accounts_using_plan">"Вы используете подписку ChatGPT"</string>
-    <string name="settings_accounts_using_plan_desc">"Поддерживаемые запросы Aether используют вашу подписку ChatGPT или кредиты. Просматривайте расход и управляйте доступом приложения в настройках ChatGPT."</string>
+    <string name="settings_accounts_using_plan_desc">"Поддерживаемые запросы Aletheia используют вашу подписку ChatGPT или кредиты. Просматривайте расход и управляйте доступом приложения в настройках ChatGPT."</string>
     <string name="settings_action_got_it">"Понятно"</string>
     <string name="settings_accounts_signout_title">"Выйти из этого аккаунта?"</string>
-    <string name="settings_accounts_signout_message">"Аккаунт будет отключён от Aether и исключён из автоматического переключения. Вы сможете войти снова позже."</string>
+    <string name="settings_accounts_signout_message">"Аккаунт будет отключён от Aletheia и исключён из автоматического переключения. Вы сможете войти снова позже."</string>
     <string name="settings_action_continue">"Продолжить"</string>
     <string name="settings_progress_bar_subtitle">"Выберите вид индикаторов прогресса. Изменение применяется сразу."</string>
     <string name="settings_provider_select">"Выбрать"</string>
@@ -338,7 +343,7 @@
     <string name="settings_action_disconnect">"Отключить"</string>
     <string name="settings_local_models_on_device">"На этом телефоне"</string>
     <string name="settings_local_models_system_tools">"Системные инструкции и инструменты"</string>
-    <string name="settings_local_models_system_tools_desc">"По умолчанию выключено. Локальные модели получают только сообщения чата. Включите, чтобы они могли использовать инструкции и инструменты Aether для работы с проектом."</string>
+    <string name="settings_local_models_system_tools_desc">"По умолчанию выключено. Локальные модели получают только сообщения чата. Включите, чтобы они могли использовать инструкции и инструменты Aletheia для работы с проектом."</string>
     <string name="settings_local_models_system_tools_warning">"Это значительно увеличивает объём входных данных, расход памяти и вычислений. До начала ответа может пройти несколько минут. Изменение действует со следующего ответа."</string>
     <string name="settings_local_models_yours">"Ваши модели"</string>
     <string name="settings_local_models_empty_title">"Модели ещё не добавлены"</string>
@@ -487,7 +492,7 @@
     <string name="settings_storage_no_manifest">"У этой старой установки нет списка файлов. Принадлежность, размер и использование рабочими областями неизвестны; удаление защищено."</string>
     <string name="settings_storage_unverified">"Не удалось проверить часть файлов пакета. Пакет остаётся защищённым от удаления."</string>
     <string name="settings_storage_release_confirm">"Отменить требование"</string>
-    <string name="settings_storage_release_note">"Сохранённые сведения могут не учитывать команды, запущенные вне Aether. Сохраните требование для каждой рабочей области, которой ещё нужен инструмент."</string>
+    <string name="settings_storage_release_note">"Сохранённые сведения могут не учитывать команды, запущенные вне Aletheia. Сохраните требование для каждой рабочей области, которой ещё нужен инструмент."</string>
     <string name="settings_storage_cleanup_skip_note">"Изменённые файлы и ссылки пропускаются. Исходные папки, модели и данные восстановления сохраняются."</string>
     <string name="settings_subagent_choose_model">"Выберите модель субагента"</string>
     <string name="settings_subagent_use_main">"Использовать модель главного агента"</string>
@@ -906,7 +911,7 @@
     <string name="chat_handoff_picker_note">"Выберите место для работы. План из чата будет перенесён."</string>
     <string name="chat_handoff_close">"Закрыть выбор рабочей области"</string>
     <string name="chat_handoff_no_workspace">"Добавьте рабочую область в разделе «Код», чтобы продолжить."</string>
-    <string name="chat_share_target">"Aether · Чат"</string>
+    <string name="chat_share_target">"Aletheia · Чат"</string>
     <string name="chat_share_title">"Поделиться в чате"</string>
     <string name="chat_share_review">"Проверьте полученные материалы, выберите чат и добавьте вопрос. Отправка произойдёт только после нажатия кнопки отправки в чате."</string>
     <string name="chat_share_new">"Новый чат"</string>
@@ -977,7 +982,7 @@
     <string name="dhizuku_denied">Доступ запрещён · разрешите доступ в Dhizuku</string>
     <string name="dhizuku_error">Ошибка подключения · проверьте Dhizuku и повторите попытку</string>
     <string name="settings_language_sinhala">සිංහල</string>
-    <string name="glass_title">Aether Glass (экспериментально)</string>
+    <string name="glass_title">Aletheia Glass (экспериментально)</string>
     <string name="glass_description">Стеклянные эффекты для навигации, элементов управления и карточек.</string>
     <string name="glass_enable">Матовое стекло</string>
     <string name="glass_enable_hint">Полупрозрачные поверхности с мягко размытым фоном.</string>
@@ -986,7 +991,7 @@
     <string name="glass_unsupported">Стеклянные эффекты требуют Android 12 или новее.</string>
     <string name="glass_liquid_unsupported">Liquid Glass требует Android 13 или новее. На этом устройстве доступно матовое стекло.</string>
     <string name="glass_preview_label">Предпросмотр стекла</string>
-    <string name="glass_preview_title">Aether</string>
+    <string name="glass_preview_title">Aletheia</string>
     <string name="glass_preview_text">Чёткий текст. Мягкий фон.</string>
     <string name="glass_transparency">Прозрачность</string>
 
@@ -1157,7 +1162,7 @@
     <string name="reminders_on_time">"Точные напоминания"</string>
     <string name="reminders_on_time_on">"Вкл. Напоминания приходят в точную минуту."</string>
     <string name="reminders_on_time_off">"Выкл. Android может показать напоминания с опозданием на несколько минут. Нажмите, чтобы разрешить."</string>
-    <string name="reminders_notifications_blocked">"Уведомления Aether заблокированы, напоминания не появятся. Нажмите, чтобы разрешить."</string>
+    <string name="reminders_notifications_blocked">"Уведомления Aletheia заблокированы, напоминания не появятся. Нажмите, чтобы разрешить."</string>
     <string name="reminders_upcoming">"Предстоящие"</string>
     <string name="reminders_cancel">"Отменить напоминание"</string>
     <string name="reminders_channel">"Напоминания"</string>
@@ -1319,8 +1324,8 @@
     <string name="slash_init_hint">"Создать или обновить AGENTS.md"</string>
     <string name="slash_env_title">"Окружение Linux"</string>
     <string name="slash_env_hint">"Проверить, обновить, установить или починить"</string>
-    <string name="slash_doctor_title">"Доктор Aether"</string>
-    <string name="slash_doctor_hint">"Самопроверка всех инструментов Aether"</string>
+    <string name="slash_doctor_title">"Доктор Aletheia"</string>
+    <string name="slash_doctor_hint">"Самопроверка всех инструментов Aletheia"</string>
     <string name="slash_usage_skill">"инструкции, необязательно"</string>
     <string name="slash_snippet_hint">"Сохранённый сниппет промпта"</string>
     <string name="slash_usage_snippet">"текст для $ARG"</string>
@@ -1421,7 +1426,7 @@
     <string name="goal_set">"Цель задана. Агент продолжает, пока проверка не скажет, что всё сделано, до %1$d ходов. Нажмите полосу цели над полем сообщения, чтобы следить за ней."</string>
     <string name="goal_cleared">"Цель удалена."</string>
     <string name="goal_none">"В этом чате нет цели. Введите /goal и что значит «готово», например /goal все тесты проходят."</string>
-    <string name="theme_palette_studio">Aether Studio</string>
+    <string name="theme_palette_studio">Aletheia Studio</string>
     <string name="aether_take_photo">Сделать фото</string>
     <string name="aether_camera_unavailable">Камера недоступна</string>
     <string name="aether_voice_unavailable">Распознавание речи недоступно на этом устройстве.</string>

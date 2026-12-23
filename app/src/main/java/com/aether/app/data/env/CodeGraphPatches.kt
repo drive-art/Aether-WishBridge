@@ -109,7 +109,7 @@ internal object CodeGraphBundlePatches {
         "    if (ref.referenceKind === 'imports') {",
         "        return candidates.filter((c) => sameLanguageFamily(c.language, ref.language));",
         "    }",
-        "    // Aether patch: a coincidental same-named symbol in another language is",
+        "    // Aletheia patch: a coincidental same-named symbol in another language is",
         "    // not a call, extends, or instantiation.",
         "    if (ref.referenceKind === 'calls' || ref.referenceKind === 'extends' || ref.referenceKind === 'instantiates') {",
         "        return candidates.filter((c) => sameLanguageFamily(c.language, ref.language));",
@@ -133,7 +133,7 @@ internal object CodeGraphBundlePatches {
     )
 
     private val exactSingleReplacement = lines(
-        "    // Aether patch: if only one match, strictly require same language family",
+        "    // Aletheia patch: if only one match, strictly require same language family",
         "    if (candidates.length === 1) {",
         "        if (ref.language && !sameLanguageFamily(candidates[0].language, ref.language)) {",
         "            return null;",
@@ -149,7 +149,7 @@ internal object CodeGraphBundlePatches {
 
     // Generation 5/6 state: unconditional check without the ref.language guard.
     private val exactSingleFallback1 = lines(
-        "    // Aether patch: if only one match, strictly require same language family",
+        "    // Aletheia patch: if only one match, strictly require same language family",
         "    if (candidates.length === 1) {",
         "        if (!sameLanguageFamily(candidates[0].language, ref.language)) {",
         "            return null;",
@@ -179,7 +179,7 @@ internal object CodeGraphBundlePatches {
     )
 
     private val fuzzyReplacement = lines(
-        "    // Aether patch: strictly same language family for fuzzy matching, never cross-language",
+        "    // Aletheia patch: strictly same language family for fuzzy matching, never cross-language",
         "    const sameLanguageCandidates = ref.language",
         "        ? callableCandidates.filter((n) => sameLanguageFamily(n.language, ref.language))",
         "        : callableCandidates;",
@@ -195,7 +195,7 @@ internal object CodeGraphBundlePatches {
 
     // Generation 6/7 state: strict filter but no ref.language guard.
     private val fuzzyFallback1 = lines(
-        "    // Aether patch: strictly same language family for fuzzy matching, never cross-language",
+        "    // Aletheia patch: strictly same language family for fuzzy matching, never cross-language",
         "    const sameLanguageCandidates = callableCandidates.filter((n) => sameLanguageFamily(n.language, ref.language));",
         "    if (sameLanguageCandidates.length === 1) {",
         "        return {",
@@ -266,19 +266,19 @@ internal object CodeGraphBundlePatches {
             "            return null;",
             "        if (ref.referenceKind === 'imports' && !(0, name_matcher_1.sameLanguageFamily)(tgt, ref.language))",
             "            return null;",
-            "        // Aether patch: the candidate filter's rule, restated for the case",
+            "        // Aletheia patch: the candidate filter's rule, restated for the case",
             "        // where the foreign match was the only candidate there was.",
             "        if ((ref.referenceKind === 'calls' || ref.referenceKind === 'extends' || ref.referenceKind === 'instantiates') &&",
             "            !(0, name_matcher_1.sameLanguageFamily)(tgt, ref.language))",
             "            return null;",
         ),
-        // Generation 5/6: imports + calls/extends/instantiates with a Aether comment.
+        // Generation 5/6: imports + calls/extends/instantiates with a Aletheia comment.
         lines(
             "        if ((ref.referenceKind === 'references' || ref.referenceKind === 'function_ref') && !(0, name_matcher_1.sameLanguageFamily)(tgt, ref.language))",
             "            return null;",
             "        if (ref.referenceKind === 'imports' && !(0, name_matcher_1.sameLanguageFamily)(tgt, ref.language))",
             "            return null;",
-            "        // Aether patch: the candidate filter's rule, restated for the case",
+            "        // Aletheia patch: the candidate filter's rule, restated for the case",
             "        // where the foreign match was the only candidate there was.",
             "        if ((ref.referenceKind === 'calls' || ref.referenceKind === 'extends' || ref.referenceKind === 'instantiates' || ref.referenceKind === 'decorates') &&",
             "            !(0, name_matcher_1.sameLanguageFamily)(tgt, ref.language))",
@@ -307,7 +307,7 @@ internal object CodeGraphBundlePatches {
         "        const tgt = this.getLanguageFromNodeId(result.targetNodeId);",
         "        if (!tgt || !ref.language)",
         "            return result;",
-        "        // Aether patch: framework resolution must not bridge disparate languages for",
+        "        // Aletheia patch: framework resolution must not bridge disparate languages for",
         "        // instantiations, extensions, decorators, references or imports.",
         "        if (ref.referenceKind === 'instantiates' || ref.referenceKind === 'extends' || ref.referenceKind === 'decorates') {",
         "            if (!(0, name_matcher_1.sameLanguageFamily)(tgt, ref.language))",
@@ -322,7 +322,7 @@ internal object CodeGraphBundlePatches {
     )
 
     private val frameworkFallback1 = lines(
-        "        // Aether patch: framework resolution must not bridge disparate languages for",
+        "        // Aletheia patch: framework resolution must not bridge disparate languages for",
         "        // instantiations, extensions, references or imports.",
         "        if (ref.referenceKind === 'instantiates' || ref.referenceKind === 'extends') {",
         "            if (!(0, name_matcher_1.sameLanguageFamily)(tgt, ref.language))",
@@ -550,7 +550,7 @@ internal object CodeGraphBundlePatches {
         "                isDefault: true,",
         "                isNamespace: false,",
         "            });",
-        "            // Aether patch: `require()` returns the MODULE OBJECT, so the",
+        "            // Aletheia patch: `require()` returns the MODULE OBJECT, so the",
         "            // binding is also a namespace. With only the default mapping",
         "            // above, `b.wobble()` asked for a symbol named `default` and",
         "            // went unresolved, which is why every CommonJS caller was",
@@ -592,7 +592,7 @@ internal object CodeGraphBundlePatches {
         "            if (idx.defaultFnClass === undefined && (n.kind === 'function' || n.kind === 'class'))",
         "                idx.defaultFnClass = n;",
         "        }",
-        "        // Aether patch: CommonJS declares its exports in code and this",
+        "        // Aletheia patch: CommonJS declares its exports in code and this",
         "        // extractor does not turn `module.exports = { x }` into isExported,",
         "        // so a namespace member lookup found nothing. Index only the",
         "        // property names the module actually exports: indexing every symbol",
@@ -638,7 +638,7 @@ internal object CodeGraphBundlePatches {
 
     private val cjsNamespaceLookupReplacement = lines(
         "    else if (want.isNamespace && want.memberName) {",
-        "        // Aether patch: a CommonJS member lives in cjsByName (its exports",
+        "        // Aletheia patch: a CommonJS member lives in cjsByName (its exports",
         "        // are declared in code, not as isExported symbols).",
         "        const direct = exportIndex.byName.get(want.memberName) ??",
         "            exportIndex.cjsByName?.get(want.memberName);",
@@ -666,7 +666,7 @@ internal object CodeGraphBundlePatches {
         "function resolvePythonAbsoluteModule(ref, context) {",
         "    if (ref.referenceKind !== 'imports')",
         "        return null;",
-        "    // Aether patch: allow bare single module imports (import b) as well as dotted paths",
+        "    // Aletheia patch: allow bare single module imports (import b) as well as dotted paths",
         "    const hit = findPythonModuleFile(ref.referenceName, context, ref.filePath);",
         "    return hit ? { original: ref, targetNodeId: hit.id, confidence: 0.9, resolvedBy: 'import' } : null;",
         "}",
@@ -834,7 +834,7 @@ internal object CodeGraphBundlePatches {
         "        if (!name) {",
         "            return null;",
         "        }",
-        "        // Aether patch: filter out junk AST tokens that pollute symbol queries",
+        "        // Aletheia patch: filter out junk AST tokens that pollute symbol queries",
         "        if (name === '.' || name === '..' || name === '...' || name.startsWith('from ') || name.startsWith('import ')) {",
         "            return null;",
         "        }",
@@ -1030,7 +1030,7 @@ internal object CodeGraphBundlePatches {
 
     private val autoVacuumReplacement = lines(
         "    db.pragma('busy_timeout = 5000'); // MUST be first — see above",
-        "    // Aether patch: incremental auto-vacuum, so a prune gives its pages back.",
+        "    // Aletheia patch: incremental auto-vacuum, so a prune gives its pages back.",
         "    db.pragma('auto_vacuum = INCREMENTAL');",
     )
 

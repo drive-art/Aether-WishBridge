@@ -57,7 +57,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         manager.createNotificationChannel(NotificationChannel("automations", "Automations", NotificationManager.IMPORTANCE_LOW))
         val notification = Notification.Builder(applicationContext, "automations")
             .setSmallIcon(android.R.drawable.ic_popup_sync)
-            .setContentTitle("Aether automation")
+            .setContentTitle("Aletheia automation")
             .setContentText("Working on your saved task")
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Pause", PendingIntent.getBroadcast(applicationContext,

@@ -347,12 +347,12 @@ class GitCommitTool(
                     linuxEnv,
                     ctx,
                     gitCmd(
-                        "config user.name 'Android Aether'",
+                        "config user.name 'Android Aletheia'",
                         "config user.email 'aether@android.local'",
                     ),
                 )
                 var note =
-                    "[note: auto-configured repository git identity 'Android Aether <aether@android.local>']"
+                    "[note: auto-configured repository git identity 'Android Aletheia <aether@android.local>']"
                 if (!repoConfig.ok) {
                     // Repo-local config failed (read-only .git/config etc.),
                     // fall back to the global ~/.gitconfig identity.
@@ -361,12 +361,12 @@ class GitCommitTool(
                         linuxEnv,
                         ctx,
                         gitCmd(
-                            "config --global user.name 'Android Aether'",
+                            "config --global user.name 'Android Aletheia'",
                             "config --global user.email 'aether@android.local'",
                         ),
                     )
                     if (globalConfig.ok) {
-                        note = "[note: auto-configured global git identity 'Android Aether <aether@android.local>' in ~/.gitconfig]"
+                        note = "[note: auto-configured global git identity 'Android Aletheia <aether@android.local>' in ~/.gitconfig]"
                     }
                 }
                 val retryRes = runGitWithRetry(router, linuxEnv, ctx, commitCommand)

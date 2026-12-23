@@ -24,7 +24,7 @@ class EnvStatusTool(
         "Report the live state of the device environment: Shizuku connection + user-service state, " +
         "the Linux toolchain installation, which execution tier the shell tool will use for the " +
         "current workspace, and what the user must do to unlock more. Call this instead of probing " +
-        "/data/local/tmp or testing exec paths yourself: Aether knows the authoritative state."
+        "/data/local/tmp or testing exec paths yourself: Aletheia knows the authoritative state."
     override val parametersSchema = Schema.obj(emptyMap())
     override val isReadOnly = true
 
@@ -41,7 +41,7 @@ class EnvStatusTool(
             ShizukuState.NOT_RUNNING ->
                 "installed but the Shizuku service is not running (start it in the Shizuku app or via adb)"
             ShizukuState.RUNNING_NO_PERMISSION ->
-                "running, but Aether has not been granted access (user: Settings → Terminal → Grant Shizuku access)"
+                "running, but Aletheia has not been granted access (user: Settings → Terminal → Grant Shizuku access)"
             ShizukuState.GRANTED -> when (shizuku.serviceState.value) {
                 UserServiceState.BOUND_READY -> "running and the privileged runner is connected ✓"
                 UserServiceState.COMPAT_READY -> "running and the privileged runner is connected in compatibility mode ✓"

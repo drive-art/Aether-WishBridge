@@ -122,7 +122,7 @@ enum class SettingsBackupProblem(val hint: String) {
     MCP("An MCP server name or transport is invalid, or names are duplicated. Review MCP servers settings."),
     CHAT_AGENTS("A saved Chat agent is invalid. Review Chat agents in Settings."),
     MEMORY("A saved memory is invalid or duplicated. Review Memory settings."),
-    APPEARANCE("A saved palette or Aether Canvas setting is invalid. Review Appearance settings."),
+    APPEARANCE("A saved palette or Aletheia Canvas setting is invalid. Review Appearance settings."),
 }
 
 class SettingsBackupValidationException(val problem: SettingsBackupProblem) : IllegalArgumentException(problem.hint)

@@ -30,8 +30,8 @@ object AetherProvider {
     const val DEFAULT_MODEL = "kilo-auto/free"
     const val KEYLESS = "aether-keyless"
     const val SESSION_HEADER = "x-opencode-session"
-    const val USER_AGENT = "Aether"
-    val config = ProviderConfig(ID, "Aether", ProviderType.OPENAI_COMPAT, BASE_URL, DEFAULT_MODEL)
+    const val USER_AGENT = "Aletheia"
+    val config = ProviderConfig(ID, "Aletheia", ProviderType.OPENAI_COMPAT, BASE_URL, DEFAULT_MODEL)
 
     /** Routing for the last successful free catalog, restored from disk on startup. */
     data class Pool(val baseUrl: String, val note: String)
@@ -125,7 +125,7 @@ object AetherProvider {
         .addInterceptor { chain ->
             chain.proceed(chain.request().newBuilder()
                 .header("HTTP-Referer", "https://github.com/aether-aiagent/aether")
-                .header("X-Title", "Aether")
+                .header("X-Title", "Aletheia")
                 .build())
         }
         .build()
@@ -194,7 +194,7 @@ object AetherProvider {
             .removeHeader("Authorization")
             .removeHeader("x-api-key")
             .header("HTTP-Referer", "https://github.com/aether-aiagent/aether")
-            .header("X-Title", "Aether")
+            .header("X-Title", "Aletheia")
         withSession(builder, request.header(SESSION_HEADER))
         return builder.build()
     }

@@ -64,15 +64,15 @@ data class ContextBreakdown(
         const val MIN_RESULT_TOKENS = 200
 
         /**
-         * Headings Aether writes into the system prompt itself. Only these start a
+         * Headings Aletheia writes into the system prompt itself. Only these start a
          * new section, so a heading inside a skill, AGENTS.md or a memory note stays
          * with the section it belongs to.
          */
         private val SECTION_HEADINGS: List<Pair<String, Part>> = listOf(
             "## Skills (mandatory)" to Part.SKILLS,
-            "## Aether operating guide" to Part.SKILLS,
+            "## Aletheia operating guide" to Part.SKILLS,
             "# Auto-loaded skill:" to Part.SKILLS,
-            "## Live Aether environment" to Part.ENVIRONMENT,
+            "## Live Aletheia environment" to Part.ENVIRONMENT,
             "## Tools available for this request" to Part.ENVIRONMENT,
             "# AGENTS.md (project instructions)" to Part.INSTRUCTIONS,
             "# Project instructions:" to Part.INSTRUCTIONS,

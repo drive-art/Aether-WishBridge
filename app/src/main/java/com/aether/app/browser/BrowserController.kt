@@ -388,7 +388,7 @@ class BrowserController(
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
-            settings.userAgentString = "${settings.userAgentString} AetherAgent/1.0"
+            settings.userAgentString = "${settings.userAgentString} AletheiaAgent/1.0"
             // Ensure headless webview has layout bounds for screenshots/rendering
             layout(0, 0, 1080, 1920)
 
@@ -1314,7 +1314,7 @@ class BrowserController(
 
     private fun requireVisibleCapture(view: WebView) {
         check(view.isAttachedToWindow && view.isShown && view.windowVisibility == View.VISIBLE) {
-            "The page is in the browser preview, which is not drawn while Aether is in the background. Retry when Aether is on screen or the preview is closed. No image was captured."
+            "The page is in the browser preview, which is not drawn while Aletheia is in the background. Retry when Aletheia is on screen or the preview is closed. No image was captured."
         }
     }
 

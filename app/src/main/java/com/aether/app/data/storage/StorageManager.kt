@@ -223,7 +223,7 @@ class StorageManager(private val container: AppContainer) {
     }
 
     /**
-     * Resets app preferences and Aether configuration files. Provider keys, provider and voice setups,
+     * Resets app preferences and Aletheia configuration files. Provider keys, provider and voice setups,
      * sign-ins, SSH and wireless ADB pairing, 9router and the configuration secrets list are kept, because they
      * live in stores this list does not name.
      */

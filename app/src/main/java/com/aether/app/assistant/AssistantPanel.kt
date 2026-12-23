@@ -395,7 +395,7 @@ private fun AssistantPanel(
                 .background(Brush.verticalGradient(colorStops = ScrimStops.map { (at, a) -> at to scheme.scrim.copy(alpha = a) }.toTypedArray()))
                 .pointerInput(Unit) { detectTapGestures { dismiss() } },
         )
-        AetherHalo(
+        AletheiaHalo(
             showKey,
             engaged = (engaged || state.hasConversation) && !voice.listening,
             listening = voice.listening,

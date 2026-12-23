@@ -30,7 +30,7 @@ class SearchChatsTool(
     var canAccess: suspend (String?, String) -> Boolean = { _, _ -> true }
     override val name = "search_chats"
     override val description =
-        "Search the user's other Aether chats for relevant messages. Use it when the user " +
+        "Search the user's other Aletheia chats for relevant messages. Use it when the user " +
             "refers to an earlier conversation, a previous decision, or something discussed before. " +
             "Searches message text and chat titles across projects. Results appear as tappable chat cards. Returns compact excerpts with chat titles and dates, not full chats. Use read_chat_snippet " +
             "only when an excerpt is not enough."
@@ -100,7 +100,7 @@ class RecentChatsTool(
     var canAccess: suspend (String?, String) -> Boolean = { _, _ -> true }
     override val name = "recent_chats"
     override val description =
-        "List the user's most recent Aether chats and Code sessions with titles, dates, and session IDs. " +
+        "List the user's most recent Aletheia chats and Code sessions with titles, dates, and session IDs. " +
             "Use it when the user asks what they were working on or refers to a chat without enough keywords. " +
             "Follow with read_chat_snippet for details."
     override val parametersSchema = Schema.obj(
@@ -204,7 +204,7 @@ class ReadChatSnippetTool(
 
 /** How the agent shows past chats to the user: it places the cards, the app only draws chats it really found. */
 internal const val CHAT_CARDS_HINT =
-    "[To let the user open chats you mention, place an Aether-ui block in your answer where the cards fit best, " +
+    "[To let the user open chats you mention, place an Aletheia-ui block in your answer where the cards fit best, " +
         "for example ```aether-ui\n{\"type\":\"chats\",\"title\":\"Where we covered this\",\"ids\":[\"<session id>\"]}\n``` " +
         "with up to 8 session IDs from these results, most relevant first. Only include chats that answer the user's question. " +
         "If you place none, the chats you settled on show under your answer.]"

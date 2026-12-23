@@ -9,7 +9,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlin.math.ln
 
 /** One logcat filter (`adb logcat -s AetherResearch`) shows a research turn's timeline. */
-internal const val RESEARCH_TIMING_TAG = "AetherResearch"
+internal const val RESEARCH_TIMING_TAG = "AletheiaResearch"
 
 /** Logs a timing line; silent on the JVM test runner, where android.util.Log is a stub. */
 internal fun researchTiming(message: String) {

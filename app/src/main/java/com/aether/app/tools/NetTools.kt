@@ -86,7 +86,7 @@ class WebSearchTool(
         return when {
             ready.isNotEmpty() -> "Search providers ready to use (a saved API key is available for each): ${ready.joinToString(", ")}" +
                 (if (current.keyless) ", plus the keyless public engines" else "") + ". " +
-                "Use web_search normally: Aether supplies the keys automatically. Pick a provider when one fits the query better, " +
+                "Use web_search normally: Aletheia supplies the keys automatically. Pick a provider when one fits the query better, " +
                 "otherwise leave provider on auto. Do not ask the user to paste keys. " +
                 (if (current.config("tavily")?.keys?.isNotEmpty() == true) "web_fetch also uses Tavily Extract and cached full-page content automatically. " else "") +
                 "Do not navigate to search-engine websites to bypass these tools. Search snippets are not full page reads. Report API failures and unavailable pages honestly."

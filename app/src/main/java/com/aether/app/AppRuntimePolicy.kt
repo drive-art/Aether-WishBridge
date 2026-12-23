@@ -116,4 +116,4 @@ internal object AppNotifications {
     }
 }
 
-internal class BackgroundExecutionDisabled : IllegalStateException("Background running is off. Open Aether to continue.")
+internal class BackgroundExecutionDisabled : IllegalStateException("Background running is off. Open Aletheia to continue.")

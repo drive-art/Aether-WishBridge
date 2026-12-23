@@ -40,7 +40,7 @@ object SlashCommands {
     }
 
     const val DOCTOR_PROMPT =
-        "You are the Aether Doctor. Run a self-test of every tool family and report\n" +
+        "You are the Aletheia Doctor. Run a self-test of every tool family and report\n" +
             "pass/fail per check, plus the exact error message on any failure. Do NOT\n" +
             "modify user files beyond the temporary fixtures listed; clean them all up\n" +
             "at the end.\n\n" +
@@ -89,7 +89,7 @@ object SlashCommands {
             "   - bg_kill it, then bg_list must NOT retain it (or show it pruned)\n\n" +
             "10. GIT\n" +
             "    - git init -q → must produce NO template warning (GIT_TEMPLATE_DIR set)\n" +
-            "    - git_commit one fixture → succeeds (Bug E regression: if it fails with \"Author identity unknown\", FAIL: Aether should auto-configure or explain)\n" +
+            "    - git_commit one fixture → succeeds (Bug E regression: if it fails with \"Author identity unknown\", FAIL: Aletheia should auto-configure or explain)\n" +
             "    - git_status / git_diff return clean output\n\n" +
             "11. WEB\n" +
             "    - web_search (any query) returns results\n" +

@@ -71,7 +71,7 @@ internal fun AetherFeatureHub(
     val matches = tiles.filter { it.label.contains(needle, ignoreCase = true) }
     val minTile = 132.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        AetherOpaqueScreen {
+        AletheiaOpaqueScreen {
         val scheme = MaterialTheme.colorScheme
         Surface(Modifier.fillMaxSize(), color = scheme.surface.copy(alpha = 1f), contentColor = scheme.onSurface) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 16.dp)) {

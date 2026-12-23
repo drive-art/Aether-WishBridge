@@ -56,7 +56,7 @@ data class PrivilegedResult(
 )
 
 /**
- * Bridges Aether to Shizuku. Once Shizuku is running AND the user has
+ * Bridges Aletheia to Shizuku. Once Shizuku is running AND the user has
  * granted access, we bind an in-server "user service" ([AetherUserService])
  * that executes shell commands as the shell (or root) uid, the only reliable
  * way to reach system paths, pm/am, and any folder on the device on modern
@@ -147,7 +147,7 @@ class ShizukuManager(
         .apply { userServiceTag?.let { tag(it) } }
 
     private val sdkHandler = Handler(Looper.getMainLooper())
-    private val serviceBinding: ShizukuServiceBinding<IAetherService> = ShizukuServiceBinding(
+    private val serviceBinding: ShizukuServiceBinding<IAletheiaService> = ShizukuServiceBinding(
         scope = scope,
         timeoutMs = userServiceTimeoutMs,
         isAlive = { it.asBinder().pingBinder() },
@@ -155,7 +155,7 @@ class ShizukuManager(
             val active = AtomicBoolean(true)
             val connection = object : ServiceConnection {
                 override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                    connected(binder?.let(IAetherService.Stub::asInterface))
+                    connected(binder?.let(IAletheiaService.Stub::asInterface))
                 }
                 override fun onServiceDisconnected(name: ComponentName?) = disconnected(ShizukuFailureReason.SERVICE_DISCONNECTED)
                 override fun onNullBinding(name: ComponentName?) = connected(null)
@@ -189,7 +189,7 @@ class ShizukuManager(
     private val mutableServiceState = MutableStateFlow(UserServiceState.NOT_BOUND)
     val serviceState: StateFlow<UserServiceState> = mutableServiceState.asStateFlow()
     val connectionFailure: StateFlow<ShizukuConnectionFailure?> = serviceBinding.failure
-    private val service: IAetherService? get() = serviceBinding.service
+    private val service: IAletheiaService? get() = serviceBinding.service
     @Volatile private var compatibility: ShizukuCompatClient? = null
     private var compatibilityJob: Job? = null
     private var compatibilityGeneration = 0L
@@ -300,7 +300,7 @@ class ShizukuManager(
 
     /** Explicitly copied connection report, separate from the general report that excludes raw errors. */
     fun connectionReport(): String = buildString {
-        appendLine("Aether privileged connection")
+        appendLine("Aletheia privileged connection")
         appendLine("Manager detected: $providerLabel")
         appendLine("Transport: $transportLabel")
         appendLine("App: ${com.aether.app.BuildConfig.VERSION_NAME} (${com.aether.app.BuildConfig.VERSION_CODE})")

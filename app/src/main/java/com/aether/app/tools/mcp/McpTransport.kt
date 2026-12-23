@@ -117,7 +117,7 @@ internal class StdioTransport(
  * back either as a single application/json body or as an SSE stream, both
  * parsed here. The Mcp-Session-Id issued at initialize is replayed on every
  * later request. Server-initiated messages outside a POST response would
- * need the optional GET SSE stream, which Aether does not use.
+ * need the optional GET SSE stream, which Aletheia does not use.
  */
 internal class StreamableHttpTransport(
     private val url: String,

@@ -5,7 +5,7 @@ import com.aether.app.data.env.UserServiceState
 
 internal fun shizukuAgentStatus(state: ShizukuState, service: UserServiceState, callable: Boolean): String? = when {
     state == ShizukuState.GRANTED && callable ->
-        "Shizuku's privileged shell runner is ready. Use shell normally; Aether selects the execution tier."
+        "Shizuku's privileged shell runner is ready. Use shell normally; Aletheia selects the execution tier."
     state == ShizukuState.GRANTED -> when (service) {
         UserServiceState.BINDING -> "Shizuku permission is granted, but its command runner is still connecting. Privileged commands are not ready. Use env_status to check readiness; do not assume ADB-shell access."
         UserServiceState.BIND_FAILED -> "Shizuku permission is granted, but its command runner failed to connect. Privileged commands are unavailable. Check env_status and guide the user to Settings → Terminal & environment for reconnect or compatibility mode."
