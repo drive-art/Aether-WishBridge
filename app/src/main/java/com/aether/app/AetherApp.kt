@@ -45,6 +45,21 @@ import java.util.concurrent.atomic.AtomicReference
 
 class AetherApp : Application() {
     private val memoryScope = kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    
+    init {
+        // Crash handler - records crash before process dies
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            try {
+                val prefs = getSharedPreferences("self_diagnosis_journal", MODE_PRIVATE)
+                prefs.edit { putInt("crash_count", prefs.getInt("crash_count", 0) + 1) }
+                // Also log the crash
+                android.util.Log.e("AetherApp", "Uncaught crash", throwable)
+            } catch (e: Exception) {
+                // Ignore - we're crashing anyway
+            }
+        }
+    }
+    
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
         com.aether.app.local.GpuDeliveryFactory.attach(this)

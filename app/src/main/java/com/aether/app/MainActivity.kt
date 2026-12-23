@@ -83,6 +83,32 @@ class MainActivity : AppCompatActivity() {
                 container.updates.checkOnForeground()
                 // Start self-diagnosis journal periodic collection
                 com.aether.app.data.SelfDiagnosisJournal.getInstance(this@MainActivity).startPeriodicCollection(30)
+                
+                // Set up proactive health alert listener (Aletheia speaks to owner)
+                com.aether.app.data.SelfDiagnosisJournal.getInstance(this@MainActivity).setHealthAlertListener { report ->
+                    // Show notification when WARNING or CRITICAL
+                    val notificationManager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+                    val channelId = "health_alerts"
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        val channel = android.app.NotificationChannel(
+                            channelId, "Health Alerts", android.app.NotificationManager.IMPORTANCE_HIGH
+                        )
+                        notificationManager.createNotificationChannel(channel)
+                    }
+                    val severityText = when (report.severity) {
+                        com.aether.app.data.HealthReport.Severity.WARNING -> "⚠️ Warning"
+                        com.aether.app.data.HealthReport.Severity.CRITICAL -> "🔴 Critical"
+                        else -> "ℹ️ Info"
+                    }
+                    val notification = android.app.Notification.Builder(this@MainActivity, channelId)
+                        .setContentTitle("$severityText: Аля не в форме")
+                        .setContentText(report.summary)
+                        .setSmallIcon(R.drawable.ic_notification)
+                        .setAutoCancel(true)
+                        .setPriority(android.app.NotificationManager.IMPORTANCE_HIGH)
+                        .build()
+                    notificationManager.notify("health_alert".hashCode(), notification)
+                }
             }
         }
         
@@ -232,6 +258,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+    
+    // FrameMetrics listener for jank measurement (API 24+)
+    private fun setupFrameMetricsListener() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                window.addOnFrameMetricsAvailableListener({ _, metrics ->
+                    val totalFrames = metrics.getMetric(android.view.FrameMetrics.TOTAL_DURATION)
+                    val jankFrames = metrics.getMetric(android.view.FrameMetrics.FRAME_COUNT)
+                        .let { count ->
+                            // Count frames > 16.67ms (60fps) or > 8.33ms (120fps)
+                            // This is a simplified version; real implementation would iterate all frames
+                            0
+                        }
+                    // For now, just report 0 - full implementation needs frame-by-frame analysis
+                    // com.aether.app.data.SelfDiagnosisJournal.getInstance(this).reportFrameMetrics(jankPercent)
+                }, kotlinx.coroutines.Dispatchers.IO.asExecutor())
+            } catch (e: Exception) {
+                // Ignore
+            }
+        }
+    }
+}
 
     /**
      * A window that states no refresh rate preference is often pinned to

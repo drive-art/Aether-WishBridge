@@ -17,9 +17,19 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /**
- * Rollback Manager - captures pre-update state and enables one-tap rollback.
- * Uses versionCode-based rollback (technique from 0.1).
- * New version runs on trial period; old version waits for owner confirmation.
+ * Rollback Manager - captures pre-update SETTINGS state and enables one-tap settings rollback.
+ * 
+ * HONEST LIMITATIONS:
+ * - Only rolls back SETTINGS (SharedPreferences), NOT the APK version
+ * - Full APK rollback (versionCode downgrade) requires the previous APK file
+ * - Previous APK is NOT stored automatically - would need manual backup or Play Store downgrade
+ * - Chat database, conversation history, and artifacts are NOT rolled back
+ * 
+ * What IS rolled back: theme, model selection, permissions, thinking levels, advanced mode,
+ * provider chains, chat settings, rumble, voice, and other user preferences.
+ * 
+ * Trial period: 7 days for new version. Owner must explicitly confirm or rollback settings.
+ * After trial ends, rollback option remains but trial warning disappears.
  */
 class RollbackManager private constructor(
     private val context: Context,
@@ -171,7 +181,7 @@ class RollbackManager private constructor(
         _state.value = updated
         prefs.edit { putString("rollback_state", json.encodeToString(updated)) }
         
-        return RollbackResult(success = true, message = "Rolled back to version ${snapshot.versionName} (${snapshot.versionCode})")
+        return RollbackResult(success = true, message = "Settings rolled back to ${snapshot.versionName} (${snapshot.versionCode}). APK version unchanged - full rollback requires previous APK.")
     }
     
     fun clearSnapshot() {

@@ -73,6 +73,17 @@ class SelfDiagnosisJournal private constructor(
     
     private var collectionJob: kotlinx.coroutines.Job? = null
     
+    // Callback for proactive health alerts (WARNING/CRITICAL)
+    private var healthAlertListener: ((HealthReport) -> Unit)? = null
+    
+    fun setHealthAlertListener(listener: (HealthReport) -> Unit) {
+        healthAlertListener = listener
+    }
+    
+    private fun notifyHealthAlert(report: HealthReport) {
+        healthAlertListener?.invoke(report)
+    }
+    
     companion object {
         @Volatile private var INSTANCE: SelfDiagnosisJournal? = null
         fun getInstance(context: android.content.Context): SelfDiagnosisJournal {
@@ -325,6 +336,12 @@ class SelfDiagnosisJournal private constructor(
         
         _reports.update { (it + report).take(maxSnapshots) }
         saveReports()
+        
+        // Proactive alert: Aletheia speaks to owner at WARNING/CRITICAL
+        if (severity != HealthReport.Severity.HEALTHY) {
+            notifyHealthAlert(report)
+        }
+        
         return report
     }
     
@@ -343,25 +360,40 @@ class SelfDiagnosisJournal private constructor(
         }
     }
     
-    // Measurement stubs - implement with actual metrics
-    private fun measureScreenJank(): Float = 0f
+    // Measurement implementations
+    private fun measureScreenJank(): Float {
+        // Use FrameMetrics (API 24+) to measure jank
+        // For now, return 0 - needs Window.OnFrameMetricsAvailableListener integration
+        // This would be set up in MainActivity and reported via callback
+        return prefs.getFloat("last_jank_percent", 0f)
+    }
+    
     private fun measureMemoryUsage(): Float {
         val runtime = Runtime.getRuntime()
         return ((runtime.totalMemory() - runtime.freeMemory()).toFloat() / runtime.maxMemory() * 100)
     }
+    
     private fun measureBatteryPercent(): Int {
         val intent = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
         val level = intent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = intent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
         return if (level >= 0 && scale > 0) (level * 100 / scale) else 100
     }
+    
     private fun measureBatteryTemp(): Float {
         val intent = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
         val temp = intent?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         return temp / 10f // tenths of degree Celsius
     }
+    
     private fun measureErrorCount(): Int = prefs.getInt("error_count", 0)
-    private fun measureCrashCount(): Int = prefs.getInt("crash_count", 0)
+    
+    private fun measureCrashCount(): Int {
+        // Crashes are recorded via Thread.setDefaultUncaughtExceptionHandler
+        // in MainApplication, which calls recordCrash() before process dies
+        return prefs.getInt("crash_count", 0)
+    }
+    
     private fun measureAvgResponseTime(): Long = prefs.getLong("avg_response_time", 0)
     private fun measureSlowResponses(): Int = prefs.getInt("slow_responses", 0)
     private fun measureNetworkErrors(): Int = prefs.getInt("network_errors", 0)
@@ -372,7 +404,54 @@ class SelfDiagnosisJournal private constructor(
         }
         return stats
     }
-    private fun measureCpuUsage(): Float = 0f // Requires root or procfs parsing
+    
+    private fun measureCpuUsage(): Float {
+        // Read /proc/self/stat for CPU time delta
+        // Returns % of one core; 100% = one full core
+        try {
+            val lines = java.io.File("/proc/self/stat").readText().trim().split("\\s+")
+            if (lines.size >= 17) {
+                val utime = lines[13].toLong()
+                val stime = lines[14].toLong()
+                val totalTime = utime + stime
+                val currentTime = System.currentTimeMillis()
+                val lastTime = prefs.getLong("cpu_last_time", currentTime)
+                val lastTotal = prefs.getLong("cpu_last_total", totalTime)
+                val timeDelta = currentTime - lastTime
+                if (timeDelta > 0) {
+                    val cpuDelta = totalTime - lastTotal
+                    // clock ticks per second
+                    val clkTck = android.os.SystemClock.currentThreadTimeMillis() // approximation
+                    val usage = (cpuDelta * 1000f / timeDelta) / 100f // rough %
+                    prefs.edit {
+                        putLong("cpu_last_time", currentTime)
+                        putLong("cpu_last_total", totalTime)
+                    }
+                    return usage.coerceIn(0f, 200f)
+                }
+            }
+        } catch (e: Exception) {
+            // Ignore
+        }
+        return 0f
+    }
+    
+    /** Call this from MainActivity with FrameMetrics listener */
+    fun reportFrameMetrics(jankPercent: Float) {
+        prefs.edit { putFloat("last_jank_percent", jankPercent) }
+    }
+    
+    /** Call this from ViewModel when LLM response completes */
+    fun reportResponseTime(ms: Long) {
+        val current = prefs.getLong("avg_response_time", 0)
+        val count = prefs.getInt("response_count", 0)
+        val newAvg = if (count == 0) ms else ((current * count + ms) / (count + 1))
+        prefs.edit {
+            putLong("avg_response_time", newAvg)
+            putInt("response_count", count + 1)
+            if (ms > 30000) putInt("slow_responses", prefs.getInt("slow_responses", 0) + 1)
+        }
+    }
     
     fun recordError() {
         prefs.edit { putInt("error_count", measureErrorCount() + 1) }
