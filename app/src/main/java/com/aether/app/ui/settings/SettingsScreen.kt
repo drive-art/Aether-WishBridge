@@ -592,6 +592,10 @@ private fun SettingsScreenContent(
                         SettingsPage.STORAGE -> StorageSection(container)
                         SettingsPage.ENVIRONMENT -> TerminalSection(container, envState, shizukuState, serviceState)
                         SettingsPage.TROUBLESHOOTING -> TroubleshootingSection(container, ::openPage)
+                        SettingsPage.SELF_DIAGNOSIS -> SelfDiagnosisSection(
+                            journal = com.aether.app.data.SelfDiagnosisJournal.getInstance(container.appContext),
+                            onRunDiagnosis = { },
+                        )
                         SettingsPage.PROVIDER_DEBUG -> ProviderDebugSection(container)
                         SettingsPage.BACKUP -> {
                             SettingsBackupSection(container)

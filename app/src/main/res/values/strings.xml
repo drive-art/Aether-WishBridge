@@ -1446,4 +1446,14 @@
     <string name="thoughtpad_open">Open thought pad</string>
     <string name="thoughtpad_close">Close thought pad</string>
     <string name="thoughtpad_saved_hint">Auto-saved</string>
+    <string name="self_diagnosis_title">Self-diagnosis</string>
+    <string name="self_diagnosis_desc">App health journal: screen smoothness, memory, battery, errors, crashes, response times</string>
+    <string name="self_diagnosis_no_data">Run diagnosis to see status</string>
+    <string name="self_diagnosis_refresh">Run diagnosis</string>
+    <string name="self_diagnosis_expand">Show details</string>
+    <string name="self_diagnosis_collapse">Hide details</string>
+    <string name="self_diagnosis_suggested_actions">Suggested actions</string>
+    <string name="self_diagnosis_auto_fix_available">Auto-fix available</string>
+    <string name="self_diagnosis_approve">Approve</string>
+    <string name="self_diagnosis_view_history">View history</string>
 </resources>

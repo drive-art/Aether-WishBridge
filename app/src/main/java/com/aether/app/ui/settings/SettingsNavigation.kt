@@ -230,6 +230,12 @@ internal enum class SettingsPage(
         R.string.settings_group_help_about,
         "diagnostics help doctor repair errors storage linux shizuku ssh mcp notifications provider report",
     ),
+    SELF_DIAGNOSIS(
+        R.string.self_diagnosis_title,
+        R.string.self_diagnosis_title,
+        R.string.settings_group_help_about,
+        "health diagnosis self check performance memory battery errors crashes monitoring",
+    ),
     SYNC(
         R.string.sync_title, R.string.sync_description, R.string.settings_group_data_sync,
         "sync ftp sftp upload download remote folder transfer",
@@ -435,6 +441,7 @@ internal fun settingsDeepLink(target: String): SettingsPage? = when (target) {
     "updates" -> SettingsPage.UPDATES
     "language" -> SettingsPage.LANGUAGE
     "troubleshooting" -> SettingsPage.TROUBLESHOOTING
+    "self-diagnosis", "health", "diagnosis" -> SettingsPage.SELF_DIAGNOSIS
     "provider-debug", "provider-log" -> SettingsPage.PROVIDER_DEBUG
     "github" -> SettingsPage.GITHUB
     "chatgpt" -> SettingsPage.CONNECTED_ACCOUNTS

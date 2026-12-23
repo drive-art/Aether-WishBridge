@@ -78,6 +78,8 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 kotlinx.coroutines.delay(2_000)
                 container.updates.checkOnForeground()
+                // Start self-diagnosis journal periodic collection
+                com.aether.app.data.SelfDiagnosisJournal.getInstance(this@MainActivity).startPeriodicCollection(30)
             }
         }
 
