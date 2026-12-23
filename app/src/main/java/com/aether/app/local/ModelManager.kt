@@ -4,13 +4,14 @@ import com.aether.app.agent.TaskRecord
 import com.aether.app.data.AppSettings
 import com.aether.app.data.ModelSelectionMode
 import com.aether.app.llm.ProviderConfig
-import com.aether.app.llm.ProviderRepository
+// import com.aether.app.llm.ProviderRepository  // DISABLED: not available in Separation 1
 import com.aether.app.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Mutex
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import java.io.File
@@ -23,7 +24,7 @@ import java.util.UUID
 internal class ModelManager(
     private val container: com.aether.app.AppContainer,
     private val settings: com.aether.app.data.SettingsRepository,
-    private val providerRepository: ProviderRepository,
+    // private val providerRepository: ProviderRepository,  // DISABLED: not available in Separation 1
     private val localModelManager: LocalModelManager,
 ) {
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
@@ -79,22 +80,22 @@ internal class ModelManager(
             val savedTaskState = taskRecord?.let { saveTaskState(it, reason) }
 
             try {
-                // Attempt to load and verify new model
-                val provider = providerRepository.providers.firstOrNull { it.id == newProviderId }
-                    ?: throw IllegalArgumentException("Provider not found: $newProviderId")
-
-                // Verify model is available
-                val modelAvailable = provider.models.any { it.id == newModel } ||
-                    provider.supportsModel(newModel)
-
-                if (!modelAvailable) {
-                    throw IllegalArgumentException("Model $newModel not available on provider $newProviderId")
-                }
-
-                // For local models, ensure it's loaded
-                if (provider.type == com.aether.app.llm.ProviderType.LOCAL) {
-                    localModelManager.ensureModelLoaded(newModel).getOrThrow()
-                }
+                // DISABLED: providerRepository not available in Separation 1
+                // val provider = providerRepository.providers.firstOrNull { it.id == newProviderId }
+                //     ?: throw IllegalArgumentException("Provider not found: $newProviderId")
+                //
+                // // Verify model is available
+                // val modelAvailable = provider.models.any { it.id == newModel } ||
+                //     provider.supportsModel(newModel)
+                //
+                // if (!modelAvailable) {
+                //     throw IllegalArgumentException("Model $newModel not available on provider $newProviderId")
+                // }
+                //
+                // // For local models, ensure it's loaded
+                // if (provider.type == com.aether.app.llm.ProviderType.LOCAL) {
+                //     localModelManager.ensureModelLoaded(newModel).getOrThrow()
+                // }
 
                 // Update settings
                 settings.setActiveProvider(newProviderId)
@@ -171,28 +172,30 @@ internal class ModelManager(
         taskType: TaskType,
         preferredProviders: List<String> = emptyList(),
     ): ProviderConfig? {
-        val currentSettings = settings.settings.first()
-        val providers = providerRepository.providers
-            .filter { it.enabled }
-            .filter { preferredProviders.isEmpty() || it.id in preferredProviders }
-
-        return when (taskType) {
-            TaskType.CODING -> providers
-                .filter { it.supportsTools }
-                .maxByOrNull { it.priority }
-            TaskType.CHAT -> providers
-                .filter { it.supportsChat }
-                .maxByOrNull { it.priority }
-            TaskType.REASONING -> providers
-                .filter { it.supportsReasoning }
-                .maxByOrNull { it.priority }
-            TaskType.FAST -> providers
-                .filter { it.latencyMs != null }
-                .minByOrNull { it.latencyMs ?: Long.MAX_VALUE }
-            TaskType.LOCAL_FIRST -> providers
-                .filter { it.type == com.aether.app.llm.ProviderType.LOCAL }
-                .maxByOrNull { it.priority }
-        }?.also { settings.setActiveProvider(it.id) }
+        // DISABLED: providerRepository not available in Separation 1
+        // val currentSettings = settings.settings.first()
+        // val providers = providerRepository.providers
+        //     .filter { it.enabled }
+        //     .filter { preferredProviders.isEmpty() || it.id in preferredProviders }
+        //
+        // return when (taskType) {
+        //     TaskType.CODING -> providers
+        //         .filter { it.supportsTools }
+        //         .maxByOrNull { it.priority }
+        //     TaskType.CHAT -> providers
+        //         .filter { it.supportsChat }
+        //         .maxByOrNull { it.priority }
+        //     TaskType.REASONING -> providers
+        //         .filter { it.supportsReasoning }
+        //         .maxByOrNull { it.priority }
+        //     TaskType.FAST -> providers
+        //         .filter { it.latencyMs != null }
+        //         .minByOrNull { it.latencyMs ?: Long.MAX_VALUE }
+        //     TaskType.LOCAL_FIRST -> providers
+        //         .filter { it.type == com.aether.app.llm.ProviderType.LOCAL }
+        //         .maxByOrNull { it.priority }
+        // }?.also { settings.setActiveProvider(it.id) }
+        return null
     }
 
     /** Get current model info for UI. */

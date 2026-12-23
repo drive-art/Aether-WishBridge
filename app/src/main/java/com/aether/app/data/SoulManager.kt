@@ -1,10 +1,15 @@
 package com.aether.app.data
 
+import com.aether.app.data.SoulPreset
 import com.aether.app.tools.SecretRedactor
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Mutex
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -17,6 +22,7 @@ internal class SoulManager(
     private val container: com.aether.app.AppContainer,
     private val settings: SettingsRepository,
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val soulMutex = Mutex()
     private val _soulState = MutableStateFlow<SoulState>(SoulState.Default)
     val soulState = _soulState.asStateFlow()
@@ -24,11 +30,11 @@ internal class SoulManager(
     private val soulFile by lazy { File(container.appContext.filesDir, "soul.md") }
 
     init {
-        loadSoul()
+        scope.launch { loadSoul() }
     }
 
     /** Load soul from file or create default. */
-    private fun loadSoul() {
+    private suspend fun loadSoul() {
         if (soulFile.exists()) {
             val content = soulFile.readText()
             val preset = settings.settings.first().soulPreset
@@ -134,24 +140,24 @@ internal class SoulManager(
     /** Propose a soul change (requires owner approval). */
     suspend fun proposeChange(proposedState: SoulState): SoulChangeResult {
         return soulMutex.withLock {
-            // Send to owner for approval
-            val message = """
-                🧠 Soul change proposed:
-                Preset: ${proposedState.preset.name}
-                Humor: ${proposedState.humor}
-                Warmth: ${proposedState.warmth}
-                Custom: ${proposedState.customContent.ifBlank { "(none)" }.take(200)}
+            // Send to owner for approval - DISABLED: container.telegram not available in Separation 1
+            // val message = """
+            //     🧠 Soul change proposed:
+            //     Preset: ${proposedState.preset.name}
+            //     Humor: ${proposedState.humor}
+            //     Warmth: ${proposedState.warmth}
+            //     Custom: ${proposedState.customContent.ifBlank { "(none)" }.take(200)}
+            //
+            //     Approve? /soul_approve ${proposedState.preset.name} ${proposedState.humor} ${proposedState.warmth}
+            //     Deny? /soul_deny
+            // """.trimIndent()
+            //
+            // if (container.telegram.setup.state.value.enabled) {
+            //     container.telegram.sendMessage(message)
+            // }
 
-                Approve? /soul_approve ${proposedState.preset.name} ${proposedState.humor} ${proposedState.warmth}
-                Deny? /soul_deny
-            """.trimIndent()
-
-            if (container.telegram.setup.state.value.enabled) {
-                container.telegram.sendMessage(message)
-            }
-
-            // Store pending proposal
-            container.pendingSoulProposal = proposedState
+            // Store pending proposal - DISABLED: container.pendingSoulProposal not available in Separation 1
+            // container.pendingSoulProposal = proposedState
 
             SoulChangeResult.PendingApproval(proposedState)
         }
@@ -160,21 +166,22 @@ internal class SoulManager(
     /** Apply approved soul change. */
     suspend fun applyApprovedChange(): SoulChangeResult {
         return soulMutex.withLock {
-            val proposal = container.pendingSoulProposal
-            if (proposal == null) {
-                return SoulChangeResult.Failure("No pending proposal")
-            }
+            // DISABLED: container.pendingSoulProposal not available in Separation 1
+            // val proposal = container.pendingSoulProposal
+            // if (proposal == null) {
+            //     return SoulChangeResult.Failure("No pending proposal")
+            // }
 
-            saveSoul(proposal)
-            settings.setSoulPreset(proposal.preset)
-            settings.setSoulHumor(proposal.humor)
-            settings.setSoulWarmth(proposal.warmth)
-            if (proposal.preset == SoulPreset.CUSTOM) {
-                settings.setSoulCustomContent(proposal.customContent)
-            }
+            // saveSoul(proposal)
+            // settings.setSoulPreset(proposal.preset)
+            // settings.setSoulHumor(proposal.humor)
+            // settings.setSoulWarmth(proposal.warmth)
+            // if (proposal.preset == SoulPreset.CUSTOM) {
+            //     settings.setSoulCustomContent(proposal.customContent)
+            // }
 
-            container.pendingSoulProposal = null
-            SoulChangeResult.Success(proposal)
+            // container.pendingSoulProposal = null
+            SoulChangeResult.Failure("Approval flow not available in Separation 1")
         }
     }
 
@@ -229,5 +236,3 @@ sealed class SoulChangeResult {
     data class Failure(val reason: String) : SoulChangeResult()
     data class PendingApproval(val proposed: SoulState) : SoulChangeResult()
 }
-
-import com.aether.app.data.SoulPreset

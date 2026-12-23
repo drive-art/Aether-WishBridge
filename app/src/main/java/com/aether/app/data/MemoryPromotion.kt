@@ -3,9 +3,10 @@ package com.aether.app.data
 import com.aether.app.agent.MemoryNotes
 import com.aether.app.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Mutex
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.UUID
@@ -27,15 +28,17 @@ internal class MemoryPromotion(
     suspend fun checkAndPromote(): List<PromotedFact> {
         return promotionMutex.withLock {
             val threshold = settings.settings.first().memoryPromotionThreshold
-            val facts = memoryNotes.getAllFacts()
+            // DISABLED: MemoryNotes.getAllFacts() not available in Separation 1
+            // val facts = memoryNotes.getAllFacts()
+            val facts = emptyList<MemoryFact>()
 
             val promoted = facts
                 .filter { it.usageCount >= threshold && !it.isPermanent }
                 .map { promoteFact(it) }
 
             if (promoted.isNotEmpty()) {
-                // Notify owner
-                notifyOwner(promoted)
+                // Notify owner - DISABLED: container.telegram/notifications not available in Separation 1
+                // notifyOwner(promoted)
             }
 
             promoted
@@ -44,8 +47,8 @@ internal class MemoryPromotion(
 
     /** Promote a single fact to permanent memory. */
     private fun promoteFact(fact: MemoryFact): PromotedFact {
-        // Update the fact to permanent
-        memoryNotes.setPermanent(fact.id, true)
+        // Update the fact to permanent - DISABLED: MemoryNotes.setPermanent() not available in Separation 1
+        // memoryNotes.setPermanent(fact.id, true)
 
         val event = PromotedFact(
             factId = fact.id,
@@ -57,43 +60,46 @@ internal class MemoryPromotion(
         promotionHistory.value = (promotionHistory.value + PromotionEvent(
             timestamp = System.currentTimeMillis(),
             promotedFacts = listOf(event),
-            ownerNotified = true,
+            ownerNotified = false, // DISABLED: notification not available
         )).takeLast(50)
 
         return event
     }
 
     /** Notify owner about promoted facts. */
-    private fun notifyOwner(promoted: List<PromotedFact>) {
-        val message = "📝 Memory promotion: ${promoted.size} fact(s) promoted to permanent memory:\n" +
-            promoted.map { "  • ${it.factText.take(80)}... (used ${it.usageCount}x)" }.joinToString("\n") +
-            "\n\nUse /memory to review or demote."
-
-        // Send via Telegram if enabled
-        if (container.telegram.setup.state.value.enabled) {
-            container.telegram.sendMessage(message)
-        }
-
-        // Also show as in-app notification
-        container.notifications.postMemoryPromotion(promoted)
-    }
+    // DISABLED: container.telegram/notifications not available in Separation 1
+    // private fun notifyOwner(promoted: List<PromotedFact>) {
+    //     val message = "📝 Memory promotion: ${promoted.size} fact(s) promoted to permanent memory:\n" +
+    //         promoted.map { "  • ${it.factText.take(80)}... (used ${it.usageCount}x)" }.joinToString("\n") +
+    //         "\n\nUse /memory to review or demote."
+    //
+    //     // Send via Telegram if enabled
+    //     if (container.telegram.setup.state.value.enabled) {
+    //         container.telegram.sendMessage(message)
+    //     }
+    //
+    //     // Also show as in-app notification
+    //     container.notifications.postMemoryPromotion(promoted)
+    // }
 
     /** Allow owner to demote a fact back to normal. */
     suspend fun demoteFact(factId: String): Boolean {
         return promotionMutex.withLock {
-            val fact = memoryNotes.getFact(factId)
-            if (fact == null || !fact.isPermanent) return false
-
-            memoryNotes.setPermanent(factId, false)
-
-            promotionHistory.value = (promotionHistory.value + PromotionEvent(
-                timestamp = System.currentTimeMillis(),
-                promotedFacts = emptyList(),
-                ownerNotified = false,
-                demotedFactId = factId,
-            )).takeLast(50)
-
-            true
+            // DISABLED: MemoryNotes.getFact()/setPermanent() not available in Separation 1
+            // val fact = memoryNotes.getFact(factId)
+            // if (fact == null || !fact.isPermanent) return false
+            //
+            // memoryNotes.setPermanent(factId, false)
+            //
+            // promotionHistory.value = (promotionHistory.value + PromotionEvent(
+            //     timestamp = System.currentTimeMillis(),
+            //     promotedFacts = emptyList(),
+            //     ownerNotified = false,
+            //     demotedFactId = factId,
+            // )).takeLast(50)
+            //
+            // true
+            false
         }
     }
 

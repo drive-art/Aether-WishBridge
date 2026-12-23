@@ -764,9 +764,9 @@ class SettingsRepository(private val context: Context) {
             backgroundMaxMemoryPercent = (prefs[Keys.BACKGROUND_MAX_MEMORY_PERCENT] ?: 20).coerceIn(10, 50),
             backgroundBatteryThreshold = (prefs[Keys.BACKGROUND_BATTERY_THRESHOLD] ?: 20).coerceIn(5, 50),
             backgroundTempThreshold = (prefs[Keys.BACKGROUND_TEMP_THRESHOLD] ?: 45).coerceIn(35, 55),
-            backgroundTriggers = prefs[Keys.BACKGROUND_TRIGGERS]?.toSet().mapNotNull { runCatching { BackgroundTrigger.valueOf(it) }.getOrNull() } ?: setOf(BackgroundTrigger.CHARGING, BackgroundTrigger.WIFI_UNMETERED),
+            backgroundTriggers = prefs[Keys.BACKGROUND_TRIGGERS]?.toSet()?.mapNotNull { runCatching { BackgroundTrigger.valueOf(it) }.getOrNull() }?.toSet() ?: setOf(BackgroundTrigger.CHARGING, BackgroundTrigger.WIFI_UNMETERED),
             selfOptimizationMode = prefs[Keys.SELF_OPTIMIZATION_MODE]?.let { runCatching { SelfOptimizationMode.valueOf(it) }.getOrNull() } ?: SelfOptimizationMode.COMMIT_TO_BRANCH,
-            providerSwitchChain = prefs[Keys.PROVIDER_SWITCH_CHAIN]?.split("|").filter { it.isNotBlank() } ?: emptyList(),
+            providerSwitchChain = prefs[Keys.PROVIDER_SWITCH_CHAIN]?.split("|")?.filter { it.isNotBlank() } ?: emptyList(),
             providerAutoSwitchEnabled = prefs[Keys.PROVIDER_AUTO_SWITCH_ENABLED] ?: false,
             memoryPromotionThreshold = (prefs[Keys.MEMORY_PROMOTION_THRESHOLD] ?: 5).coerceIn(1, 20),
             dangerousToolActions = prefs[Keys.DANGEROUS_TOOL_ACTIONS]?.toSet() ?: emptySet(),
@@ -903,12 +903,12 @@ class SettingsRepository(private val context: Context) {
             p[Keys.BACKGROUND_MAX_MEMORY_PERCENT] = s.backgroundMaxMemoryPercent
             p[Keys.BACKGROUND_BATTERY_THRESHOLD] = s.backgroundBatteryThreshold
             p[Keys.BACKGROUND_TEMP_THRESHOLD] = s.backgroundTempThreshold
-            p[Keys.BACKGROUND_TRIGGERS] = s.backgroundTriggers.joinToString("|")
+            p[Keys.BACKGROUND_TRIGGERS] = s.backgroundTriggers.map { it.name }.toSet()
             p[Keys.SELF_OPTIMIZATION_MODE] = s.selfOptimizationMode.name
             p[Keys.PROVIDER_SWITCH_CHAIN] = s.providerSwitchChain.joinToString("|")
             p[Keys.PROVIDER_AUTO_SWITCH_ENABLED] = s.providerAutoSwitchEnabled
             p[Keys.MEMORY_PROMOTION_THRESHOLD] = s.memoryPromotionThreshold
-            p[Keys.DANGEROUS_TOOL_ACTIONS] = s.dangerousToolActions.joinToString("|")
+            p[Keys.DANGEROUS_TOOL_ACTIONS] = s.dangerousToolActions
             p[Keys.SOUL_PRESET] = s.soulPreset.name
             p[Keys.SOUL_HUMOR] = s.soulHumor
             p[Keys.SOUL_WARMTH] = s.soulWarmth
@@ -1787,7 +1787,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setBackgroundTriggers(triggers: Set<BackgroundTrigger>) {
-        context.settingsStore.edit { it[Keys.BACKGROUND_TRIGGERS] = triggers.map { it.name }.joinToString("|") }
+        context.settingsStore.edit { it[Keys.BACKGROUND_TRIGGERS] = triggers.map { it.name }.toSet() }
     }
 
     suspend fun setSelfOptimizationMode(mode: SelfOptimizationMode) {
@@ -1807,7 +1807,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setDangerousToolActions(actions: Set<String>) {
-        context.settingsStore.edit { it[Keys.DANGEROUS_TOOL_ACTIONS] = actions.joinToString("|") }
+        context.settingsStore.edit { it[Keys.DANGEROUS_TOOL_ACTIONS] = actions }
     }
 
     suspend fun setSoulPreset(preset: SoulPreset) {
