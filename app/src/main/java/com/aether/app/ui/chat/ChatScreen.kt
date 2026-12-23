@@ -1305,6 +1305,14 @@ private fun ChatScreenContent(
         onWaitAndResume = viewModel::resumeAfterRateLimit,
     )
 
+    // Auto-resume when quota resets (hourly window boundary)
+    androidx.compose.runtime.LaunchedEffect(state.sessionId, state.error) {
+        val error = state.error
+        if (error != null && com.aether.app.llm.AetherFreeLimit.notice(error)?.kind == com.aether.app.llm.AetherFreeLimit.Kind.QUOTA) {
+            viewModel.scheduleQuotaResetResume(state.sessionId!!)
+        }
+    }
+
     val selectSection by androidx.compose.runtime.rememberUpdatedState(onSelectSection)
     LaunchedEffect(viewModel) {
         viewModel.navEvents.collect { event ->
@@ -3120,6 +3128,9 @@ private fun ChatScreenContent(
                     onClearSkill = { attachedSkill = null },
                     onSend = { sendComposer(null) },
                     onSendSteered = if (state.conversation.isChat) null else { mode -> sendComposer(mode) },
+                    taskControl = state.taskControl,
+                    onContinueTask = { viewModel.resumeInterruptedTask() },
+                    onDismissTask = { viewModel.dismissPausedTask() },
                     onSchedule = if (state.conversation.isChat) null else fun() {
                         currentProject?.let { project ->
                             scheduleDraft = com.aether.app.automation.AutomationTask(
@@ -3309,6 +3320,7 @@ private fun ChatScreenContent(
                         onCode = ::openCodeSection,
                         onDot = { if (!isDot) viewModel.startDotChat(composerValue.text) },
                         onMore = { sectionFocus.clearFocus(force = true); showFeatureHub = true },
+                        liveCharacterSettings = globalSettings.liveCharacterSettings,
                     )
                 }
                 }

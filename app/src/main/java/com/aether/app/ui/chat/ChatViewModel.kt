@@ -1291,6 +1291,26 @@ class ChatViewModel(
         }
     }
 
+    /** Schedule auto-resume when the hourly quota window resets. */
+    internal fun scheduleQuotaResetResume(sid: String) {
+        quotaResetResume?.cancel()
+        // Calculate seconds until next hour boundary
+        val now = System.currentTimeMillis()
+        val nextHour = ((now / 3_600_000) + 1) * 3_600_000
+        val waitMs = nextHour - now
+        val waitSeconds = (waitMs / 1000).coerceIn(1, 3600)
+        _state.update { it.copy(modeToast = c.appContext.resources.getQuantityString(
+            R.plurals.aletheia_free_resuming_in, waitSeconds.toInt(), waitSeconds.toInt())) }
+        quotaResetResume = viewModelScope.launch {
+            kotlinx.coroutines.delay(waitMs)
+            val record = c.runManager.controls.flow(sid).value
+            if (sessionId == sid && !c.runManager.isRunning(sid) && record.resumable &&
+                record.status in setOf("paused", "interrupted")) resumeInterruptedTask()
+        }
+    }
+
+    private var quotaResetResume: kotlinx.coroutines.Job? = null
+
     /** Leaves a paused or interrupted task the user chose not to continue; the chat is usable again. */
     fun dismissPausedTask() {
         val sid = sessionId ?: return
@@ -2771,6 +2791,17 @@ class ChatViewModel(
                 val chosen = (model ?: s.providers.firstOrNull { it.id == providerId }?.model)?.substringAfterLast('/') ?: "default"
                 _state.update { it.copy(dualPlanning = false, mode = AgentMode.ACT,
                     modeToast = c.appContext.getString(R.string.ui_dual_planning_off_switched_to, (chosen).toString())).withCurrentAction() }
+            }
+        }
+        // If there's a paused/interrupted task, auto-resume with the new provider
+        if (target == ModelSelectionTarget.ACTIVE) {
+            val sid = sessionId ?: return
+            viewModelScope.launch {
+                val record = c.runManager.controls.flow(sid).value
+                if (!c.runManager.isRunning(sid) && record.resumable &&
+                    record.status in setOf("paused", "interrupted")) {
+                    resumeInterruptedTask()
+                }
             }
         }
     }

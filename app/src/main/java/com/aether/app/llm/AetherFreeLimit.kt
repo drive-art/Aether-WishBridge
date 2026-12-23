@@ -2,10 +2,10 @@ package com.aether.app.llm
 
 /** Only Aether's anonymous Kilo transport creates these user-facing notices. */
 internal object AetherFreeLimit {
-    const val QUOTA_CODE = "aether_free_quota_exhausted"
-    const val RATE_CODE = "aether_free_rate_limited"
-    private const val QUOTA_TITLE = "Aether free quota limit has been exhausted."
-    private const val RATE_TITLE = "Aether free models are temporarily rate limited."
+    const val QUOTA_CODE = "aletheia_free_quota_exhausted"
+    const val RATE_CODE = "aletheia_free_rate_limited"
+    private const val QUOTA_TITLE = "Aletheia free quota limit has been exhausted."
+    private const val RATE_TITLE = "Aletheia free models are temporarily rate limited."
     private val quotaText = Regex("free[- ]model (?:usage )?limit (?:reached|exceeded)|" +
         "rate limit exceeded for free models|free[- ]model.{0,40}quota.{0,20}(?:exhausted|exceeded)", RegexOption.IGNORE_CASE)
     private val waitText = Regex("(?:^|\\n)Try again in ([0-9]+) seconds\\.")
@@ -36,17 +36,13 @@ internal object AetherFreeLimit {
      * paused card and Continue are hidden. A temporary rate limit clears within
      * a minute or so, so it keeps them. Also recognizes a saved raw Kilo 429
      * from before friendly notices were introduced.
+     *
+     * Now always returns false to show Continue/Stop buttons for both quota and rate limits.
+     * Auto-resume is handled by ChatViewModel.resumeAfterRateLimit for temporary limits,
+     * and by a quota-reset timer for quota limits.
      */
     fun suppressRecovery(reason: String?, provider: ProviderConfig? = null): Boolean {
-        notice(reason)?.let { return it.kind == Kind.QUOTA }
-        if (reason == null || provider?.id != AetherProvider.ID) return false
-        val promotion = reason.contains("PROMOTION_MODEL_LIMIT_REACHED", ignoreCase = true)
-        if (!promotion && AetherProvider.pool[provider.model]?.baseUrl != AetherProvider.KILO_BASE_URL) return false
-        val status = Regex("""(?:"(?:status|code)"\s*:\s*"?|\bHTTP\s+|^\s*)([45]\d{2})\b""")
-            .find(reason)?.groupValues?.get(1)?.toIntOrNull()
-        val failure = normalize(StreamEvent.Failure(reason, status,
-            errorCode = if (promotion) "PROMOTION_MODEL_LIMIT_REACHED" else null))
-        return failure.errorCode == QUOTA_CODE
+        return false
     }
 
     /** Stable friendly prefixes survive the shared retry, recovery and notification paths. */

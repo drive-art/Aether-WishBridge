@@ -171,6 +171,7 @@
     <!-- Settings · anchors. Referenced by both the search entry and the
          SettingsAnchor call so the pair can never drift apart. -->
     <string name="settings_anchor_progress_bar_style">Progress bar style</string>
+    <string name="settings_anchor_live_character">Live character</string>
     <string name="settings_anchor_fallbacks">Fallbacks</string>
     <string name="settings_anchor_continue_chatgpt">Continue with ChatGPT</string>
     <string name="settings_anchor_manage_providers">Manage providers</string>
@@ -1162,6 +1163,21 @@
     <string name="glass_preview_title">Aether</string>
     <string name="glass_preview_text">Clear text. A softer background.</string>
     <string name="glass_transparency">Transparency</string>
+
+    <!-- Live Character settings -->
+    <string name="live_character_title">Live character</string>
+    <string name="live_character_description">Show an animated character on the bottom tab instead of the letter A. Choose a fox, owl, robot, or keep the letter A.</string>
+    <string name="live_character_type">Character</string>
+    <string name="live_character_type_fox">Fox</string>
+    <string name="live_character_type_owl">Owl</string>
+    <string name="live_character_type_robot">Robot</string>
+    <string name="live_character_type_letter_a">Letter A</string>
+    <string name="live_character_intensity">Animation intensity</string>
+    <string name="live_character_intensity_hint">How expressive the character animations are.</string>
+    <string name="live_character_enabled">Enable live character</string>
+    <string name="live_character_enabled_hint">Show the animated character on the bottom tab.</string>
+    <string name="live_character_name">Character name</string>
+    <string name="live_character_name_hint">Custom name for your live character.</string>
     <string name="glass_transparency_percent">%1$d%%</string>
     <string name="glass_transparency_hint">Slide right for clearer glass. Preview updates as you drag; your choice applies when you release. Action buttons and pop-ups keep a readable tint.</string>
     <string name="motion_blur_title">Motion blur</string>
@@ -1324,16 +1340,17 @@
     <string name="auto_compact_saved">This chat will auto compact at about %1$s context tokens, then continue. Space for the reply is reserved.</string>
     <string name="auto_compact_reset">Following the default: auto compact at about %1$s context tokens.</string>
     <string name="tip_auto_compact">Use /autocompact 350K to summarize context automatically at 350,000 tokens and continue this chat. Accepts 258K or 1M too. /autocompact default follows Settings → Coding → Agent behavior.</string>
-    <string name="aether_free_quota_title">Aether free quota limit has been exhausted</string>
-    <string name="aether_free_quota_body">The free allowance is shared by your network and renews over an hourly window. Please wait for it to reset, or switch providers to continue.</string>
-    <string name="aether_free_rate_title">Aether free models are temporarily limited</string>
-    <string name="aether_free_rate_body">This model is temporarily busy or rate limited. Try again shortly, or switch providers to continue.</string>
-    <string name="aether_switch_provider">Switch Provider</string>
-    <string name="aether_free_wait">I’ll wait</string>
-    <plurals name="aether_free_retry_seconds"><item quantity="one">The service suggests trying again in about %1$d second.</item><item quantity="other">The service suggests trying again in about %1$d seconds.</item></plurals>
-    <string name="aether_free_wait_resume">Wait and resume</string>
-    <plurals name="aether_free_resuming_in"><item quantity="one">Resuming in %1$d second</item><item quantity="other">Resuming in %1$d seconds</item></plurals>
-    <plurals name="aether_free_retry_minutes"><item quantity="one">The service suggests trying again in about %1$d minute.</item><item quantity="other">The service suggests trying again in about %1$d minutes.</item></plurals>
+    <string name="aletheia_free_quota_title">Aletheia free quota limit has been exhausted</string>
+    <string name="aletheia_free_quota_body">The free allowance is shared by your network and renews over an hourly window. Please wait for it to reset, or switch providers to continue.</string>
+    <string name="aletheia_free_rate_title">Aletheia free models are temporarily limited</string>
+    <string name="aletheia_free_rate_body">This model is temporarily busy or rate limited. Try again shortly, or switch providers to continue.</string>
+    <string name="aletheia_switch_provider">Switch Provider</string>
+    <string name="aletheia_free_wait">I’ll wait</string>
+    <plurals name="aletheia_free_retry_seconds"><item quantity="one">The service suggests trying again in about %1$d second.</item><item quantity="other">The service suggests trying again in about %1$d seconds.</item></plurals>
+    <string name="aletheia_free_wait_resume">Wait and resume</string>
+    <plurals name="aletheia_free_resuming_in"><item quantity="one">Resuming in %1$d second</item><item quantity="other">Resuming in %1$d seconds</item></plurals>
+    <plurals name="aletheia_free_retry_minutes"><item quantity="one">The service suggests trying again in about %1$d minute.</item><item quantity="other">The service suggests trying again in about %1$d minutes.</item></plurals>
+    <string name="aletheia_retry_hours_minutes">Quota resets in ~%1$d hour%2$s %3$d minute%4$s</string>
     <string name="chat_search_code_chats">Let Chat search Code chats</string>
     <string name="chat_search_code_chats_desc">Find and read past Code conversations across your projects when you ask about them. Chat history stays searchable when this is off.</string>
     <string name="code_search_chat_chats">Let Code search Chat chats</string>

@@ -46,6 +46,20 @@ enum class BackgroundTrigger { TIME, CHARGING, WIFI_UNMETERED }
 @kotlinx.serialization.Serializable
 enum class SoulPreset { WARM_COMPANION, STRICT_ENGINEER, BALANCED, CUSTOM }
 
+/** Live character type shown on the bottom tab. */
+@kotlinx.serialization.Serializable
+enum class LiveCharacterType { FOX, OWL, ROBOT, LETTER_A }
+
+/** Live character animation intensity (0-100). */
+@kotlinx.serialization.Serializable
+data class LiveCharacterSettings(
+    val type: LiveCharacterType = LiveCharacterType.FOX,
+    val intensity: Int = 50,
+    val enabled: Boolean = true,
+    /** Custom name for the character, default "Аля". */
+    val characterName: String = "Аля",
+)
+
 @kotlinx.serialization.Serializable
 data class AppSettings(
     val permissionMode: PermissionMode = PermissionMode.FULL_AUTO,
@@ -114,6 +128,8 @@ data class AppSettings(
     val motionBlurEnabled: Boolean = false,
     val motionBlurIntensity: Float = 0.5f,
     val progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
+    /** Live character on the bottom tab (fox, owl, robot, letter A). */
+    val liveCharacterSettings: LiveCharacterSettings = LiveCharacterSettings(),
     val chatLayout: ChatLayoutStyle = ChatLayoutStyle(),
     val workspaceLayout: WorkspaceLayoutMode = WorkspaceLayoutMode.AUTO,
     val editorWordWrap: Boolean = false,
@@ -427,6 +443,7 @@ class SettingsRepository(private val context: Context) {
         val MOTION_BLUR_ENABLED = booleanPreferencesKey("motion_blur_enabled")
         val MOTION_BLUR_INTENSITY = floatPreferencesKey("motion_blur_intensity")
         val PROGRESS_BAR_STYLE = stringPreferencesKey("progress_bar_style")
+        val LIVE_CHARACTER_SETTINGS = stringPreferencesKey("live_character_settings")
         val CHAT_DENSITY = stringPreferencesKey("chat_density")
         val CHAT_LINE_SPACING = floatPreferencesKey("chat_line_spacing")
         val CHAT_SIDE_MARGIN = intPreferencesKey("chat_side_margin")
@@ -602,6 +619,7 @@ class SettingsRepository(private val context: Context) {
             motionBlurIntensity = (prefs[Keys.MOTION_BLUR_INTENSITY] ?: .5f).let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f },
             progressBarStyle = ProgressBarStyle.entries.firstOrNull { it.name == prefs[Keys.PROGRESS_BAR_STYLE] }
                 ?: ProgressBarStyle.SQUIGGLY,
+            liveCharacterSettings = runCatching { kotlinx.serialization.json.Json.decodeFromString<LiveCharacterSettings>(prefs[Keys.LIVE_CHARACTER_SETTINGS] ?: "{}") }.getOrDefault(LiveCharacterSettings()),
             chatLayout = ChatLayoutStyle(
                 density = ChatDensity.entries.firstOrNull { it.name == prefs[Keys.CHAT_DENSITY] } ?: ChatDensity.DEFAULT,
                 lineSpacing = ChatLayoutStyle.clampLineSpacing(prefs[Keys.CHAT_LINE_SPACING]),
@@ -779,6 +797,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.MOTION_BLUR_ENABLED] = s.motionBlurEnabled
             p[Keys.MOTION_BLUR_INTENSITY] = s.motionBlurIntensity.let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f }
             p[Keys.PROGRESS_BAR_STYLE] = s.progressBarStyle.name
+            p[Keys.LIVE_CHARACTER_SETTINGS] = kotlinx.serialization.json.Json.encodeToString(s.liveCharacterSettings)
             p[Keys.CHAT_DENSITY] = s.chatLayout.density.name
             p[Keys.CHAT_LINE_SPACING] = ChatLayoutStyle.clampLineSpacing(s.chatLayout.lineSpacing)
             p[Keys.CHAT_SIDE_MARGIN] = ChatLayoutStyle.clampSideMargin(s.chatLayout.sideMargin)
@@ -1131,6 +1150,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setProgressBarStyle(style: ProgressBarStyle) {
         context.settingsStore.edit { it[Keys.PROGRESS_BAR_STYLE] = style.name }
+    }
+
+    suspend fun setLiveCharacterSettings(settings: LiveCharacterSettings) {
+        context.settingsStore.edit { it[Keys.LIVE_CHARACTER_SETTINGS] = kotlinx.serialization.json.Json.encodeToString(settings) }
     }
 
     suspend fun setWorkspaceLayout(mode: WorkspaceLayoutMode) {

@@ -344,6 +344,8 @@ class AgentEngine(
         pluginsApproved: Boolean = false,
         /** Live per-chat override or app default, re-read between model requests. */
         autoCompactTokens: suspend () -> Int = { 0 },
+        /** User's language tag (e.g., "ru", "en", "zh-CN") for model responses. */
+        language: String = "",
     ): Flow<AgentEvent> = channelFlow {
         val loadedConfig = if (conversation.isChat) com.aether.app.config.AetherConfig()
             else projectConfiguration ?: configuration(workspace)
@@ -409,12 +411,12 @@ class AgentEngine(
         fun countMemoryUse(): Boolean = (memoryQuery != countedMemoryQuery).also { countedMemoryQuery = memoryQuery }
         suspend fun runSystemPrompt(fullAccess: Boolean): String =
             if (!agentContextEnabled) "" else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery,
-                memoryChars = memoryChars(), countMemoryUse = countMemoryUse()) { memories ->
+                memoryChars = memoryChars(), countMemoryUse = countMemoryUse(), language = language) { memories ->
                 suppliedMemories = memories.map { com.aether.app.core.SuppliedMemory(it.id, it.text) }
             } else systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled,
-                memoryChars = memoryChars(), countMemoryUse = countMemoryUse()) +
+                memoryChars = memoryChars(), countMemoryUse = countMemoryUse(), language = language) +
                 (if (pinnedInstructions.isBlank()) "" else "\n\nPinned user instructions:\n$pinnedInstructions") + startNotes +
-                (if (conversation.isDot) "\n\nYou are Aether, a concise operational assistant. Answer simple questions directly in the user's language. For execution, use actual tools immediately when the request is clear; respect workspace permissions and approvals. Keep user-facing progress to one short sentence per meaningful stage, not a narrated list of every tool call. Delegate independent tasks only when useful. Never invent results, measurements or completed work. End with the result, important verification, and any blocker. For richer answers prefer native aether-ui cards, steps, metrics, tables, writing blocks or calculators; use aether-html or aether-svg for custom self-contained previews, not ordinary fenced HTML. Use real data or explicitly labeled examples. Card actions prefill a prompt for the user to review, never silently execute. Do not duplicate the live tool timeline in the answer." else "")
+                (if (conversation.isDot) "\n\nYou are Aletheia, a concise operational assistant. Answer simple questions directly in the user's language. For execution, use actual tools immediately when the request is clear; respect workspace permissions and approvals. Keep user-facing progress to one short sentence per meaningful stage, not a narrated list of every tool call. Delegate independent tasks only when useful. Never invent results, measurements or completed work. End with the result, important verification, and any blocker. For richer answers prefer native aletheia-ui cards, steps, metrics, tables, writing blocks or calculators; use aletheia-html or aletheia-svg for custom self-contained previews, not ordinary fenced HTML. Use real data or explicitly labeled examples. Card actions prefill a prompt for the user to review, never silently execute. Do not duplicate the live tool timeline in the answer." else "")
         var systemPrompt = runSystemPrompt(false)
         var promptSandboxOff = false
         val memoryOn = universalMemory?.isEnabled(sessionId) == true && conversation.personalizationEnabled
@@ -2589,9 +2591,9 @@ class AgentEngine(
         estimateContext(
             history,
             if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, recentMemoryQuery(history),
-                memoryChars = estimateMemoryChars(sessionId), countMemoryUse = false) + environment else com.aether.app.caveman.CavemanPolicy.apply(
+                memoryChars = estimateMemoryChars(sessionId), countMemoryUse = false, language = language) + environment else com.aether.app.caveman.CavemanPolicy.apply(
                 systemPrompt(workspace, mode, fullAccess, repoMapEnabled, sessionId = sessionId, memoryQuery = recentMemoryQuery(history), memoryAllowed = conversation.personalizationEnabled,
-                    memoryChars = estimateMemoryChars(sessionId), countMemoryUse = false) + environment,
+                    memoryChars = estimateMemoryChars(sessionId), countMemoryUse = false, language = language) + environment,
                 installed = caveman.cavemanInstalled,
                 intensity = caveman.cavemanIntensity,
                 wenyan = caveman.cavemanWenyan,
@@ -2638,9 +2640,13 @@ class AgentEngine(
         memoryQuery: String = "",
         memoryChars: Int = com.aether.app.data.MemoryPrompt.MAX_CHARS,
         countMemoryUse: Boolean = true,
+        language: String = "",
         onUsed: (List<com.aether.app.data.db.MemoryEntity>) -> Unit = {},
     ): String {
         val sb = StringBuilder(com.aether.app.core.ChatExperience.systemPrompt())
+        if (language.isNotBlank()) {
+            sb.append("\n\n# Language\nRespond in the user's language: $language. Use this language for all responses unless explicitly asked otherwise.")
+        }
         sb.append("\n\n# Research depth\n")
             .append(com.aether.app.core.ChatExperience.researchDepthPrompt(searchDepth))
         val effectiveImageFrequency = com.aether.app.core.ChatExperience
@@ -2682,10 +2688,11 @@ class AgentEngine(
         memoryAllowed: Boolean = true,
         memoryChars: Int = com.aether.app.data.MemoryPrompt.MAX_CHARS,
         countMemoryUse: Boolean = true,
+        language: String = "",
     ): String {
         if (workspace is ChatWorkspaceFs) {
             return systemPrompt(workspace.fileAccess(workspace.primary), mode, false, repoMapEnabled = false, multiWorkspace = true, sessionId = sessionId, selectedSkills = selectedSkills, memoryQuery = memoryQuery, memoryAllowed = memoryAllowed,
-                memoryChars = memoryChars, countMemoryUse = countMemoryUse) +
+                memoryChars = memoryChars, countMemoryUse = countMemoryUse, language = language) +
                 WorkspaceToolRouting.instructions(workspace)
         }
         val runConfig = kotlin.coroutines.coroutineContext[com.aether.app.config.ConfigRunContext]
@@ -2704,9 +2711,12 @@ class AgentEngine(
 
         val appSettings = cavemanSettings()
         val sb = StringBuilder()
+        if (language.isNotBlank()) {
+            sb.append("Respond in the user's language: $language. Use this language for all responses unless explicitly asked otherwise.\n\n")
+        }
         sb.append(
             """
-You are Aether, an autonomous coding agent running inside an Android app.
+You are Aletheia, an autonomous coding agent running inside an Android app.
 The user's workspace is: ${AetherEnvironmentPrompt.value(workspace.displayPath)}
 
 Rules:

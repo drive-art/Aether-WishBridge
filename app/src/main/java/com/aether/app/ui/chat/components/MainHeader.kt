@@ -188,7 +188,7 @@ internal fun MainHeader(
                                     { thinkingMenu = it }, onSetThinking, onPickModel, thinkingResolved, busy, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel)
                             }
                         } else if (modelInComposer) {
-                            Text("Aether", style = MaterialTheme.typography.titleMedium,
+                            Text("Aletheia", style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 color = scheme.onSurface, modifier = Modifier.weight(1f))
                         } else {

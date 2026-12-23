@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="assistant_service_label">Aether</string>
+    <string name="assistant_service_label">Aletheia</string>
     <string name="assistant_input_hint">Ask about this screen</string>
     <string name="assistant_input_hint_follow_up">Ask a follow-up</string>
     <string name="assistant_send">Send</string>
@@ -17,12 +17,12 @@
     <string name="assistant_keyboard">Type instead</string>
     <string name="assistant_listening">Listening</string>
     <string name="assistant_tap_to_talk">Tap the mic to talk</string>
-    <string name="assistant_mic_permission">Aether needs the microphone. Open the app, tap the mic in a chat once and allow it.</string>
+    <string name="assistant_mic_permission">Aletheia needs the microphone. Open the app, tap the mic in a chat once and allow it.</string>
     <string name="assistant_working">Working on it</string>
-    <string name="assistant_no_model">Pick a chat model in Aether first.</string>
-    <string name="assistant_no_key">Connect %1$s in Aether first.</string>
+    <string name="assistant_no_model">Pick a chat model in Aletheia first.</string>
+    <string name="assistant_no_key">Connect %1$s in Aletheia first.</string>
     <string name="assistant_failed">Could not send your question. Try again.</string>
-    <string name="assistant_open_failed">Could not open Aether.</string>
+    <string name="assistant_open_failed">Could not open Aletheia.</string>
     <string name="assistant_thinking_level">Thinking: %1$s</string>
     <string name="assistant_thinking_auto">Thinks on its own</string>
     <string name="assistant_thinking_pick">Choose how hard it thinks</string>
@@ -37,7 +37,7 @@
     <string name="assistant_settings_title">Assistant over other apps</string>
     <string name="assistant_settings_page_desc">Ask about any screen without leaving the app you are in</string>
     <string name="assistant_settings_desc">Long press the power or home button, or swipe up from a bottom corner, to ask about whatever is on screen.</string>
-    <string name="assistant_settings_on">Aether is your digital assistant</string>
+    <string name="assistant_settings_on">Aletheia is your digital assistant</string>
     <string name="assistant_settings_off">Set Aether as your digital assistant app to turn this on</string>
     <string name="assistant_settings_open">Choose assistant app</string>
     <string name="assistant_settings_steps">In Android settings, open Digital assistant app and pick Aether. Turn on Use text from screen and Use screenshot so it can see what you see.</string>

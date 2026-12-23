@@ -16,6 +16,15 @@ import androidx.compose.ui.unit.dp
 import com.aether.app.R
 import com.aether.app.llm.AetherFreeLimit
 import com.aether.app.ui.common.TextButton
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aether.app.ui.chat.ChatViewModel
 
 /** Quota notices replace the raw error snackbar; unrelated failures retain the existing behavior. */
 @Composable
@@ -55,21 +64,26 @@ internal fun AetherFreeLimitDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (notice.kind == AetherFreeLimit.Kind.QUOTA)
-            R.string.aether_free_quota_title else R.string.aether_free_rate_title)) },
+            R.string.aletheia_free_quota_title else R.string.aletheia_free_rate_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(if (notice.kind == AetherFreeLimit.Kind.QUOTA)
-                    R.string.aether_free_quota_body else R.string.aether_free_rate_body))
+                    R.string.aletheia_free_quota_body else R.string.aletheia_free_rate_body))
                 notice.retryAfterSeconds?.let { seconds ->
                     val minutes = (seconds / 60 + if (seconds % 60 > 0) 1 else 0).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                    val count = if (seconds < 60) seconds.toInt().coerceAtLeast(1) else minutes
-                    Text(pluralStringResource(if (seconds < 60) R.plurals.aether_free_retry_seconds
-                        else R.plurals.aether_free_retry_minutes, count, count))
+                    val hours = minutes / 60
+                    val remainingMinutes = minutes % 60
+                    val timeText = if (hours > 0) {
+                        stringResource(R.string.aletheia_retry_hours_minutes, hours, remainingMinutes)
+                    } else {
+                        pluralStringResource(R.plurals.aletheia_free_retry_minutes, minutes, minutes)
+                    }
+                    Text(timeText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onSwitchProvider) { Text(stringResource(R.string.aether_switch_provider)) } },
+        confirmButton = { TextButton(onClick = onSwitchProvider) { Text(stringResource(R.string.aletheia_switch_provider)) } },
         dismissButton = { TextButton(onClick = onWait) { Text(stringResource(if (notice.kind == AetherFreeLimit.Kind.QUOTA)
-            R.string.aether_free_wait else R.string.aether_free_wait_resume)) } },
+            R.string.aletheia_free_wait else R.string.aletheia_free_wait_resume)) } },
     )
 }

@@ -145,6 +145,7 @@
     <string name="settings_search_author_title">"Автор"</string>
     <string name="settings_search_author_desc">"О приложении · Кто создаёт Aether и как с ним связаться"</string>
     <string name="settings_anchor_progress_bar_style">"Стиль индикатора прогресса"</string>
+    <string name="settings_anchor_live_character">"Живой персонаж"</string>
     <string name="settings_anchor_fallbacks">"Резервные модели"</string>
     <string name="settings_anchor_continue_chatgpt">"Продолжить с ChatGPT"</string>
     <string name="settings_anchor_manage_providers">"Управление провайдерами"</string>
@@ -988,6 +989,21 @@
     <string name="glass_preview_title">Aether</string>
     <string name="glass_preview_text">Чёткий текст. Мягкий фон.</string>
     <string name="glass_transparency">Прозрачность</string>
+
+    <!-- Live Character settings -->
+    <string name="live_character_title">Живой персонаж</string>
+    <string name="live_character_description">Показывать анимированного персонажа на нижней вкладке вместо буквы А. Выберите лисичку, сову, робота или оставьте букву А.</string>
+    <string name="live_character_type">Персонаж</string>
+    <string name="live_character_type_fox">Лисичка</string>
+    <string name="live_character_type_owl">Сова</string>
+    <string name="live_character_type_robot">Робот</string>
+    <string name="live_character_type_letter_a">Буква А</string>
+    <string name="live_character_intensity">Интенсивность анимации</string>
+    <string name="live_character_intensity_hint">Насколько выразительны анимации персонажа.</string>
+    <string name="live_character_enabled">Включить живого персонажа</string>
+    <string name="live_character_enabled_hint">Показывать анимированного персонажа на нижней вкладке.</string>
+    <string name="live_character_name">Имя персонажа</string>
+    <string name="live_character_name_hint">Собственное имя для вашего живого персонажа.</string>
     <string name="glass_transparency_percent">%1$d%%</string>
     <string name="glass_transparency_hint">Сдвиньте вправо, чтобы стекло стало прозрачнее. Предпросмотр обновляется при перетаскивании, выбор применяется после отпускания. Кнопки действий и всплывающие окна сохраняют читаемый оттенок.</string>
     <string name="memory_entry_unlimited">Неограниченная длина записей памяти</string>
@@ -1021,24 +1037,25 @@
     <string name="auto_compact_saved">Этот чат автоматически сожмётся примерно при %1$s токенах контекста и продолжит работу. Место для ответа остаётся.</string>
     <string name="auto_compact_reset">Следуем значению по умолчанию: автосжатие примерно при %1$s токенах контекста.</string>
     <string name="tip_auto_compact">Используйте /autocompact 350K, чтобы автоматически сжимать контекст при 350 000 токенов и продолжать этот чат. Также принимаются 258K или 1M. /autocompact default следует Настройки → Программирование → Поведение агента.</string>
-    <string name="aether_free_quota_title">"Бесплатная квота Aether исчерпана"</string>
-    <string name="aether_free_quota_body">"Бесплатный лимит общий для вашей сети и обновляется раз в час. Дождитесь сброса или смените провайдера, чтобы продолжить."</string>
-    <string name="aether_free_rate_title">"Бесплатные модели Aether временно ограничены"</string>
-    <string name="aether_free_rate_body">"Модель временно занята или ограничена по частоте запросов. Повторите попытку позже или смените провайдера, чтобы продолжить."</string>
-    <string name="aether_switch_provider">"Сменить провайдера"</string>
-    <string name="aether_free_wait">"Подожду"</string>
-    <plurals name="aether_free_retry_seconds">
+    <string name="aletheia_free_quota_title">"Бесплатная квота Aletheia исчерпана"</string>
+    <string name="aletheia_free_quota_body">"Бесплатный лимит общий для вашей сети и обновляется раз в час. Дождитесь сброса или смените провайдера, чтобы продолжить."</string>
+    <string name="aletheia_free_rate_title">"Бесплатные модели Aletheia временно ограничены"</string>
+    <string name="aletheia_free_rate_body">"Модель временно занята или ограничена по частоте запросов. Повторите попытку позже или смените провайдера, чтобы продолжить."</string>
+    <string name="aletheia_switch_provider">"Сменить провайдера"</string>
+    <string name="aletheia_free_wait">"Подожду"</string>
+    <plurals name="aletheia_free_retry_seconds">
         <item quantity="one">"Сервис предлагает повторить попытку примерно через %1$d секунду."</item>
         <item quantity="few">"Сервис предлагает повторить попытку примерно через %1$d секунды."</item>
         <item quantity="many">"Сервис предлагает повторить попытку примерно через %1$d секунд."</item>
         <item quantity="other">"Сервис предлагает повторить попытку примерно через %1$d секунды."</item>
     </plurals>
-    <plurals name="aether_free_retry_minutes">
+    <plurals name="aletheia_free_retry_minutes">
         <item quantity="one">"Сервис предлагает повторить попытку примерно через %1$d минуту."</item>
         <item quantity="few">"Сервис предлагает повторить попытку примерно через %1$d минуты."</item>
         <item quantity="many">"Сервис предлагает повторить попытку примерно через %1$d минут."</item>
         <item quantity="other">"Сервис предлагает повторить попытку примерно через %1$d минуты."</item>
     </plurals>
+    <string name="aletheia_retry_hours_minutes">Квота сбросится через ~%1$d час%2$s %3$d мин%4$s</string>
     <string name="chat_search_code_chats">"Разрешить чату искать в чатах Code"</string>
     <string name="chat_search_code_chats_desc">"Находите и читайте прежние беседы Code в своих проектах, когда спрашиваете о них. История чата остаётся доступной для поиска, когда это выключено."</string>
     <string name="code_search_chat_chats">"Разрешить коду искать в чатах"</string>
@@ -1154,8 +1171,8 @@
     <string name="stream_writes_desc">"Некоторые серверы, включая ряд моделей NVIDIA, отправляют вызов записи файла только после его завершения. Для таких моделей агент пишет файл прямо в ответе, чтобы вы видели, как он создаётся."</string>
     <string name="stream_writes_detected">"Обнаружено моделей: %1$d"</string>
     <string name="stall_timeout_never">"Никогда"</string>
-    <string name="aether_free_wait_resume">"Подождать и продолжить"</string>
-    <plurals name="aether_free_resuming_in">
+    <string name="aletheia_free_wait_resume">"Подождать и продолжить"</string>
+    <plurals name="aletheia_free_resuming_in">
         <item quantity="one">"Продолжение через %1$d секунду"</item>
         <item quantity="few">"Продолжение через %1$d секунды"</item>
         <item quantity="many">"Продолжение через %1$d секунд"</item>

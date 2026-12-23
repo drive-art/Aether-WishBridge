@@ -720,6 +720,7 @@ class RunManager(
                     pinnedInstructions = record.pins,
                     subagentRuns = subagents,
                     steering = steeringInbox(sid, turnId),
+                    language = context.resources.configuration.locales.get(0).toLanguageTag(),
                     durableEvent = { event ->
                         if (event is AgentEvent.Finished) finishedNormally = event.reason == null
                         if (event is AgentEvent.Error) recoverableInterruption = event.recoverable

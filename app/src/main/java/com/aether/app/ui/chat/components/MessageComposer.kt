@@ -5,6 +5,7 @@ import com.aether.app.ui.theme.LocalAetherGlassBackdrop
 import com.aether.app.ui.theme.LocalAetherGlassChromeBackdrop
 import com.aether.app.ui.theme.aetherGlassChrome
 import com.aether.app.ui.theme.aetherGlass
+import com.aether.app.agent.TaskRecord
 import com.aether.app.data.SteeringMode
 import com.aether.app.ui.theme.LocalAetherGlass
 import com.aether.app.ui.theme.AetherGlassMode
@@ -89,20 +90,23 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import com.aether.app.ui.theme.AetherGlassSurface as Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -186,6 +190,10 @@ internal fun MessageComposer(
     onStop: () -> Unit,
     onAttachImage: () -> Unit,
     onAttachFile: () -> Unit,
+    /** Task control for showing Continue/Stop buttons when a task is paused/interrupted. */
+    taskControl: TaskRecord? = null,
+    onContinueTask: (() -> Unit)? = null,
+    onDismissTask: (() -> Unit)? = null,
     voiceEngine: String = AppSettings.VOICE_ENGINE_INBUILT,
     groqRecordState: GroqRecordState = GroqRecordState.IDLE,
     recordingDurationMs: Long = 0L,
@@ -299,6 +307,8 @@ internal fun MessageComposer(
     val canSend = value.text.isNotBlank() || !attachedSkill.isNullOrBlank() || hasAttachments
     val showQueueSend = busy && canSend
     val showStopOnly = busy && !canSend
+    /** True when there's a paused/interrupted task that can be continued. */
+    val showPausedTask = taskControl?.resumable == true && !busy
 
     val ringAlpha by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
@@ -621,6 +631,48 @@ internal fun MessageComposer(
                 onSend = onSend,
                 onSendSteered = onSendSteered,
             )
+
+            showPausedTask -> {
+                // Show Continue/Stop buttons for paused/interrupted task
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .heightIn(min = actionSize),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Continue button
+                    OutlinedButton(
+                        onClick = { onContinueTask?.invoke() },
+                        modifier = Modifier.weight(1f).height(actionSize),
+                        shape = RoundedCornerShape(corner),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    ) {
+                        Icon(Icons.Outlined.PlayArrow, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.chat_continue_reply))
+                    }
+
+                    // Stop button
+                    OutlinedButton(
+                        onClick = { onDismissTask?.invoke() },
+                        modifier = Modifier.weight(1f).height(actionSize),
+                        shape = RoundedCornerShape(corner),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    ) {
+                        Icon(Icons.Outlined.Stop, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.settings_action_stop))
+                    }
+                }
+            }
 
             showQueueSend -> {
                 ExpressiveIconButton(preserveFill = true,

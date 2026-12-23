@@ -2246,6 +2246,9 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
             AetherGlassSection(settings, container.settings)
         }
     }
+    SettingsAnchor(R.string.live_character_title) {
+        LiveCharacterSection(settings, container.settings)
+    }
 }
 
 @Composable
