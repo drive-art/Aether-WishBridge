@@ -2369,6 +2369,13 @@ private fun ChatScreenContent(
                                                             showWebPreview = true
                                                         },
                                                     )
+                                                    // Gratitude chip
+                                                    com.aether.app.ui.chat.components.GratitudeChip(
+                                                        message = message,
+                                                        onGratitude = { messageId, thanked ->
+                                                            // Could send analytics or show toast
+                                                        }
+                                                    )
                                                 }
                                                 com.aether.app.ui.chat.components.ChatSources(conversationTurn) { url -> webPreviewUrl = url; showWebPreview = true }
                                                 Row(verticalAlignment = Alignment.CenterVertically) {

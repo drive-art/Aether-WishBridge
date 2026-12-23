@@ -1440,4 +1440,6 @@
     <string name="continuation_no_files">No related files found</string>
     <string name="continuation_no_commits">No related commits found</string>
     <string name="continuation_no_links">No related links found</string>
+    <string name="gratitude_say_thanks">Say thanks</string>
+    <string name="gratitude_thanked">Thanks sent!</string>
 </resources>
