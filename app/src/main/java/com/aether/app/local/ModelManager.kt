@@ -5,6 +5,7 @@ import com.aether.app.data.AppSettings
 import com.aether.app.data.ModelSelectionMode
 import com.aether.app.llm.ProviderConfig
 import com.aether.app.llm.ProviderRepository
+import com.aether.app.llm.ProviderType
 import com.aether.app.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Mutex
@@ -176,7 +177,7 @@ internal class ModelManager(
             .filter { it.enabled }
             .filter { preferredProviders.isEmpty() || it.id in preferredProviders }
 
-        return when (taskType) {
+        val selected = when (taskType) {
             TaskType.CODING -> providers
                 .filter { it.supportsTools }
                 .maxByOrNull { it.priority }
@@ -190,9 +191,11 @@ internal class ModelManager(
                 .filter { it.latencyMs != null }
                 .minByOrNull { it.latencyMs ?: Long.MAX_VALUE }
             TaskType.LOCAL_FIRST -> providers
-                .filter { it.type == com.aether.app.llm.ProviderType.LOCAL }
+                .filter { it.type == ProviderType.LOCAL }
                 .maxByOrNull { it.priority }
-        }?.also { settings.setActiveProvider(it.id) }
+        }
+        selected?.let { settings.setActiveProvider(it.id) }
+        return selected
     }
 
     /** Get current model info for UI. */

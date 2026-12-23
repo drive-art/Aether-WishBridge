@@ -187,8 +187,8 @@ internal class TelegramManager(
     suspend fun sendConnectionTest() { setup.sendTestMessage() }
     /** Отправить "я вернулся" при перезапуске после краша. */
     suspend fun sendWelcomeBack() {
-        val conn = setup.state.value
-        if (!conn.enabled || conn.token.isNullOrEmpty() || conn.ownerChatId == null) return
+        val conn = setup.gatewayConnection()
+        if (conn == null || conn.token.isNullOrEmpty() || conn.ownerChatId == null) return
         try {
             api(conn.token).sendMessage(conn.ownerChatId!!, "🔄 Я вернулся — приложение перезапустилось после непредвиденного завершения.")
         } catch (e: Exception) {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
+import android.os.Build
 import android.util.Base64
 import android.util.Log
 import com.aether.app.BuildConfig
@@ -76,10 +77,10 @@ internal class SecurityHardening(
         try {
             val cert = getApkCertificate(apkPath)
             val fingerprint = computeFingerprint(cert)
-            return fingerprint == expectedCertFingerprint
+            fingerprint == expectedCertFingerprint
         } catch (e: Exception) {
             Log.e("SecurityHardening", "Signature verification failed", e)
-            return false
+            false
         }
     }
 
@@ -89,20 +90,19 @@ internal class SecurityHardening(
             val cert = getApkCertificate(apkPath)
             val fingerprint = computeFingerprint(cert)
             // Compare with our stored fingerprint
-            return fingerprint == expectedCertFingerprint
+            fingerprint == expectedCertFingerprint
         } catch (e: Exception) {
             Log.e("SecurityHardening", "Candidate signature verification failed", e)
-            return false
+            false
         }
     }
 
     private fun getApkCertificate(apkPath: String): X509Certificate {
         val packageManager = context.packageManager
         val packageInfo = packageManager.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNING_CERTIFICATES)
-        val signatures = packageInfo.signingInfo.signingCertificateHistory
-        return CertificateFactory.getInstance("X.509").generateCertificate(
-            java.io.ByteArrayInputStream(signatures[0].toByteArray())
-        ) as X509Certificate
+        val signatures = packageInfo?.signingInfo?.signingCertificateHistory
+        val cert = signatures?.firstOrNull()?.toByteArray()?.let { CertificateFactory.getInstance("X.509").generateCertificate(java.io.ByteArrayInputStream(it)) } as? X509Certificate
+        return cert ?: throw IllegalStateException("No signing certificate found in APK")
     }
 
     private fun computeFingerprint(cert: X509Certificate): String {
@@ -114,10 +114,8 @@ internal class SecurityHardening(
         try {
             val packageInfo = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
             val signatures = packageInfo.signingInfo.signingCertificateHistory
-            val cert = CertificateFactory.getInstance("X.509").generateCertificate(
-                java.io.ByteArrayInputStream(signatures[0].toByteArray())
-            ) as X509Certificate
-            return computeFingerprint(cert)
+            val cert = signatures.firstOrNull()?.toByteArray()?.let { CertificateFactory.getInstance("X.509").generateCertificate(java.io.ByteArrayInputStream(it)) } as? X509Certificate
+            return cert?.let { computeFingerprint(it) } ?: ""
         } catch (e: Exception) {
             Log.e("SecurityHardening", "Failed to compute own fingerprint", e)
             return ""
@@ -151,5 +149,3 @@ class SecureFileWriter(private val file: File, private val hardening: SecurityHa
     fun flush() { outputStream.flush() }
     fun close() { outputStream.close() }
 }
-
-import android.os.Build
