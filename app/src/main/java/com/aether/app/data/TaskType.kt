@@ -18,62 +18,71 @@ enum class TaskType {
 
 internal fun detectTaskType(input: String): TaskType {
     val lower = input.lowercase()
+    val trimmed = lower.trim()
     
-    // Photo/image keywords
-    if (lower.contains("photo") || lower.contains("image") || lower.contains("picture") ||
-        lower.contains("screenshot") || lower.contains("scan") || lower.contains("ocr") ||
-        lower.contains("visual") || lower.contains("look at this") || lower.contains("analyze this image")) {
+    // Photo/image keywords - check first since "analyze this image" could match code
+    if (trimmed.contains("photo") || trimmed.contains("image") || trimmed.contains("picture") ||
+        trimmed.contains("screenshot") || trimmed.contains("scan") || trimmed.contains("ocr") ||
+        trimmed.contains("visual") || trimmed.contains("look at this") || trimmed.contains("analyze this image") ||
+        trimmed.contains("describe this") || trimmed.contains("what is in this") || trimmed.contains("read this image")) {
         return TaskType.PHOTO
     }
     
-    // File operation keywords
-    if (lower.contains("file") || lower.contains("folder") || lower.contains("directory") ||
-        lower.contains("read") && (lower.contains("file") || lower.contains("txt") || lower.contains("json") || lower.contains("xml") || lower.contains("csv")) ||
-        lower.contains("write") && (lower.contains("file") || lower.contains("save")) ||
-        lower.contains("search") && (lower.contains("file") || lower.contains("folder")) ||
-        lower.contains("list") && (lower.contains("file") || lower.contains("folder") || lower.contains("directory")) ||
-        lower.contains("organize") && (lower.contains("file") || lower.contains("folder")) ||
-        lower.contains("delete") && (lower.contains("file") || lower.contains("folder")) ||
-        lower.contains("copy") && (lower.contains("file") || lower.contains("folder")) ||
-        lower.contains("move") && (lower.contains("file") || lower.contains("folder"))) {
+    // File operation keywords - require explicit file context
+    if (trimmed.contains("file") || trimmed.contains("folder") || trimmed.contains("directory") ||
+        (trimmed.contains("read") && (trimmed.contains("file") || trimmed.contains("txt") || trimmed.contains("json") || trimmed.contains("xml") || trimmed.contains("csv"))) ||
+        (trimmed.contains("write") && (trimmed.contains("file") || trimmed.contains("save"))) ||
+        (trimmed.contains("search") && (trimmed.contains("file") || trimmed.contains("folder"))) ||
+        (trimmed.contains("list") && (trimmed.contains("file") || trimmed.contains("folder") || trimmed.contains("directory"))) ||
+        (trimmed.contains("organize") && (trimmed.contains("file") || trimmed.contains("folder"))) ||
+        (trimmed.contains("delete") && (trimmed.contains("file") || trimmed.contains("folder"))) ||
+        (trimmed.contains("copy") && (trimmed.contains("file") || trimmed.contains("folder"))) ||
+        (trimmed.contains("move") && (trimmed.contains("file") || trimmed.contains("folder")))) {
         return TaskType.FILE
     }
     
-    // Code keywords
-    if (lower.contains("code") || lower.contains("function") || lower.contains("class") ||
-        lower.contains("debug") || lower.contains("error") || lower.contains("bug") ||
-        lower.contains("refactor") || lower.contains("optimize") || lower.contains("implement") ||
-        lower.contains("write a") && (lower.contains("script") || lower.contains("program") || lower.contains("function") || lower.contains("class") || lower.contains("api")) ||
-        lower.contains("review") && (lower.contains("code") || lower.contains("pr") || lower.contains("pull request")) ||
-        lower.contains("test") && (lower.contains("unit") || lower.contains("integration") || lower.contains("e2e")) ||
-        lower.contains("compile") || lower.contains("build") || lower.contains("gradle") ||
-        lower.contains("maven") || lower.contains("npm") || lower.contains("yarn") ||
-        lower.contains("python") || lower.contains("kotlin") || lower.contains("java") ||
-        lower.contains("javascript") || lower.contains("typescript") || lower.contains("go") ||
-        lower.contains("rust") || lower.contains("cpp") || lower.contains("c++") ||
-        lower.contains("sql") || lower.contains("database") || lower.contains("query") ||
-        lower.contains("regex") || lower.contains("api") || lower.contains("endpoint") ||
-        lower.contains("frontend") || lower.contains("backend") || lower.contains("fullstack") ||
-        lower.contains("react") || lower.contains("vue") || lower.contains("angular") ||
-        lower.contains("spring") || lower.contains("django") || lower.contains("flask") ||
-        lower.contains("express") || lower.contains("fastapi") || lower.contains("nextjs") ||
-        lower.contains("docker") || lower.contains("kubernetes") || lower.contains("ci/cd") ||
-        lower.contains("git") && (lower.contains("commit") || lower.contains("push") || lower.contains("pull") || lower.contains("merge") || lower.contains("branch"))) {
+    // Code keywords - strong signals
+    if (trimmed.contains("code") || trimmed.contains("function") || trimmed.contains("class") ||
+        trimmed.contains("debug") || trimmed.contains("error") || trimmed.contains("bug") ||
+        trimmed.contains("refactor") || trimmed.contains("optimize") || trimmed.contains("implement") ||
+        (trimmed.contains("write a") && (trimmed.contains("script") || trimmed.contains("program") || trimmed.contains("function") || trimmed.contains("class") || trimmed.contains("api"))) ||
+        (trimmed.contains("review") && (trimmed.contains("code") || trimmed.contains("pr") || trimmed.contains("pull request"))) ||
+        (trimmed.contains("test") && (trimmed.contains("unit") || trimmed.contains("integration") || trimmed.contains("e2e"))) ||
+        trimmed.contains("compile") || trimmed.contains("build") || trimmed.contains("gradle") ||
+        trimmed.contains("maven") || trimmed.contains("npm") || trimmed.contains("yarn") ||
+        trimmed.contains("python") || trimmed.contains("kotlin") || trimmed.contains("java") ||
+        trimmed.contains("javascript") || trimmed.contains("typescript") || trimmed.contains("go") ||
+        trimmed.contains("rust") || trimmed.contains("cpp") || trimmed.contains("c++") ||
+        trimmed.contains("sql") || trimmed.contains("database") || trimmed.contains("query") ||
+        trimmed.contains("regex") || trimmed.contains("endpoint") ||
+        trimmed.contains("frontend") || trimmed.contains("backend") || trimmed.contains("fullstack") ||
+        trimmed.contains("react") || trimmed.contains("vue") || trimmed.contains("angular") ||
+        trimmed.contains("spring") || trimmed.contains("django") || trimmed.contains("flask") ||
+        trimmed.contains("express") || trimmed.contains("fastapi") || trimmed.contains("nextjs") ||
+        trimmed.contains("docker") || trimmed.contains("kubernetes") || trimmed.contains("ci/cd") ||
+        (trimmed.contains("git") && (trimmed.contains("commit") || trimmed.contains("push") || trimmed.contains("pull") || trimmed.contains("merge") || trimmed.contains("branch")))) {
         return TaskType.CODE
     }
     
-    // Task keywords (planning, research, multi-step)
-    if (lower.contains("plan") || lower.contains("research") || lower.contains("investigate") ||
-        lower.contains("analyze") || lower.contains("compare") || lower.contains("summarize") ||
-        lower.contains("create a") && (lower.contains("plan") || lower.contains("project") || lower.contains("roadmap")) ||
-        lower.contains("help me") && (lower.contains("plan") || lower.contains("organize") || lower.contains("structure")) ||
-        lower.contains("step by step") || lower.contains("break down") || lower.contains("outline") ||
-        lower.contains("strategy") || lower.contains("workflow") || lower.contains("process")) {
+    // Task keywords (planning, research, multi-step) - broader but lower priority
+    if (trimmed.contains("plan") || trimmed.contains("research") || trimmed.contains("investigate") ||
+        trimmed.contains("analyze") || trimmed.contains("compare") || trimmed.contains("summarize") ||
+        (trimmed.contains("create a") && (trimmed.contains("plan") || trimmed.contains("project") || trimmed.contains("roadmap"))) ||
+        (trimmed.contains("help me") && (trimmed.contains("plan") || trimmed.contains("organize") || trimmed.contains("structure"))) ||
+        trimmed.contains("step by step") || trimmed.contains("break down") || trimmed.contains("outline") ||
+        trimmed.contains("strategy") || trimmed.contains("workflow") || trimmed.contains("process")) {
         return TaskType.TASK
     }
     
-    // Default to question for general queries
+    // Default to question for general queries - safe fallback
     return TaskType.QUESTION
+}
+
+/** Returns true if detection had low confidence (ambiguous input). */
+internal fun isAmbiguous(input: String): Boolean {
+    val trimmed = input.trim().lowercase()
+    // Very short or generic queries
+    return trimmed.length < 10 || trimmed.matches(Regex("^(hi|hello|hey|ok|thanks|thank you|yes|no|sure|why|how|what|when|where)\\W*$"))
 }
 
 internal fun taskTypeToConversationKind(type: TaskType): ConversationKind {

@@ -3176,6 +3176,8 @@ private fun ChatScreenContent(
                             scheduleKeyboard?.hide()
                         }
                     },
+                    advancedModeEnabled = state.settings.advancedModeEnabled,
+                    onToggleAdvancedMode = { scope.launch { viewModel.container.settings.setAdvancedModeEnabled(!state.settings.advancedModeEnabled) } },
                     scheduleUnavailableReason = when {
                         composerText.isBlank() -> uiContext.getString(R.string.ui_write_a_message_first)
                         attachedConcept != null -> uiContext.getString(R.string.ui_remove_the_concept_attachment_to_schedule_a)

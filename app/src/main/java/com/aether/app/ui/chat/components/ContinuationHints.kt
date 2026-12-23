@@ -40,6 +40,11 @@ import com.aether.app.core.ChatMessage
 /**
  * Continuation hints shown under an assistant answer: suggested follow-up files,
  * commits, and links the user might want to explore next.
+ * 
+ * TODO: Currently a stub - requires backend integration to extract file/commit/link
+ * references from the assistant's response. The generation metadata doesn't yet
+ * contain structured continuation hints. When the LLM provider returns tool calls
+ * with file paths, git commits, or URLs, we should parse and surface them here.
  */
 @Composable
 internal fun ContinuationHints(
@@ -48,12 +53,17 @@ internal fun ContinuationHints(
     onOpenCommit: (String) -> Unit,
     onOpenLink: (String) -> Unit,
 ) {
+    // Stub: no structured continuation hints available yet in generation metadata
+    // Return early - component renders nothing until backend provides data
+    // TODO: Parse tool calls from message.toolCalls for file operations, git commits, web searches
+    if (message.toolCalls.isEmpty()) return
+    
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     
-    // Extract hints from the message's generation metadata
-    val hints = remember(message.generation) {
-        extractContinuationHints(message.generation)
+    // Extract from tool calls (basic implementation)
+    val hints = remember(message.toolCalls) {
+        extractHintsFromToolCalls(message.toolCalls)
     }
     
     if (hints.isEmpty()) return
@@ -165,66 +175,46 @@ private data class ContinuationHints(
     val files: List<String> = emptyList(),
     val commits: List<String> = emptyList(),
     val links: List<String> = emptyList(),
+    val isEmpty: Boolean
+        get() = files.isEmpty() && commits.isEmpty() && links.isEmpty()
 )
 
-private fun extractContinuationHints(generation: com.aether.app.core.ChatMessage.Generation?): ContinuationHints {
-    if (generation == null) return ContinuationHints()
+private fun extractHintsFromToolCalls(toolCalls: List<com.aether.app.core.ToolCallData>): ContinuationHints {
+    val files = mutableSetOf<String>()
+    val commits = mutableSetOf<String>()
+    val links = mutableSetOf<String>()
     
-    // Extract from generation metadata
-    val files = mutableListOf<String>()
-    val commits = mutableListOf<String>()
-    val links = mutableListOf<String>()
-    
-    generation.settings?.let { settingsJson ->
-        // Parse the settings JSON for hints
-        try {
-            val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
-            val obj = json.decodeFromString<kotlinx.serialization.json.JsonObject>(settingsJson)
-            
-            // Extract file hints
-            obj["continuation_files"]?.jsonArray?.forEach { element ->
-                element.jsonPrimitive?.content?.let { files.add(it) }
+    for (call in toolCalls) {
+        // Extract file paths from tool arguments/results
+        call.arguments?.let { args ->
+            // Common file tool patterns
+            args.jsonObject?.keys?.forEach { key ->
+                if (key.lowercase().contains("path") || key.lowercase().contains("file")) {
+                    args.jsonObject[key]?.jsonPrimitive?.content?.let { files.add(it) }
+                }
             }
-            
-            // Extract commit hints
-            obj["continuation_commits"]?.jsonArray?.forEach { element ->
-                element.jsonPrimitive?.content?.let { commits.add(it) }
-            }
-            
-            // Extract link hints
-            obj["continuation_links"]?.jsonArray?.forEach { element ->
-                element.jsonPrimitive?.content?.let { links.add(it) }
-            }
-        } catch (e: Exception) {
-            // Ignore parsing errors
         }
-    }
-    
-    // Also check in generationJson
-    generation.generationJson?.let { genJson ->
-        try {
-            val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
-            val obj = json.decodeFromString<kotlinx.serialization.json.JsonObject>(genJson)
-            
-            obj["hints"]?.jsonObject?.let { hintsObj ->
-                hintsObj["files"]?.jsonArray?.forEach { element ->
-                    element.jsonPrimitive?.content?.let { files.add(it) }
-                }
-                hintsObj["commits"]?.jsonArray?.forEach { element ->
-                    element.jsonPrimitive?.content?.let { commits.add(it) }
-                }
-                hintsObj["links"]?.jsonArray?.forEach { element ->
-                    element.jsonPrimitive?.content?.let { links.add(it) }
-                }
+        
+        // Extract from tool results
+        call.result?.let { result ->
+            // Git commit hashes (short)
+            result.toRegex("\\b[0-9a-f]{7,40}\\b").findAll().forEach { commit ->
+                commits.add(it.value)
             }
-        } catch (e: Exception) {
-            // Ignore parsing errors
+            // URLs
+            result.toRegex("https?://[^\\s\"'>]+").findAll().forEach { url ->
+                links.add(it.value)
+            }
+            // File paths
+            result.toRegex("(/[\\w./-]+\\.[\\w]+)").findAll().forEach { path ->
+                files.add(it.value)
+            }
         }
     }
     
     return ContinuationHints(
-        files = files.distinct(),
-        commits = commits.distinct(),
-        links = links.distinct(),
+        files = files.toList(),
+        commits = commits.toList(),
+        links = links.toList(),
     )
 }

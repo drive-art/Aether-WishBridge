@@ -238,6 +238,9 @@ internal fun MessageComposer(
     /** Coding-only: holding send while the agent works picks when this one message is read. */
     onSendSteered: ((SteeringMode) -> Unit)? = null,
     onTakePhoto: (() -> Unit)? = null,
+    /** Advanced mode indicator and toggle (shown when enabled in settings). */
+    advancedModeEnabled: Boolean = false,
+    onToggleAdvancedMode: (() -> Unit)? = null,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val desktop = com.aether.app.ui.LocalDesktopLayout.current
@@ -1188,6 +1191,21 @@ private fun ComposerLeadingButton(
                     },
                     leadingIcon = { LiveGlyph(color = MaterialTheme.colorScheme.onSurfaceVariant, size = 18.dp) },
                     onClick = { expanded = false; onLiveMode() },
+                )
+            }
+            if (onToggleAdvancedMode != null && advancedModeEnabled) {
+                androidx.compose.material3.HorizontalDivider()
+                DropdownMenuItem(
+                    text = {
+                        androidx.compose.foundation.layout.Column {
+                            Text(uiContext.getString(R.string.settings_advanced_mode))
+                            Text(uiContext.getString(R.string.settings_advanced_mode_desc), style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    },
+                    leadingIcon = { Icon(Icons.Outlined.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
+                    trailingIcon = { Text("ON", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) },
+                    onClick = { expanded = false; onToggleAdvancedMode() },
                 )
             }
             if (onSchedule != null) {

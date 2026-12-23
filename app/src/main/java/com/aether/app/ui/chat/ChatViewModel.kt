@@ -1995,8 +1995,10 @@ class ChatViewModel(
                 // Auto-detect task type on first message of a new session
                 if (targetSession == null && sessionId == null) {
                     val taskType = com.aether.app.data.detectTaskType(payload)
+                    val isAmbiguous = com.aether.app.data.isAmbiguous(payload)
                     val detectedKind = com.aether.app.data.taskTypeToConversationKind(taskType)
-                    if (detectedKind != _state.value.conversation.kind) {
+                    // On ambiguous input, keep current mode (default Chat) instead of forcing Code
+                    if (detectedKind != _state.value.conversation.kind && !isAmbiguous) {
                         _state.update { it.copy(conversation = it.conversation.copy(kind = detectedKind)) }
                     }
                 }
