@@ -48,6 +48,9 @@ import com.aether.app.ui.theme.AetherTheme
 import com.aether.app.ui.update.UpdateDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.aether.app.data.PreUpdateSnapshotObserver
+import com.aether.app.data.RollbackManager
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -82,6 +85,14 @@ class MainActivity : AppCompatActivity() {
                 com.aether.app.data.SelfDiagnosisJournal.getInstance(this@MainActivity).startPeriodicCollection(30)
             }
         }
+        
+        // Add pre-update snapshot observer
+        lifecycle.addObserver(
+            com.aether.app.data.PreUpdateSnapshotObserver(
+                rollbackManager = com.aether.app.data.RollbackManager.getInstance(this@MainActivity),
+                settingsProvider = { container.settings.settings.first() },
+            )
+        )
 
         lifecycleScope.launch {
             if (container.settings.settings.first().notificationsEnabled && Build.VERSION.SDK_INT >= 33 &&

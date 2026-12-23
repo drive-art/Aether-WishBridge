@@ -596,6 +596,11 @@ private fun SettingsScreenContent(
                             journal = com.aether.app.data.SelfDiagnosisJournal.getInstance(container.appContext),
                             onRunDiagnosis = { },
                         )
+                        SettingsPage.ROLLBACK -> RollbackSection(
+                            rollbackManager = com.aether.app.data.RollbackManager.getInstance(container.appContext),
+                            currentSettings = settings,
+                            onConfirmVersion = { },
+                        )
                         SettingsPage.PROVIDER_DEBUG -> ProviderDebugSection(container)
                         SettingsPage.BACKUP -> {
                             SettingsBackupSection(container)
