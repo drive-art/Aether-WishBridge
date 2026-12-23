@@ -241,6 +241,8 @@ internal fun MessageComposer(
     /** Advanced mode indicator and toggle (shown when enabled in settings). */
     advancedModeEnabled: Boolean = false,
     onToggleAdvancedMode: (() -> Unit)? = null,
+    /** Thought pad session ID for persistent scratchpad. */
+    thoughtPadSessionId: String? = null,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val desktop = com.aether.app.ui.LocalDesktopLayout.current
@@ -393,6 +395,7 @@ internal fun MessageComposer(
                 onToggleAutoSend = onToggleAutoSend,
                 size = actionSize,
                 contextRing = if (chatOnly) null else contextRing,
+                thoughtPadSessionId = thoughtPadSessionId,
             )
         }
 
@@ -1097,37 +1100,47 @@ private fun ComposerLeadingButton(
     size: Dp = 52.dp,
     contextRing: ContextRing? = null,
     onTakePhoto: (() -> Unit)? = null,
+    thoughtPadSessionId: String? = null,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val haptics = LocalHapticFeedback.current
     var expanded by remember { mutableStateOf(false) }
     var contextOpen by remember { mutableStateOf(false) }
 
-    Box {
-        if (contextRing != null) ContextRingPlusButton(
-            meter = contextRing.meter,
-            active = expanded || contextOpen,
-            size = size,
-            onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
-            onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); contextOpen = true },
-        ) else ExpressiveIconButton(
-            onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
-            glassDecoration = false,
-            modifier = Modifier.size(size)
-                .semantics { contentDescription = uiContext.getString(R.string.ui_message_actions) },
-            shape = if (LocalAetherGlass.current.mode != AetherGlassMode.OFF) CircleShape else RoundedCornerShape(17.dp),
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = if (expanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                contentColor = if (expanded) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            Icon(painterResource(R.drawable.ic_chat_plus), null, Modifier.size(18.dp))
-        }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Thought Pad button
+            thoughtPadSessionId?.let { sessionId ->
+                com.aether.app.ui.chat.components.ThoughtPad(
+                    sessionId = sessionId,
+                    onClose = { },
+                )
+            }
+            
+            Box {
+                if (contextRing != null) ContextRingPlusButton(
+                    meter = contextRing.meter,
+                    active = expanded || contextOpen,
+                    size = size,
+                    onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
+                    onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); contextOpen = true },
+                ) else ExpressiveIconButton(
+                    onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
+                    glassDecoration = false,
+                    modifier = Modifier.size(size)
+                        .semantics { contentDescription = uiContext.getString(R.string.ui_message_actions) },
+                    shape = if (LocalAetherGlass.current.mode != AetherGlassMode.OFF) CircleShape else RoundedCornerShape(17.dp),
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = if (expanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                        contentColor = if (expanded) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                ) {
+                    Icon(painterResource(R.drawable.ic_chat_plus), null, Modifier.size(18.dp))
+                }
 
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                ) {
             if (contextRing != null) {
                 DropdownMenuItem(
                     text = {

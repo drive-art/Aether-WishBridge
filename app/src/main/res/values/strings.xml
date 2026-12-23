@@ -1442,4 +1442,8 @@
     <string name="continuation_no_links">No related links found</string>
     <string name="gratitude_say_thanks">Say thanks</string>
     <string name="gratitude_thanked">Thanks sent!</string>
+    <string name="thoughtpad_title">Thought pad</string>
+    <string name="thoughtpad_open">Open thought pad</string>
+    <string name="thoughtpad_close">Close thought pad</string>
+    <string name="thoughtpad_saved_hint">Auto-saved</string>
 </resources>
