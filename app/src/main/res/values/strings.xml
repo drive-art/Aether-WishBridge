@@ -327,10 +327,10 @@
     <string name="settings_restore_reconnect_title">Reconnect restored chats</string>
     <string name="settings_restore_reconnect_note">Read-only access stays read-only. Chats that used multiple workspaces need separate folders for each one.</string>
     <string name="settings_accounts_using_plan">You\'re using your ChatGPT plan</string>
-    <string name="settings_accounts_using_plan_desc">Eligible requests in Aether use your ChatGPT plan or credits. Review usage and manage this app\'s access in ChatGPT settings.</string>
+    <string name="settings_accounts_using_plan_desc">Eligible requests in Aletheia use your ChatGPT plan or credits. Review usage and manage this app\'s access in ChatGPT settings.</string>
     <string name="settings_action_got_it">Got it</string>
     <string name="settings_accounts_signout_title">Sign out of this account?</string>
-    <string name="settings_accounts_signout_message">This disconnects the account from Aether and removes it from automatic switching. You can sign in again later.</string>
+    <string name="settings_accounts_signout_message">This disconnects the account from Aletheia and removes it from automatic switching. You can sign in again later.</string>
     <string name="settings_action_continue">Continue</string>
     <string name="settings_progress_bar_subtitle">Choose how progress bars look. Applies immediately.</string>
     <string name="settings_provider_select">Select</string>
@@ -375,7 +375,7 @@
     <string name="settings_action_disconnect">Disconnect</string>
     <string name="settings_local_models_on_device">On this phone</string>
     <string name="settings_local_models_system_tools">System instructions and tools</string>
-    <string name="settings_local_models_system_tools_desc">Off by default. Local models receive only your chat messages. Turn on to let them use Aether instructions and tools to work on your project.</string>
+    <string name="settings_local_models_system_tools_desc">Off by default. Local models receive only your chat messages. Turn on to let them use Aletheia instructions and tools to work on your project.</string>
     <string name="settings_local_models_system_tools_warning">Enabling this adds a lot of input, uses more memory and processing power, and can take several minutes before a reply starts. Changes apply to the next reply.</string>
     <string name="settings_local_models_yours">Your models</string>
     <string name="settings_local_models_empty_title">No models added yet</string>
@@ -1015,7 +1015,7 @@
     <string name="reminders_on_time">On-time reminders</string>
     <string name="reminders_on_time_on">On. Reminders show at the exact minute.</string>
     <string name="reminders_on_time_off">Off. Android may show reminders a few minutes late. Tap to allow.</string>
-    <string name="reminders_notifications_blocked">Notifications are blocked for Aether, so reminders will not show. Tap to allow them.</string>
+    <string name="reminders_notifications_blocked">Notifications are blocked for Aletheia, so reminders will not show. Tap to allow them.</string>
     <string name="reminders_upcoming">Upcoming</string>
     <string name="reminders_cancel">Cancel reminder</string>
     <string name="reminders_channel">Reminders</string>
@@ -1426,7 +1426,7 @@
     <string name="stream_writes_title">Stream file writes as text</string>
     <string name="stream_writes_desc">Some servers, including several NVIDIA models, only send a file write once it is finished. For those models the agent writes the file into its reply instead, so you can watch it being written.</string>
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
-    <string name="theme_palette_studio">Aether Studio</string>
+    <string name="theme_palette_studio">Aletheia Studio</string>
     <string name="aether_take_photo">Take a photo</string>
     <string name="aether_camera_unavailable">Camera unavailable</string>
     <string name="aether_voice_unavailable">Speech recognition is unavailable on this device.</string>
