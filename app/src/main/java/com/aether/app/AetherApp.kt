@@ -227,6 +227,7 @@ class AppContainer(val appContext: Context) {
     val imageText = com.aether.app.data.ImageText(images)
     val sessions = SessionRepository(db, images)
     val memory = com.aether.app.data.MemoryRepository(db, settings)
+    val systemMonitor = com.aether.app.data.SystemMonitor(appContext)
     val chatModels = com.aether.app.data.ChatModelRepository(settings, providers, sessions)
     suspend fun startChatAgent(profile: com.aether.app.data.ChatAgentProfile): String {
         profile.validated()

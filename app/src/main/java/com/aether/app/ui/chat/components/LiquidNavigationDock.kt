@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import com.aether.app.R
 import com.aether.app.data.LiveCharacterSettings
 import com.aether.app.data.LiveCharacterType
+import com.aether.app.data.SystemMonitor
 import com.aether.app.ui.common.LiveCharacterIcon
+import com.aether.app.agent.TaskResult
 
 @Composable
 internal fun LiquidNavigationDock(
@@ -42,7 +44,11 @@ internal fun LiquidNavigationDock(
     onCode: () -> Unit,
     onDot: () -> Unit,
     onMore: (() -> Unit)?,
+    onCharacterTap: (() -> Unit)? = null,
     liveCharacterSettings: LiveCharacterSettings = LiveCharacterSettings(),
+    systemMonitor: SystemMonitor? = null,
+    isTaskRunning: Boolean = false,
+    lastTaskResult: TaskResult? = null,
 ) {
     val inHub = onMore == null
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
@@ -52,7 +58,7 @@ internal fun LiquidNavigationDock(
         DockItem(stringResource(R.string.conversation_code), Icons.Outlined.Code,
             !inHub && !isChat && !isDot, onCode, Modifier.weight(1f))
         DockItem("Aletheia", null, !inHub && isDot, onDot, Modifier.weight(1f),
-            liveCharacterSettings)
+            liveCharacterSettings, systemMonitor, isTaskRunning, lastTaskResult, onCharacterTap)
         DockItem(stringResource(R.string.work_more), Icons.Outlined.Widgets,
             inHub, onMore, Modifier.weight(1f))
     }
@@ -60,7 +66,12 @@ internal fun LiquidNavigationDock(
 
 @Composable
 private fun DockItem(label: String, icon: ImageVector?, active: Boolean, action: (() -> Unit)?, modifier: Modifier,
-    liveCharacterSettings: LiveCharacterSettings = LiveCharacterSettings()) {
+    liveCharacterSettings: LiveCharacterSettings = LiveCharacterSettings(),
+    systemMonitor: SystemMonitor? = null,
+    isTaskRunning: Boolean = false,
+    lastTaskResult: TaskResult? = null,
+    onCharacterTap: (() -> Unit)? = null,
+) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -84,14 +95,28 @@ private fun DockItem(label: String, icon: ImageVector?, active: Boolean, action:
         val glyph = Modifier.size(22.dp).graphicsLayer { scaleX = scale; scaleY = scale }
         val showLiveCharacter = liveCharacterSettings.enabled && liveCharacterSettings.type != LiveCharacterType.LETTER_A
         if (icon == null && showLiveCharacter) {
-            LiveCharacterIcon(
-                type = liveCharacterSettings.type,
-                intensity = liveCharacterSettings.intensity,
-                characterName = liveCharacterSettings.characterName,
-                modifier = glyph,
-                tint = tint,
-                isActive = active
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable { onCharacterTap?.invoke() }
+                    .combinedClickable(
+                        onClick = { onCharacterTap?.invoke() },
+                        onLongClick = { onCharacterTap?.invoke() }
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                LiveCharacterIcon(
+                    type = liveCharacterSettings.type,
+                    intensity = liveCharacterSettings.intensity,
+                    characterName = liveCharacterSettings.characterName,
+                    modifier = glyph,
+                    tint = tint,
+                    isActive = active,
+                    systemMonitor = systemMonitor,
+                    isTaskRunning = isTaskRunning,
+                    lastTaskResult = lastTaskResult
+                )
+            }
         } else if (icon == null) {
             com.aether.app.ui.common.AetherMark(22.dp, glyph)
         } else {

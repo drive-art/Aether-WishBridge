@@ -1004,6 +1004,28 @@
     <string name="live_character_enabled_hint">Показывать анимированного персонажа на нижней вкладке.</string>
     <string name="live_character_name">Имя персонажа</string>
     <string name="live_character_name_hint">Собственное имя для вашего живого персонажа.</string>
+
+    <!-- Engineer Status Dialog -->
+    <string name="engineer_status_title">Статус инженера</string>
+    <string name="engineer_status_system">Системные метрики</string>
+    <string name="engineer_status_settings">Настройки персонажа</string>
+    <string name="engineer_status_cpu">Загрузка CPU</string>
+    <string name="engineer_status_temp">Температура</string>
+    <string name="engineer_status_thermal">Термостатус</string>
+    <string name="engineer_status_battery">Батарея</string>
+    <string name="engineer_status_state">Состояние персонажа</string>
+    <string name="engineer_status_intensity">Интенсивность</string>
+    <string name="engineer_status_type">Тип персонажа</string>
+    <string name="engineer_status_close">Закрыть</string>
+    <string name="engineer_status_state_sleeping">Спит</string>
+    <string name="engineer_status_state_idle">Бездействует</string>
+    <string name="engineer_status_state_thinking">Думает</string>
+    <string name="engineer_status_state_working">Работает</string>
+    <string name="engineer_status_state_warming">Прогревается</string>
+    <string name="engineer_status_state_tired">Устал</string>
+    <string name="engineer_status_state_happy">Радостный</string>
+    <string name="engineer_status_state_error">Ошибка</string>
+
     <string name="glass_transparency_percent">%1$d%%</string>
     <string name="glass_transparency_hint">Сдвиньте вправо, чтобы стекло стало прозрачнее. Предпросмотр обновляется при перетаскивании, выбор применяется после отпускания. Кнопки действий и всплывающие окна сохраняют читаемый оттенок.</string>
     <string name="memory_entry_unlimited">Неограниченная длина записей памяти</string>

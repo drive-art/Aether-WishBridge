@@ -574,6 +574,7 @@ private fun ChatScreenContent(
     var confirmRewindTurn by remember { mutableStateOf<String?>(null) }
     var showChatAgents by rememberSaveable(viewModel) { mutableStateOf(false) }
     var showFeatureHub by rememberSaveable(viewModel) { mutableStateOf(false) }
+    var showEngineerStatus by rememberSaveable(viewModel) { mutableStateOf(false) }
     var newAgentId by rememberSaveable(viewModel) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     fun openHistoryMatch(hit: com.aether.app.core.ChatHistoryMatch) {
@@ -664,6 +665,22 @@ private fun ChatScreenContent(
         onDismiss = { showChatAgents = false },
         onStart = { agent -> viewModel.startAgentChat(agent, composerValue.text) { showChatAgents = false } },
         onRegularChat = { viewModel.prepareSectionSwitch(composerValue.text) { showChatAgents = false; onNewChat() } })
+
+    if (showEngineerStatus) EngineerStatusDialog(
+        characterName = globalSettings.liveCharacterSettings.characterName,
+        characterType = globalSettings.liveCharacterSettings.type,
+        intensity = globalSettings.liveCharacterSettings.intensity,
+        systemMonitor = viewModel.container.systemMonitor,
+        isTaskRunning = state.busy,
+        lastTaskResult = when {
+            state.taskControl.resumable && state.taskControl.status == "interrupted" -> com.aether.app.agent.TaskResult.FAILED
+            state.taskControl.resumable && state.taskControl.status == "paused" -> com.aether.app.agent.TaskResult.SUCCESS
+            state.taskControl.completed && state.taskControl.status == "completed" -> com.aether.app.agent.TaskResult.SUCCESS
+            state.error != null -> com.aether.app.agent.TaskResult.FAILED
+            else -> null
+        },
+        onDismiss = { showEngineerStatus = false }
+    )
 
     val latestUserTurnId = state.messages.lastOrNull { it.role == Role.USER }?.turnId
     // Follow new content until the reader scrolls away.
@@ -3320,7 +3337,17 @@ private fun ChatScreenContent(
                         onCode = ::openCodeSection,
                         onDot = { if (!isDot) viewModel.startDotChat(composerValue.text) },
                         onMore = { sectionFocus.clearFocus(force = true); showFeatureHub = true },
+                        onCharacterTap = { showEngineerStatus = true },
                         liveCharacterSettings = globalSettings.liveCharacterSettings,
+                        systemMonitor = viewModel.container.systemMonitor,
+                        isTaskRunning = state.busy,
+                        lastTaskResult = when {
+                            state.taskControl.resumable && state.taskControl.status == "interrupted" -> com.aether.app.agent.TaskResult.FAILED
+                            state.taskControl.resumable && state.taskControl.status == "paused" -> com.aether.app.agent.TaskResult.SUCCESS
+                            state.taskControl.completed && state.taskControl.status == "completed" -> com.aether.app.agent.TaskResult.SUCCESS
+                            state.error != null -> com.aether.app.agent.TaskResult.FAILED
+                            else -> null
+                        }
                     )
                 }
                 }

@@ -1178,6 +1178,28 @@
     <string name="live_character_enabled_hint">Show the animated character on the bottom tab.</string>
     <string name="live_character_name">Character name</string>
     <string name="live_character_name_hint">Custom name for your live character.</string>
+
+    <!-- Engineer Status Dialog -->
+    <string name="engineer_status_title">Engineer Status</string>
+    <string name="engineer_status_system">System Metrics</string>
+    <string name="engineer_status_settings">Character Settings</string>
+    <string name="engineer_status_cpu">CPU Usage</string>
+    <string name="engineer_status_temp">Temperature</string>
+    <string name="engineer_status_thermal">Thermal State</string>
+    <string name="engineer_status_battery">Battery</string>
+    <string name="engineer_status_state">Character State</string>
+    <string name="engineer_status_intensity">Intensity</string>
+    <string name="engineer_status_type">Character Type</string>
+    <string name="engineer_status_close">Close</string>
+    <string name="engineer_status_state_sleeping">Sleeping</string>
+    <string name="engineer_status_state_idle">Idle</string>
+    <string name="engineer_status_state_thinking">Thinking</string>
+    <string name="engineer_status_state_working">Working</string>
+    <string name="engineer_status_state_warming">Warming Up</string>
+    <string name="engineer_status_state_tired">Tired</string>
+    <string name="engineer_status_state_happy">Happy</string>
+    <string name="engineer_status_state_error">Error</string>
+
     <string name="glass_transparency_percent">%1$d%%</string>
     <string name="glass_transparency_hint">Slide right for clearer glass. Preview updates as you drag; your choice applies when you release. Action buttons and pop-ups keep a readable tint.</string>
     <string name="motion_blur_title">Motion blur</string>
