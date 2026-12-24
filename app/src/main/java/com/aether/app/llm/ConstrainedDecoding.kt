@@ -8,6 +8,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Constrained decoding for tool calls using GBNF/JSON Schema.
@@ -63,7 +65,7 @@ class ConstrainedDecoding(
     }
 
     private fun validateObject(schema: JsonObject, obj: JsonObject): ValidationResult {
-        val required = schema["required"]?.content ?: ""
+        val required = schema["required"]?.jsonPrimitive?.content ?: ""
         for (req in required.split(",")) {
             val key = req.trim()
             if (key.isNotEmpty() && key !in obj) {
@@ -71,9 +73,9 @@ class ConstrainedDecoding(
             }
         }
         val props = schema["properties"]?.jsonObject ?: return ValidationResult.Valid
-        for ((key, value) in props) {
+        for ((key, value) in props.entries) {
             if (key in obj) {
-                val propType = value.jsonObject["type"]?.content ?: "string"
+                val propType = value.jsonObject["type"]?.jsonPrimitive?.content ?: "string"
                 when (propType) {
                     "string" -> if (obj[key] !is JsonPrimitive || (obj[key] as JsonPrimitive).content !is String) {
                         return ValidationResult.Invalid("Property $key must be a string")
@@ -98,7 +100,7 @@ class ConstrainedDecoding(
 
         if (schema.containsKey("properties")) {
             val props = schema["properties"]?.jsonObject ?: return sb.toString()
-            for ((key, value) in props) {
+            for ((key, value) in props.entries) {
                 val propSchema = value.jsonObject
                 sb.appendLine("$key ::= ${jsonTypeToGBNF(propSchema)}")
             }
@@ -108,7 +110,7 @@ class ConstrainedDecoding(
     }
 
     private fun jsonTypeToGBNF(schema: JsonObject?): String {
-        val type = schema?.get("type")?.content ?: "string"
+        val type = schema?.get("type")?.jsonPrimitive?.content ?: "string"
         return when (type) {
             "string" -> "\"[^\"]*\""
             "number" -> "[0-9]+(\\.[0-9]+)?"
@@ -276,6 +278,25 @@ class ConstrainedDecoding(
         )),
         "required" to JsonPrimitive("todos"),
     ))
+
+    // JSON Schemas for each tool (declared after individual schemas to avoid forward references)
+    private val toolSchemas = mapOf(
+        "read_file" to readFileSchema,
+        "write_file" to writeFileSchema,
+        "edit_file" to editFileSchema,
+        "multi_edit" to multiEditSchema,
+        "list_dir" to listDirSchema,
+        "grep" to grepSchema,
+        "search_files" to searchFilesSchema,
+        "shell" to shellSchema,
+        "file_info" to fileInfoSchema,
+        "apply_patch" to applyPatchSchema,
+        "git_status" to gitStatusSchema,
+        "git_diff" to gitDiffSchema,
+        "git_log" to gitLogSchema,
+        "git_show" to gitShowSchema,
+        "todo_write" to todoWriteSchema,
+    )
 
     sealed class ValidationResult {
         object Valid : ValidationResult()
