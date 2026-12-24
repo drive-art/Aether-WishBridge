@@ -82,9 +82,9 @@ internal class BackgroundTaskQueue(
     }
 
     /** Start processing the queue if conditions are met. */
-    private fun startProcessingIfNeeded() {
+    private suspend fun startProcessingIfNeeded() {
         if (isProcessing) return
-        val currentSettings = settings.settings.value
+        val currentSettings = settings.settings.first()
         if (currentSettings.backgroundMode != BackgroundMode.AUTOMATIC) return
 
         scope.launch {
@@ -188,7 +188,7 @@ internal class BackgroundTaskQueue(
         evaluateTriggersSync(currentSettings)
 
         if (triggerState.value.overall && currentSettings.backgroundMode == BackgroundMode.AUTOMATIC) {
-            startProcessingIfNeeded()
+            scope.launch { startProcessingIfNeeded() }
         }
     }
 
