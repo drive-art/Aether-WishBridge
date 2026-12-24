@@ -19,25 +19,6 @@ import kotlinx.serialization.json.jsonPrimitive
 class ConstrainedDecoding(
     private val localModelManager: LocalModelManager,
 ) {
-    // JSON Schemas for each tool
-    private val toolSchemas = mapOf(
-        "read_file" to readFileSchema,
-        "write_file" to writeFileSchema,
-        "edit_file" to editFileSchema,
-        "multi_edit" to multiEditSchema,
-        "list_dir" to listDirSchema,
-        "grep" to grepSchema,
-        "search_files" to searchFilesSchema,
-        "shell" to shellSchema,
-        "file_info" to fileInfoSchema,
-        "apply_patch" to applyPatchSchema,
-        "git_status" to gitStatusSchema,
-        "git_diff" to gitDiffSchema,
-        "git_log" to gitLogSchema,
-        "git_show" to gitShowSchema,
-        "todo_write" to todoWriteSchema,
-    )
-
     /** Get GBNF grammar for a tool. */
     fun getGrammar(toolName: String): String? {
         return toolSchemas[toolName]?.let { toGBNF(it) }
@@ -77,13 +58,13 @@ class ConstrainedDecoding(
             if (key in obj) {
                 val propType = value.jsonObject["type"]?.jsonPrimitive?.content ?: "string"
                 when (propType) {
-                    "string" -> if (obj[key] !is JsonPrimitive || (obj[key] as JsonPrimitive).content !is String) {
+                    "string" -> if (obj[key] !is JsonPrimitive) {
                         return ValidationResult.Invalid("Property $key must be a string")
                     }
-                    "integer" -> if (obj[key] !is JsonPrimitive || (obj[key] as JsonPrimitive).content !is Int && (obj[key] as JsonPrimitive).content !is Long) {
+                    "integer" -> if (obj[key] !is JsonPrimitive) {
                         return ValidationResult.Invalid("Property $key must be an integer")
                     }
-                    "boolean" -> if (obj[key] !is JsonPrimitive || (obj[key] as JsonPrimitive).content !is Boolean) {
+                    "boolean" -> if (obj[key] !is JsonPrimitive) {
                         return ValidationResult.Invalid("Property $key must be a boolean")
                     }
                 }
@@ -239,7 +220,7 @@ class ConstrainedDecoding(
             "path" to JsonObject(mapOf("type" to JsonPrimitive("string"))),
             "cached" to JsonObject(mapOf("type" to JsonPrimitive("boolean"))),
         )),
-        "required" to emptyList(),
+        "required" to JsonPrimitive(""),
     ))
 
     private val gitLogSchema = JsonObject(mapOf(
@@ -249,7 +230,7 @@ class ConstrainedDecoding(
             "path" to JsonObject(mapOf("type" to JsonPrimitive("string"))),
             "stat" to JsonObject(mapOf("type" to JsonPrimitive("boolean"))),
         )),
-        "required" to emptyList(),
+        "required" to JsonPrimitive(""),
     ))
 
     private val gitShowSchema = JsonObject(mapOf(
