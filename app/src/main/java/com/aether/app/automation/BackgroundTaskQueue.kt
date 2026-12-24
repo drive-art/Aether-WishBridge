@@ -8,7 +8,7 @@ import com.aether.app.data.AppSettings
 import com.aether.app.data.BackgroundMode
 import com.aether.app.data.BackgroundTrigger
 import com.aether.app.data.SettingsRepository
-import com.aether.app.tools.BgProcessStore
+import com.aether.app.data.BgProcessStore
 import com.aether.app.tools.BgShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -19,10 +19,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.select
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
+import java.util.UUID
 
 /**
  * Manages background task queue with resource limits and triggers.
@@ -322,4 +323,3 @@ enum class BackgroundTaskStatus {
     PENDING, RUNNING, COMPLETED, FAILED, CANCELLED
 }
 
-import java.util.UUID
