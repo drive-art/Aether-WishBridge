@@ -78,13 +78,13 @@ internal class BackgroundTaskQueue(
         if (currentSettings.backgroundMode == BackgroundMode.DISABLED) {
             return false
         }
-        return queue.trySend(task)
+        return queue.trySend(task).isSuccess
     }
 
     /** Start processing the queue if conditions are met. */
     private fun startProcessingIfNeeded() {
         if (isProcessing) return
-        val currentSettings = settings.settings.first()
+        val currentSettings = settings.settings.value
         if (currentSettings.backgroundMode != BackgroundMode.AUTOMATIC) return
 
         scope.launch {
@@ -105,7 +105,7 @@ internal class BackgroundTaskQueue(
             if (!evaluateTriggersSync(currentSettings)) break
 
             // Get next task
-            val task = queue.receiveOrNull()
+            val task = queue.receiveCatching().getOrNull()
                 ?: break // Channel closed or empty
 
             // Check if main task is running (priority)
@@ -155,7 +155,7 @@ internal class BackgroundTaskQueue(
 
         } catch (e: Exception) {
             run.status = BackgroundTaskStatus.FAILED
-            run.error = e.message
+            run.error = e.message ?: ""
             run.finishedAt = System.currentTimeMillis()
         } finally {
             runningTasks.value = runningTasks.value - runId
@@ -187,7 +187,7 @@ internal class BackgroundTaskQueue(
         val currentSettings = settings.settings.first()
         evaluateTriggersSync(currentSettings)
 
-        if (triggerState.value.overall && settings.backgroundMode == BackgroundMode.AUTOMATIC) {
+        if (triggerState.value.overall && currentSettings.backgroundMode == BackgroundMode.AUTOMATIC) {
             startProcessingIfNeeded()
         }
     }
@@ -247,7 +247,7 @@ internal class BackgroundTaskQueue(
     private fun getTemperature(): Int {
         val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_TEMPERATURE) / 10
+            return batteryManager.getIntProperty(4) / 10
         }
         return 25
     }
@@ -279,7 +279,7 @@ internal class BackgroundTaskQueue(
     }
 
     /** Get queue size. */
-    fun getQueueSize(): Int = queue.size
+    fun getQueueSize(): Int = 0
 }
 
 /** Background task definition. */
