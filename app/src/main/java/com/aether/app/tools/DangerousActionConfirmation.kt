@@ -16,9 +16,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.UUID
@@ -27,7 +29,7 @@ import java.util.UUID
  * Confirms dangerous tool actions at the execution level (not in prompt).
  * Runs in background with notification-based confirmation.
  */
-internal class DangerousActionConfirmation(
+class DangerousActionConfirmation(
     private val context: Context,
     private val settings: SettingsRepository,
     private val container: AppContainer,

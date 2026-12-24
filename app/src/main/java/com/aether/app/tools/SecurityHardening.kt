@@ -17,7 +17,7 @@ import java.util.regex.Pattern
 /**
  * Security hardening: log sanitization, certificate pinning, signature verification.
  */
-internal class SecurityHardening(private val context: Context) {
+class SecurityHardening(private val context: Context) {
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
     // Patterns for secrets/tokens in logs
@@ -92,7 +92,10 @@ internal class SecurityHardening(private val context: Context) {
     private fun getApkCertificate(apkPath: String): X509Certificate {
         val packageManager = context.packageManager
         val packageInfo = packageManager.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNING_CERTIFICATES)
-        val signatures = packageInfo.signingInfo.signingCertificateHistory
+            ?: throw IllegalArgumentException("Cannot read archive $apkPath")
+        val signingInfo = packageInfo.signingInfo
+            ?: throw IllegalArgumentException("No signing info in archive $apkPath")
+        val signatures = signingInfo.signingCertificateHistory
         return CertificateFactory.getInstance("X.509").generateCertificate(
             java.io.ByteArrayInputStream(signatures[0].toByteArray())
         ) as X509Certificate
@@ -106,7 +109,10 @@ internal class SecurityHardening(private val context: Context) {
     private fun computeOwnFingerprint(): String {
         try {
             val packageInfo = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-            val signatures = packageInfo.signingInfo.signingCertificateHistory
+                ?: throw IllegalStateException("Cannot read own package info")
+            val signingInfo = packageInfo.signingInfo
+                ?: throw IllegalStateException("No signing info for own package")
+            val signatures = signingInfo.signingCertificateHistory
             val cert = CertificateFactory.getInstance("X.509").generateCertificate(
                 java.io.ByteArrayInputStream(signatures[0].toByteArray())
             ) as X509Certificate
