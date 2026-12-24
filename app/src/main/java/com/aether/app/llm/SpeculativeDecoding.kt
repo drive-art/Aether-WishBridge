@@ -6,8 +6,9 @@ import com.aether.app.local.LocalModelManager
 import com.aether.app.core.ChatMessage
 import com.aether.app.core.Role
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Mutex
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -69,7 +70,7 @@ class SpeculativeDecoding(
             val mainProvider = providersList.firstOrNull { it.id == mainModel }
                 ?: return@withLock SpeculativeResult.Fallback("Main model provider not found: $mainModel")
             val mainApiKey = providerRepository.apiKey(mainProvider.id) ?: apiKey
-            val llmProvider = ProviderFactory.create(mainProvider)
+            val llmProvider: LlmProvider = ProviderFactory.create(mainProvider)
 
             val revisionPrompt = buildRevisionPrompt(originalPrompt = prompt, draft = draft)
             val messages = listOf(
