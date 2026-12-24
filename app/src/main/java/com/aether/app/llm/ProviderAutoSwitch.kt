@@ -146,9 +146,9 @@ internal class ProviderAutoSwitch(
                 val provider = providerRepository.providers.first().firstOrNull { it.id == nextProviderId }
                 if (provider == null || !provider.enabled) continue
 
-                // Check if provider supports the model
-                val modelSupported = provider.models.any { it.id == currentModel } ||
-                    provider.supportsModel(currentModel)
+                // Check if provider supports the model using catalog
+                val catalog = providerRepository.catalog(nextProviderId)
+                val modelSupported = catalog.any { it.id == currentModel } || provider.model == currentModel
 
                 if (!modelSupported) continue
 

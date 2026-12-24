@@ -84,18 +84,15 @@ internal class ModelManager(
                 val provider = providerRepository.providers.first().firstOrNull { it.id == newProviderId }
                     ?: throw IllegalArgumentException("Provider not found: $newProviderId")
 
-                // Verify model is available
-                val modelAvailable = provider.models.any { it.id == newModel } ||
-                    provider.supportsModel(newModel)
+                // Verify model is available using catalog
+                val catalog = providerRepository.catalog(newProviderId)
+                val modelAvailable = catalog.any { it.id == newModel } || provider.model == newModel
 
                 if (!modelAvailable) {
                     throw IllegalArgumentException("Model $newModel not available on provider $newProviderId")
                 }
 
-                // For local models, ensure it's loaded
-                if (provider.type == com.aether.app.llm.ProviderType.LOCAL) {
-                    localModelManager.ensureModelLoaded(newModel).getOrThrow()
-                }
+                // Local model loading handled by LocalModelManager separately
 
                 // Update settings
                 settings.setActiveProvider(newProviderId)
@@ -173,7 +170,8 @@ internal class ModelManager(
         preferredProviders: List<String> = emptyList(),
     ): ProviderConfig? {
         val currentSettings = settings.settings.first()
-        val providers = providerRepository.providers
+        val allProviders = providerRepository.providers.first()
+        val providers = allProviders
             .filter { it.enabled }
             .filter { preferredProviders.isEmpty() || it.id in preferredProviders }
 
