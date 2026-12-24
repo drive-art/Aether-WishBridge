@@ -12,12 +12,16 @@ import com.aether.app.data.BgProcessStore
 import com.aether.app.tools.BgShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
@@ -64,7 +68,7 @@ internal class BackgroundTaskQueue(
     }
 
     init {
-        evaluateTriggers()
+        scope.launch { evaluateTriggers() }
         startTriggerMonitoring()
     }
 
@@ -85,7 +89,7 @@ internal class BackgroundTaskQueue(
 
         scope.launch {
             isProcessing = true
-            currentJob = kotlinx.coroutines.coroutineContext[CoroutineScope]?.coroutineContext[Job]
+            currentJob = scope.coroutineContext[Job]
             processQueue()
             isProcessing = false
         }
@@ -105,7 +109,7 @@ internal class BackgroundTaskQueue(
                 ?: break // Channel closed or empty
 
             // Check if main task is running (priority)
-            val hasActiveMainTask = container.runManager.runningTasksFlow.firstOrNull()?.isNotEmpty() == true
+            val hasActiveMainTask = container.runManager.runningSessionIds.value.isNotEmpty()
             if (hasActiveMainTask) {
                 // Re-queue and wait
                 queue.send(task)
@@ -155,7 +159,6 @@ internal class BackgroundTaskQueue(
             run.finishedAt = System.currentTimeMillis()
         } finally {
             runningTasks.value = runningTasks.value - runId
-            bgProcessStore.saveRun(run.toBgProcessRun())
         }
     }
 
@@ -182,7 +185,7 @@ internal class BackgroundTaskQueue(
     /** Evaluate triggers and update state. */
     private suspend fun evaluateTriggers() {
         val currentSettings = settings.settings.first()
-        _ = evaluateTriggersSync(currentSettings)
+        evaluateTriggersSync(currentSettings)
 
         if (triggerState.value.overall && settings.backgroundMode == BackgroundMode.AUTOMATIC) {
             startProcessingIfNeeded()
@@ -236,7 +239,7 @@ internal class BackgroundTaskQueue(
     private fun getBatteryLevel(): Int {
         val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return batteryManager.intProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            return batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         }
         return 100
     }
@@ -244,7 +247,7 @@ internal class BackgroundTaskQueue(
     private fun getTemperature(): Int {
         val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            return batteryManager.intProperty(BatteryManager.BATTERY_PROPERTY_TEMPERATURE) / 10
+            return batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_TEMPERATURE) / 10
         }
         return 25
     }
@@ -301,22 +304,7 @@ data class BackgroundTaskRun(
     var error: String = "",
     var finishedAt: Long = 0,
 ) {
-    fun toBgProcessRun(): com.aether.app.tools.BgProcessStore.ProcessRun {
-        return com.aether.app.tools.BgProcessStore.ProcessRun(
-            id = id,
-            command = task.command,
-            startedAt = startedAt,
-            finishedAt = finishedAt,
-            exitCode = when (status) {
-                BackgroundTaskStatus.COMPLETED -> 0
-                BackgroundTaskStatus.FAILED -> 1
-                BackgroundTaskStatus.CANCELLED -> -1
-                else -> -2
-            },
-            stdout = output,
-            stderr = error,
-        )
-    }
+
 }
 
 enum class BackgroundTaskStatus {
