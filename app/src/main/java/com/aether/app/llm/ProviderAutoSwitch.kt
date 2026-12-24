@@ -143,7 +143,7 @@ internal class ProviderAutoSwitch(
                 val nextProviderId = chain[i]
                 if (isProviderPaused(nextProviderId)) continue
 
-                val provider = providerRepository.providers.firstOrNull { it.id == nextProviderId }
+                val provider = providerRepository.providers.first().firstOrNull { it.id == nextProviderId }
                 if (provider == null || !provider.enabled) continue
 
                 // Check if provider supports the model

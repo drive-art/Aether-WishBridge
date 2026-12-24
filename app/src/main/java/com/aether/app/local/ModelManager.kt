@@ -81,7 +81,7 @@ internal class ModelManager(
 
             try {
                 // Attempt to load and verify new model
-                val provider = providerRepository.providers.firstOrNull { it.id == newProviderId }
+                val provider = providerRepository.providers.first().firstOrNull { it.id == newProviderId }
                     ?: throw IllegalArgumentException("Provider not found: $newProviderId")
 
                 // Verify model is available
