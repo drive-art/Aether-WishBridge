@@ -98,6 +98,12 @@ class AppContainer(val appContext: Context) {
     val keys = KeyStoreManager(appContext)
     init { com.aether.app.llm.ProviderNetwork.settings = keys::providerProxy }
     val settings = SettingsRepository(appContext)
+    /** Offline speech recognition (sherpa-onnx). OFF by default; TTS unaffected. */
+    val offlineSpeech by lazy { com.aether.app.data.OfflineSpeech(appContext, settings) }
+    /** File management for user-facing operations. */
+    val fileManager by lazy { com.aether.app.data.FileManager(appContext, this) }
+    /** Context economy: compresses history, selects relevant tools/memory. */
+    val contextEconomy by lazy { com.aether.app.agent.ContextEconomy(settings, com.aether.app.agent.MemoryNotes, providers) }
     /** Проверка подлинности подписи и санитайзинг логов / аргументов инструментов. */
     val securityHardening = SecurityHardening(appContext)
     /** Подтверждение опасных действий (уведомление Approve/Deny). Включается владельцем в настройках. */
