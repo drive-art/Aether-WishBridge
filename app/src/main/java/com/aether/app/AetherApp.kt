@@ -18,7 +18,9 @@ import com.aether.app.data.ProviderRepository
 import com.aether.app.data.SessionRepository
 import com.aether.app.data.SettingsRepository
 import com.aether.app.data.db.AppDatabase
+import com.aether.app.llm.ConstrainedDecoding
 import com.aether.app.llm.ProviderFactory
+import com.aether.app.llm.SpeculativeDecoding
 import com.aether.app.llm.effectiveApiKey
 import com.aether.app.tools.DangerousActionConfirmation
 import com.aether.app.tools.SecurityHardening
@@ -196,6 +198,12 @@ class AppContainer(val appContext: Context) {
                 .forEach { runManager.stopAndJoin(it) }
         })
     val providers: ProviderRepository = ProviderRepository(appContext, keys, localModels, chatGpt, settings)
+
+    /** Speculative decoding: local draft + online revision. OFF by default. */
+    val speculativeDecoding by lazy { SpeculativeDecoding(settings, localModels, providers, this) }
+
+    /** Constrained decoding: GBNF/JSON Schema for tool calls. OFF by default. */
+    val constrainedDecoding by lazy { ConstrainedDecoding(localModels) }
 
     init {
         com.aether.app.llm.RotatingKeyProvider.pools = providers::controls
