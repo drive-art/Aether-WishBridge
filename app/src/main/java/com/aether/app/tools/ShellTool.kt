@@ -15,6 +15,7 @@ private const val MAX_OUTPUT_CHARS = 100_000
 class ShellTool(
     private val linuxEnv: LinuxEnvironmentManager,
     private val router: ShellTierRouter,
+    private val confirmation: DangerousActionConfirmation,
 ) : Tool {
     override val name = "shell"
     override val description =
@@ -61,6 +62,12 @@ class ShellTool(
             val deny = if (ctx.sandboxOff) null else ShellPolicy.denyReason(rawCommand, root, cwd, ctx.skills?.folders().orEmpty())
             if (deny != null) {
                 return@withContext ToolResult(false, deny)
+            }
+
+            // Подтверждение опасных действий: владелец включает через настройки;
+            // по умолчанию список пуст — проверка проходит молча.
+            if (!confirmation.requestConfirmation("shell", rawCommand, "Run shell command on device", null)) {
+                return@withContext ToolResult(false, "Shell action blocked: dangerous action confirmation was not granted.")
             }
 
             val timeoutSec = (args["timeout_seconds"]?.jsonPrimitive?.intOrNull ?: 120)

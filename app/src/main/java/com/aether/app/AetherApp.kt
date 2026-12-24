@@ -20,6 +20,8 @@ import com.aether.app.data.SettingsRepository
 import com.aether.app.data.db.AppDatabase
 import com.aether.app.llm.ProviderFactory
 import com.aether.app.llm.effectiveApiKey
+import com.aether.app.tools.DangerousActionConfirmation
+import com.aether.app.tools.SecurityHardening
 import com.aether.app.tools.ToolRegistry
 import com.aether.app.workspace.WorkspaceManager
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +96,12 @@ class AppContainer(val appContext: Context) {
     val keys = KeyStoreManager(appContext)
     init { com.aether.app.llm.ProviderNetwork.settings = keys::providerProxy }
     val settings = SettingsRepository(appContext)
+    /** Проверка подлинности подписи и санитайзинг логов / аргументов инструментов. */
+    val securityHardening = SecurityHardening(appContext)
+    /** Подтверждение опасных действий (уведомление Approve/Deny). Включается владельцем в настройках. */
+    val dangerousActionConfirmation by lazy {
+        DangerousActionConfirmation(appContext, settings, this)
+    }
     val recovery = AppRecoveryStore(appContext)
 
     /** Durable request log; opened lazily so a user who never enables it pays nothing. */
@@ -365,6 +373,7 @@ class AppContainer(val appContext: Context) {
         pullRequests = { githubRepositories },
         sessionMessages = { sessions.messages(it) },
         appSettings = settings,
+        confirmation = dangerousActionConfirmation,
         plugins = pluginManager,
         // Declared below; resolved on each call, after construction.
         automations = com.aether.app.tools.AutomationToolHost(
