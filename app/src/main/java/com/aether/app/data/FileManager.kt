@@ -121,7 +121,7 @@ class FileManager(
                 }
             }
 
-            _recentFiles.value = (files + _recentFiles.value).take(50)
+            _recentFiles.value = (files.toList() + _recentFiles.value).take(50)
             files
         }
     }
@@ -147,7 +147,7 @@ class FileManager(
             isImage = mimeType.startsWith("image/"),
         )
 
-        _recentFiles.value = (managed + _recentFiles.value).take(50)
+        _recentFiles.value = (listOf(managed) + _recentFiles.value).take(50)
         return managed
     }
 

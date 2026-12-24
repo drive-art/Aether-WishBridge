@@ -3,8 +3,9 @@ package com.aether.app.agent
 import com.aether.app.core.ChatMessage
 import com.aether.app.core.Role
 import com.aether.app.data.AppSettings
-import com.aether.app.data.MemoryNotes
 import com.aether.app.data.SettingsRepository
+import com.aether.app.data.ProviderRepository
+import com.aether.app.data.MemoryRepository
 import com.aether.app.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -19,8 +20,8 @@ import kotlinx.coroutines.withContext
  */
 class ContextEconomy(
     private val settings: SettingsRepository,
-    private val memoryNotes: MemoryNotes,
-    private val providerRepository: com.aether.app.llm.ProviderRepository,
+    private val providerRepository: ProviderRepository,
+    private val memoryRepository: MemoryRepository,
 ) {
     private val economyMutex = Mutex()
     private val _stats = MutableStateFlow<ContextStats>(ContextStats())
@@ -46,7 +47,7 @@ class ContextEconomy(
 
             // 3. Relevant memory (semantic search)
             val memoryTokens = (budget * 0.15).toInt()
-            val relevantMemory = getRelevantMemory(sessionId, taskType, memoryTokens)
+            val relevantMemory = getRelevantMemory(sessionId, memoryTokens)
 
             // 4. Tool definitions (only relevant tools)
             val toolTokens = (budget * 0.1).toInt()
@@ -57,8 +58,8 @@ class ContextEconomy(
             val compressedHistory = compressHistory(messages, historyBudget)
 
             val totalUsed = systemTokens + memoryTokens + toolTokens + compressedHistory.estimatedTokens
+            val originalTokens = if (messages.isNotEmpty()) messages.sumOf { estimateTokens(it.text) } else 0
             val savingsPercent = if (messages.isNotEmpty()) {
-                val originalTokens = messages.sumOf { estimateTokens(it.text) }
                 ((originalTokens - totalUsed).toDouble() / originalTokens * 100).toInt()
             } else 0
 
@@ -96,12 +97,17 @@ class ContextEconomy(
         return available.filter { it in prioritized }.take(tokenBudget / 200) // ~200 tokens per tool
     }
 
-    /** Get relevant memory using semantic search (FTS5 + embeddings). */
-    private fun getRelevantMemory(sessionId: String, taskType: TaskType, tokenBudget: Int): List<String> {
-        // This would integrate with MemoryNotes for FTS5 + embeddings
-        // For now, return recent facts
-        val facts = memoryNotes.getRecentFacts(20)
-        return facts.take(tokenBudget / 100).map { it.text } // ~100 tokens per fact
+    /**
+     * Get relevant memory from the real fact store (MemoryRepository).
+     * When memory is disabled for the session, search throws and we degrade to empty.
+     */
+    private suspend fun getRelevantMemory(sessionId: String, tokenBudget: Int): List<String> {
+        val entries = try {
+            memoryRepository.search("", sessionId)
+        } catch (e: IllegalStateException) {
+            emptyList()
+        }
+        return entries.take(tokenBudget / 100).map { it.text }
     }
 
     /** Compress history by summarizing old messages. */
