@@ -169,29 +169,20 @@ internal class ModelManager(
         taskType: TaskType,
         preferredProviders: List<String> = emptyList(),
     ): ProviderConfig? {
-        val currentSettings = settings.settings.first()
         val allProviders = providerRepository.providers.first()
         val providers = allProviders
             .filter { it.enabled }
             .filter { preferredProviders.isEmpty() || it.id in preferredProviders }
 
-        return when (taskType) {
-            TaskType.CODING -> providers
-                .filter { it.supportsTools }
-                .maxByOrNull { it.priority }
-            TaskType.CHAT -> providers
-                .filter { it.supportsChat }
-                .maxByOrNull { it.priority }
-            TaskType.REASONING -> providers
-                .filter { it.supportsReasoning }
-                .maxByOrNull { it.priority }
-            TaskType.FAST -> providers
-                .filter { it.latencyMs != null }
-                .minByOrNull { it.latencyMs ?: Long.MAX_VALUE }
+        val selected = when (taskType) {
             TaskType.LOCAL_FIRST -> providers
-                .filter { it.type == com.aether.app.llm.ProviderType.LOCAL }
-                .maxByOrNull { it.priority }
-        }?.also { settings.setActiveProvider(it.id) }
+                .filter { com.aether.app.local.LocalModelCatalog.isLocal(it.id) || it.baseUrl.startsWith("local://") }
+                .firstOrNull()
+            else -> providers.firstOrNull()
+        }
+
+        selected?.let { settings.setActiveProvider(it.id) }
+        return selected
     }
 
     /** Get current model info for UI. */
