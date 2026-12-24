@@ -4,9 +4,10 @@ import com.aether.app.agent.TaskRecord
 import com.aether.app.data.AppSettings
 import com.aether.app.data.ProviderErrorKind
 import com.aether.app.data.SettingsRepository
+import com.aether.app.data.ProviderRepository
 import com.aether.app.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Mutex
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.withLock
