@@ -4,7 +4,7 @@ import com.aether.app.agent.TaskRecord
 import com.aether.app.data.AppSettings
 import com.aether.app.data.ModelSelectionMode
 import com.aether.app.llm.ProviderConfig
-import com.aether.app.llm.ProviderRepository
+import com.aether.app.data.ProviderRepository
 import com.aether.app.tools.SecretRedactor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
