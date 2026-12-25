@@ -188,7 +188,7 @@ class LiveListener(
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs.toLong())
             val appLocale = AppCompatDelegate.getApplicationLocales().get(0)
             if (appLocale != null) {
-                val tag = if (appLocale.country.isNotEmpty()) {
+                val tag = if (appLocale.country.isNotEmpty() || appLocale.script.isNotEmpty()) {
                     appLocale.toLanguageTag()
                 } else {
                     Locale.Builder()
