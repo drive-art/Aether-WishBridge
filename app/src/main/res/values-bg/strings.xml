@@ -62,7 +62,7 @@
     <string name="chat_image_frequency_less_desc">Само когато попитате, или когато думите не са достатъчни.</string>
     <string name="chat_image_frequency_default_desc">Пускайте асистента да حلнете когато картинките помогнат.</string>
     <string name="chat_image_frequency_more_desc">Насочете се към картинки за визуални теми.</string>
-    <string name="chat_image_frequency_always_desc">Добавете подходяща картинка веднъж е налице.</string>
+    <string name="chat_image_frequency_always_desc">Добавяйте подходяща снимка, щом има налична.</string>
     <string name="chat_answered_by">Отговорил %1$s</string>
     <string name="chat_play_video">Пусни видео</string>
     <string name="chat_image_count">%1$d картинки</string>
@@ -173,11 +173,11 @@
     <string name="chat_attachment_image_unconfirmed_hint">Подкрепата на картинки е непотвърдена за този модел.</string>
     <string name="chat_quote_shortened">Цитирани са първите 1,500 символа на избора.</string>
     <string name="chat_handoff_default_title">Напродължи в проекта си</string>
-    <string name="chat_handoff_default_reason">Използвайте контекста на Чата си за промени в работна област.</string>
+    <string name="chat_handoff_default_reason">Използвайте контекста на чата си за промени в работната област.</string>
     <string name="chat_handoff_choose_workspace">Изберете работна област</string>
     <string name="chat_handoff_picker_note">Изберете къде да строите. Плана на Чата си отива заедно.</string>
     <string name="chat_handoff_close">Затвори избора на работна област</string>
-    <string name="chat_handoff_no_workspace">Добавете работна област в Code за напродължаване.</string>
+    <string name="chat_handoff_no_workspace">Добавете работна област в Code, за да продължите.</string>
     <string name="chat_share_target">Aether Chat</string>
     <string name="chat_share_title">Споделете в Чат</string>
     <string name="chat_share_review">Прегледайте споделените статии, изберете Чат и добавете въпрос. Нищо не се изпраща, докато не натиснете Изпрати в Чат.</string>
