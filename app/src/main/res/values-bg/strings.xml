@@ -13,7 +13,7 @@
     <string name="chat_tools_wait">Завърши или спри текущата задача преди смяна на инструменти.</string>
     <string name="chat_tools_save">Запиши инструменти</string>
     <string name="chat_continue_code">Напродължи в Code</string>
-    <string name="chat_handoff_description">Изберете работна Area за нова Code разговор. Дискусията остава в Чат и контекстът се преноси. Нищо не се изпълнява докато не изпратите съобщение.</string>
+    <string name="chat_handoff_description">Изберете работно пространство за нов Code разговор. Обсъждането остава в Чат и контекстът се запазва. Нищо не се изпълнява, докато не изпратите съобщение.</string>
     <string name="chat_create_code">Създай Code разговор</string>
     <string name="chat_from_chat">От Чат</string>
     <string name="chat_empty_title">На що мислите?</string>
@@ -36,7 +36,7 @@
     <string name="chat_settings_title">Настройки на Чат</string>
     <string name="chat_global_instructions">Глобални инструкции за Чат</string>
     <string name="chat_global_instructions_summary">Подразбиране ръководство за всички Чатове.</string>
-    <string name="chat_global_instructions_desc">Използват се по подразбиране във всички Чатове. Чат може да ги замени с своите инструкции. Прилага се към вашето следващо съобщение когато персонализацията е включена.</string>
+    <string name="chat_global_instructions_desc">Използват се по подразбиране във всички чатове. Един чат може да ги замени със собствени инструкции. Прилагат се към следващото ви съобщение, когато персонализацията е включена.</string>
     <string name="chat_instructions_inherit">Използвайте глобални инструкции на Чат</string>
     <string name="chat_instructions_replace">Заменете за този чат</string>
     <string name="chat_instructions_replace_help">Заменя само глобалните инструкции в този Чат. Оставете празно за неупотреба на инструкции.</string>
@@ -50,7 +50,7 @@
     <string name="chat_settings_instructions">Инструкции на Чат</string>
     <string name="chat_settings_instructions_hint">Например: отговаряйте на немски, бъдете кратки, или трете ме като начинаещ.</string>
     <string name="chat_settings_instructions_help">Прилага се само за този чат. За вашето следващо съобщение.</string>
-    <string name="chat_settings_instructions_off">Инструкциите и паметта са изключени за този чат. Текстът се пази и се върнете включите персонализацията отново.</string>
+    <string name="chat_settings_instructions_off">Инструкциите и паметта са изключени за този чат. Текстът се запазва и ще бъде възстановен, когато включите персонализацията отново.</string>
     <string name="chat_settings_images">Картинки в този чат</string>
     <string name="chat_settings_images_desc">Следва настройката на приложението &gt; Chat Option. Изберете друга опция за превключване за този Чат.</string>
     <string name="chat_image_frequency_none">Няма картинка</string>
@@ -113,7 +113,7 @@
     <string name="chat_sources">Източници</string>
     <string name="chat_source_count">Източници · %1$d</string>
     <string name="chat_open_link">Отвори линк</string>
-    <string name="chat_sources_explanation">Страни намерени или прочетени по време на този отговор. Вградените циденти посочват източника за всяко твърдение.</string>
+    <string name="chat_sources_explanation">Страници, намерени или прочетени по време на този отговор. Вградените цитати посочват източника на всяко твърдение.</string>
     <string name="chat_source_read">Прочетена страница</string>
     <string name="chat_dig_deeper">Копнете по- дълбоко</string>
     <string name="chat_answer_outline">Преминете към раздел</string>
@@ -128,7 +128,7 @@
     <string name="chat_tool_result_empty">Не са върнати източници.</string>
     <string name="chat_memory_saved">Паметта е записана</string>
     <string name="chat_keep_thinking_collapsed">Повишете мисленето</string>
-    <string name="chat_keep_thinking_collapsed_desc">Отворете детайлите на мисленето само когато ги зададете. Анимацията на действията остава видима.</string>
+    <string name="chat_keep_thinking_collapsed_desc">Отваряйте подробностите за разсъжденията само когато ги поискате. Анимацията на действията остава видима.</string>
     <string name="chat_saving_memory">Записване на памет</string>
     <string name="chat_searching_memory">Търсене в паметта</string>
     <string name="chat_searched_memory">Търсене в паметта приключи</string>
@@ -152,7 +152,7 @@
     <string name="chat_thinking_tokens_compact">%1$s токена</string>
     <string name="chat_memories_used">Паметта е използвана · %1$d</string>
     <string name="chat_memory_used_title">Паметта е използвана</string>
-    <string name="chat_memory_used_explanation">Тези записани факти бяха подадени на модела за този отговор. Коснете факта за редактиране или забравяне на текущата записана стойност.</string>
+    <string name="chat_memory_used_explanation">Тези запазени факти бяха подадени на модела за този отговор. Докоснете факт, за да редактирате или забравите запазената стойност.</string>
     <string name="chat_memory_deleted">Изтрито от паметта</string>
     <string name="chat_saved_answers">Запасени отговори</string>
     <string name="chat_saved_answers_explanation">Прегледайте предходни версии на този отговор. Повечете съобщения пазят съществуващия си контекст.</string>
@@ -160,7 +160,7 @@
     <string name="chat_quote_reply">Цитат</string>
     <string name="chat_quoted_text">Цитиран текст</string>
     <string name="chat_attachment_resolve">Покайте прилозите да приключат четенето, или премахнете файлове които не може да се прикачат.</string>
-    <string name="chat_attachment_model_unsupported">Този модел не приема картинки. Изберете модел с подкрепа на картинки или премахнете картинката.</string>
+    <string name="chat_attachment_model_unsupported">Този модел не приема изображения. Изберете модел с поддръжка на изображения или премахнете изображението.</string>
     <string name="chat_attachment_too_large">Този файл надвишава ограничението на прилог 64 MB.</string>
     <string name="chat_attachment_text_too_large">Този текстови файл е твърде голям за четене в Чат. Прикачете по-малък файл или използвайте Code.</string>
     <string name="chat_attachment_pdf_unreadable">Този PDF няма четим текст. Прикачете страници като картинки или използвайте Code.</string>
@@ -180,7 +180,7 @@
     <string name="chat_handoff_no_workspace">Добавете работна Area в Code за напродължаване.</string>
     <string name="chat_share_target">Aether Chat</string>
     <string name="chat_share_title">Споделете в Чат</string>
-    <string name="chat_share_review">Прегледате споделените статии, изберете Чат и добавете въпрос. Нищо не се изпраща докато не натиснете Изпрати в Чат.</string>
+    <string name="chat_share_review">Прегледайте споделените статии, изберете Чат и добавете въпрос. Нищо не се изпраща, докато не натиснете Изпрати в Чат.</string>
     <string name="chat_share_new">Нов Чат</string>
     <string name="chat_share_question">Запитай за това (по желание)</string>
     <string name="chat_share_open">Отвори в Чат</string>
@@ -198,7 +198,7 @@
     <string name="chat_memory_unchanged">Паметта е вече запасена</string>
     <string name="chat_attachment_wait_for_reply">Покайте отговора да приключи преди изпращане на прилози.</string>
     <string name="chat_search_code_chats">Нека Чат търси Code чатове</string>
-    <string name="chat_search_code_chats_desc">Намерете и прочетете минали Code разговори по вашите проекти когато пишете за тях. Историята на Чата остава търсаща когато това е изключено.</string>
+    <string name="chat_search_code_chats_desc">Намерете и прочетете минали Code разговори от проектите си, когато питате за тях. Историята на чатовете остава достъпна за търсене, когато това е изключено.</string>
     <string name="chat_history_matches">Минали разговори</string>
     <string name="chat_history_show_less">Покажи по-малко</string>
     <string name="chat_history_kind_chat">Чат</string>
