@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 
 enum class LiveHearing {
     /** Microphone closed: paused, thinking or speaking. */
@@ -184,6 +186,28 @@ class LiveListener(
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs.toLong())
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs.toLong())
+            val appLocale = AppCompatDelegate.getApplicationLocales().get(0)
+            if (appLocale != null) {
+                val tag = if (appLocale.country.isNotEmpty()) {
+                    appLocale.toLanguageTag()
+                } else {
+                    Locale.Builder()
+                        .setLanguage(appLocale.language)
+                        .setRegion(Locale(appLocale.language).country.ifEmpty {
+                            when (appLocale.language) {
+                                "bg" -> "BG"
+                                "ru" -> "RU"
+                                "en" -> "US"
+                                else -> ""
+                            }
+                        })
+                        .build()
+                        .toLanguageTag()
+                }
+                if (tag.isNotEmpty() && !tag.endsWith("-")) {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
+                }
+            }
         }
         partial = ""
         runCatching { sr.startListening(intent) }.onFailure { restartRecognizer(session, 500) }

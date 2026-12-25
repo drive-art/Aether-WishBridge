@@ -35,6 +35,7 @@ internal fun LanguageSection() {
         "zh-CN" to R.string.settings_language_chinese,
         "zh-Hant" to R.string.settings_language_traditional_chinese,
         "ru" to R.string.settings_language_russian,
+        "bg" to R.string.settings_language_bulgarian,
         "ar" to R.string.settings_language_arabic,
         "fa" to R.string.settings_language_persian,
         "pt-BR" to R.string.settings_language_portuguese,

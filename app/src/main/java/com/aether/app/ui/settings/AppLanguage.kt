@@ -21,7 +21,7 @@ internal fun selectedAppLanguageTag(locale: Locale?): String = when (locale?.lan
     "pt" -> "pt-BR"
     "id", "in" -> "id"
     "fil", "tl" -> "fil"
-    "en", "ru", "ar", "fa", "de", "es", "ja", "si", "vi", "tr", "ms", "th",
+    "en", "ru", "bg", "ar", "fa", "de", "es", "ja", "si", "vi", "tr", "ms", "th",
     "fr", "hi", "ko", "ta", "bn" -> locale.language
     else -> "en"
 }
