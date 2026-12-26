@@ -31,13 +31,13 @@
 | 20 | BackgroundTaskQueue integration | 🟡 подключено, не проверено | AetherApp.kt:696, BackgroundTaskQueue.kt |
 | 21 | MemoryPromotion threshold (5+) | 🟡 подключено, не проверено | SettingsRepository.kt:579, MemoryPromotion.kt:29 |
 | 22 | DangerousActionConfirmation integration | 🟡 подключено, не проверено | AetherApp.kt:699, DangerousActionConfirmation.kt |
-| 23 | SecurityHardening cert pinning | ⚪ написано, не подключено | SecurityHardening.kt:105-129 (computeOwnFingerprint) |
+| 23 | SecurityHardening cert pinning | 🟡 написано, в контейнер подключено, вызовов нет | SecurityHardening.kt:105-129 (computeOwnFingerprint) |
 | 24 | SecurityHardening log sanitization | 🟡 подключено, не проверено | SecurityHardening.kt:45-70 (sanitizeLog) |
 | 25 | SpeculativeDecoding integration | 🟡 подключено, не проверено | AetherApp.kt:701, SpeculativeDecoding.kt |
 | 26 | SoulManager integration | 🟡 подключено, не проверено | AetherApp.kt:702, SoulManager.kt |
-| 27 | Soul presets doc | ⚪ написано, не подключено | — (документация) |
+| 27 | Soul presets doc | 🟡 код пресетов работает, документа нет | — (документация) |
 | 28 | Soul sliders persistence | 🟡 подключено, не проверено | SettingsRepository.kt:1835-1840, SoulManager.kt:192-193 |
-| 29 | Soul owner approval flow | 🔴 заглушка | SoulManager.kt:170-194 (PendingApproval) |
+| 29 | Soul owner approval flow | 🔴 отключено в Separation 1, долг в 0.3 | SoulManager.kt:170-194 (PendingApproval) |
 | 30 | ConstrainedDecoding integration | 🟡 подключено, не проверено | AetherApp.kt:703, ConstrainedDecoding.kt |
 | 31 | GBNF grammar for all tools | 🟡 подключено, не проверено | ConstrainedDecoding.kt:19-35 (35 схем) |
 | 32 | ConstrainedDecoding fallback | 🟡 подключено, не проверено | ConstrainedDecoding.kt:48-65 (ValidationResult) |
