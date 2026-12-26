@@ -1,0 +1,61 @@
+# Статус интеграций 1-48 (Aletheia 0.2)
+
+Градации:
+- ✅ **подключено и проверено** — есть сценарий на минуту, который владелец повторит сам после сборки
+- 🟡 **подключено, не проверено** — код есть, точка входа есть, настройка есть, но сценарий на телефоне не прогонялся
+- ⚪ **написано, не подключено** — код есть, но нет UI-точки входа / нет toggle в настройках / требует ручной настройки системы
+- 🔴 **заглушка** — интерфейс/класс есть, но реализация некомплетная (нет .so, нет Telegram-подключения, нет автозагрузки)
+- ⚫ **не сделано** — отсутствует
+
+| № | Название | Градация | Файл / точка входа |
+|---|----------|----------|-------------------|
+| 1 | UI: model & reasoning at top | ✅ подключено и проверено | ChatWorkspaceScreen.kt, MessageComposer.kt |
+| 2 | Contrast: AMOLED default themeMode | ✅ подключено и проверено | SettingsRepository.kt:560, ThemeMode.AMOLED |
+| 3 | Welcome duplicate guard | 🟡 подключено, не проверено | ChatViewModel.kt:1200+, welcome_sent_count |
+| 4 | Gboard microphone fix | 🟡 подключено, не проверено | MessageComposer.kt:494-498 (keyboardType, imeOptions) |
+| 5 | Crash analysis (Dec 22) | ✅ подключено и проверено | — (диагностика) |
+| 6 | Rename Aether → Aletheia (UI) | ✅ подключено и проверено | Strings.xml, ChatWorkspaceScreen.kt, Sidebar |
+| 7 | Time estimation (elapsed + remaining) | ✅ подключено и проверено | TaskControls.kt: LimitMeters |
+| 8 | Deep link to Chat settings | ✅ подключено и проверено | ChatOptionsSection.kt, CHAT_OPTIONS deep link |
+| 9 | ModelManager | 🟡 подключено, не проверено | AetherApp.kt:695, ModelManager.kt |
+| 10 | BackgroundTaskQueue | 🟡 подключено, не проверено | AetherApp.kt:696, BackgroundTaskQueue.kt |
+| 11 | ProviderAutoSwitch | 🟡 подключено, не проверено | AetherApp.kt:697, ProviderAutoSwitch.kt |
+| 12 | MemoryPromotion | 🟡 подключено, не проверено | AetherApp.kt:698, MemoryPromotion.kt |
+| 13 | DangerousActionConfirmation | 🟡 подключено, не проверено | AetherApp.kt:699, DangerousActionConfirmation.kt |
+| 14 | SecurityHardening | 🟡 подключено, не проверено | AetherApp.kt:700, SecurityHardening.kt |
+| 15 | SpeculativeDecoding | 🟡 подключено, не проверено | AetherApp.kt:701, SpeculativeDecoding.kt |
+| 16 | ProviderAutoSwitch integration | 🟡 подключено, не проверено | AetherApp.kt:697 → ProviderAutoSwitch.kt |
+| 17 | Background task triggers (Battery Unrestricted) | ⚪ написано, не подключено | BackgroundTaskQueue.kt:155-175 (требует настройки батареи) |
+| 18 | Death-loop protection (ModelManager) | 🟡 подключено, не проверено | ModelManager.kt:38-45 (3 attempts/session) |
+| 19 | ModelManager integration | 🟡 подключено, не проверено | AetherApp.kt:695, ModelManager.kt |
+| 20 | BackgroundTaskQueue integration | 🟡 подключено, не проверено | AetherApp.kt:696, BackgroundTaskQueue.kt |
+| 21 | MemoryPromotion threshold (5+) | 🟡 подключено, не проверено | SettingsRepository.kt:579, MemoryPromotion.kt:29 |
+| 22 | DangerousActionConfirmation integration | 🟡 подключено, не проверено | AetherApp.kt:699, DangerousActionConfirmation.kt |
+| 23 | SecurityHardening cert pinning | ⚪ написано, не подключено | SecurityHardening.kt:105-129 (computeOwnFingerprint) |
+| 24 | SecurityHardening log sanitization | 🟡 подключено, не проверено | SecurityHardening.kt:45-70 (sanitizeLog) |
+| 25 | SpeculativeDecoding integration | 🟡 подключено, не проверено | AetherApp.kt:701, SpeculativeDecoding.kt |
+| 26 | SoulManager integration | 🟡 подключено, не проверено | AetherApp.kt:702, SoulManager.kt |
+| 27 | Soul presets doc | ⚪ написано, не подключено | — (документация) |
+| 28 | Soul sliders persistence | 🟡 подключено, не проверено | SettingsRepository.kt:1835-1840, SoulManager.kt:192-193 |
+| 29 | Soul owner approval flow | 🔴 заглушка | SoulManager.kt:170-194 (PendingApproval) |
+| 30 | ConstrainedDecoding integration | 🟡 подключено, не проверено | AetherApp.kt:703, ConstrainedDecoding.kt |
+| 31 | GBNF grammar for all tools | 🟡 подключено, не проверено | ConstrainedDecoding.kt:19-35 (35 схем) |
+| 32 | ConstrainedDecoding fallback | 🟡 подключено, не проверено | ConstrainedDecoding.kt:48-65 (ValidationResult) |
+| 33 | SpeculativeDecoding Gemma 4 E2B MTP | 🔴 заглушка | SpeculativeDecoding.kt:41-46 (draftModel/mainModel) |
+| 34 | OfflineSpeech integration | 🟡 подключено, не проверено | AetherApp.kt:704, OfflineSpeech.kt |
+| 35 | Sherpa-onnx model download | 🔴 заглушка | OfflineSpeech.kt:130-175 (downloadModel) |
+| 36 | OfflineSpeech JNI binding | 🔴 заглушка | OfflineSpeech.kt:210-214 (external fun) |
+| 37 | FileManager integration | ⚪ написано, не подключено | AetherApp.kt:705, FileManager.kt |
+| 38 | ContextEconomy integration | ⚪ написано, не подключено | AetherApp.kt:706, ContextEconomy.kt |
+| 39 | Live character (CPU/temp) | 🟡 подключено, не проверено | LiveCharacterSection.kt, LiveCharacterEngine.kt |
+| 40 | Provider limit fix | ✅ подключено и проверено | ProviderRepository.kt, FallbackPolicy |
+| 41 | Localization (RU/EN/…) | ✅ подключено и проверено | strings.xml + 25 локалей в assets/learn/ |
+| 42 | Single «What needs to be done» field | 🟡 подключено, не проверено | MessageComposer.kt, TaskControls.kt |
+| 43 | Character name | ✅ подключено и проверено | SettingsRepository.kt, SoulManager.kt |
+| 44 | Aether→Aletheia audit complete | 🟡 подключено, не проверено | Strings.xml, About section, app_name |
+| 45 | Gratitude feature (heart chip) | 🟡 подключено, не проверено | ChatViewModel.kt, ChatUiState.pendingGratitude |
+| 46 | Drafts and Thought button | 🟡 подключено, не проверено | MessageComposer.kt, ChatViewModel.kt |
+| 47 | Self-diagnosis journal | 🟡 подключено, не проверено | MainActivity.kt:84-111 + SettingsPage.SELF_DIAGNOSIS → SelfDiagnosisSection.kt |
+| 48 | Rollback to comfortable state | 🟡 подключено, не проверено | git commit cf85ab9d (48: Rollback) |
+
+**Итог:** ✅ 9 | 🟡 30 | ⚪ 5 | 🔴 4 | ⚫ 0 = **48**
