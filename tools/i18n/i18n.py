@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""Translation pipeline for Android string resources.
+
+Subcommands:
+  coverage <lang>          per-file: total keys, missing keys, strings vs plurals
+  extract <lang> <file> <n>  write first <n> missing keys as JSON next to this script
+  import <lang> <file> <json>  merge missing keys from a JSON {key: text} file
+  check <lang>             validate XML, duplicates, placeholders against English
+
+Only the Python standard library is used; no network access.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+
+RES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))), "app", "src", "main", "res")
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+PLURAL_TAG = "plurals"
+
+
+class Resource:
+    """One Android string/plural resource, preserving source order."""
+
+    def __init__(self, path):
+        self.path = path
+        self.order = []          # names in file order
+        self.entries = {}        # name -> {"kind": "string"/"plurals", "items": {q: text}}
+        self.duplicates = []
+        self._parse()
+
+    def _parse(self):
+        try:
+            tree = ET.parse(self.path)
+        except ET.ParseError as exc:
+            raise SystemExit("ERROR: cannot parse %s: %s" % (self.path, exc))
+        root = tree.getroot()
+        if root.tag != "resources":
+            raise SystemExit("ERROR: %s root is <%s>, expected <resources>"
+                             % (self.path, root.tag))
+        for el in root:
+            if el.tag == "string":
+                name = el.get("name")
+                if name in self.entries:
+                    self.duplicates.append(name)
+                self.order.append(name)
+                self.entries[name] = {"kind": "string", "items": {None: el.text or ""}}
+            elif el.tag == PLURAL_TAG:
+                name = el.get("name")
+                if name in self.entries:
+                    self.duplicates.append(name)
+                self.order.append(name)
+                items = {}
+                for item in el:
+                    if item.tag == "item":
+                        items[item.get("quantity")] = item.text or ""
+                self.entries[name] = {"kind": PLURAL_TAG, "items": items}
+            else:
+                # <string-array>/<integer>/<color>/<dimen>/<attr> etc.: tracked by
+                # name but not translatable strings; keep them out of coverage.
+                pass
+
+    @property
+    def strings(self):
+        return {k: v for k, v in self.entries.items() if v["kind"] == "string"}
+
+    @property
+    def plurals(self):
+        return {k: v for k, v in self.entries.items() if v["kind"] == PLURAL_TAG}
+
+    def missing(self, source):
+        missing = []
+        for name in source.order:
+            if name not in self.entries:
+                missing.append(name)
+        return missing
+
+    def missing_strings(self, source):
+        return [n for n in self.missing(source) if n in source.strings]
+
+    def missing_plurals(self, source):
+        return [n for n in self.missing(source) if n in source.plurals]
+
+
+def parse_english(path):
+    """English source from values/ (or values-<lang> if it is the source)."""
+    return Resource(path)
+
+
+def xml_escape_text(text):
+    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    .replace('"', "&quot;"))
+
+
+def read_lines(path):
+    with open(path, "r", encoding="utf-8") as fh:
+        return fh.read().splitlines()
+
+
+def insert_block(lines, name, items, indent="    "):
+    """Insert one string/plural block, keeping the file's other content intact."""
+    # Find insertion point: end of the last existing element block, before </resources>.
+    # Prefer after the last element so ordering stays deterministic, matching
+    # the style used by the existing batches (appended at the end).
+    last = -1
+    for i, line in enumerate(lines):
+        if line.strip().startswith("</resources>"):
+            break
+        if re.match(r"\s*<(string|plurals)\b", line):
+            last = i
+    block = []
+    if name in items:
+        block.append("%s<string name=\"%s\">%s</string>"
+                     % (indent, name, xml_escape_text(items[name])))
+    else:
+        # plural: one entry per source quantity
+        for q, text in items.items():
+            block.append("%s<item quantity=\"%s\">%s</item>" % (indent, q, xml_escape_text(text)))
+    # Wrap plurals
+    if len(items) > 1 or name in items and False:
+        pass
+    # Determine whether this name is a plural by looking at source: caller passes kind.
+    return block
+
+
+def render_entry(name, kind, items, indent="    "):
+    if kind == PLURAL_TAG:
+        out = ["%s<plurals name=\"%s\">" % (indent, name)]
+        for q, text in items.items():
+            out.append("%s    <item quantity=\"%s\">%s</item>"
+                       % (indent, q, xml_escape_text(text)))
+        out.append("%s</plurals>" % indent)
+        return out
+    return ["%s<string name=\"%s\">%s</string>"
+            % (indent, name, xml_escape_text(items[None]))]
+
+
+def append_entries(path, entries):
+    """entries: list of (name, kind, items) in source order."""
+    lines = read_lines(path)
+    has_close = any(l.strip() == "</resources>" for l in lines)
+    if not has_close:
+        lines.append("</resources>")
+    out = []
+    for name, kind, items in entries:
+        out.extend(render_entry(name, kind, items))
+    # insert before </resources>, keeping a blank line before it if the file has one
+    close_idx = next(i for i, l in enumerate(lines) if l.strip() == "</resources>")
+    # keep the new block after the last element block
+    last_elem = -1
+    for i, l in enumerate(lines[:close_idx]):
+        if re.match(r"\s*<(string|plurals)\b", l):
+            last_elem = i
+    if last_elem < 0:
+        # empty resources: insert right after <resources> or at the very top
+        open_idx = next((i for i, l in enumerate(lines) if l.strip() == "<resources>"), 0)
+        lines = lines[:open_idx + 1] + out + lines[open_idx + 1:]
+    else:
+        # if the element block spans lines (plurals), find its end
+        end = last_elem
+        if "<plurals" in lines[last_elem]:
+            depth = 0
+            for j in range(last_elem, len(lines)):
+                depth += lines[j].count("<plurals") - lines[j].count("</plurals>")
+                if j > last_elem and depth <= 0:
+                    end = j
+                    break
+        lines = lines[:end + 1] + out + lines[end + 1:]
+    # strip a single blank line immediately before </resources> and re-add one
+    while len(lines) > 1 and lines[-2].strip() == "" and lines[-1].strip() == "</resources>":
+        lines.pop(-2)
+    if lines[-1].strip() == "</resources>" and lines[-2].strip() != "":
+        lines.insert(len(lines) - 1, "")
+    lines.append("")  # final newline handling below
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines).rstrip("\n") + "\n")
+
+
+def load_translations(json_path):
+    with open(json_path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, dict):
+        raise ValueError("JSON root must be an object {key: text}")
+    return data
+
+
+def placeholder_signature(text):
+    """Placeholders with type and index, in order: %1$d, %2$s, %s, %%, %%1$s."""
+    return re.findall(r"%(?:\([^)]*\))?(?:[0-9]+\$)?[#0-9.*+\-]*[-+]?[0-9]*(?:\.[0-9]+)?[diouxXeEfgGsc%]", text)
+
+
+def check_file(source, target, lang, file_name, extra_errors):
+    """Return (errors, counts) comparing target entries against source."""
+    errors = list(extra_errors)
+    counts = {"source_strings": 0, "source_plurals": 0,
+              "target_strings": 0, "target_plurals": 0}
+    for name, entry in source.strings.items():
+        counts["source_strings"] += 1
+        if name not in target.strings:
+            continue
+        counts["target_strings"] += 1
+        want = placeholder_signature(source.strings[name][None])
+        got = placeholder_signature(target.strings[name][None])
+        if want != got:
+            errors.append("PLACEHOLDER %s: English %s vs %s: %r" % (name, want, got, target.strings[name][None]))
+    for name, entry in source.plurals.items():
+        counts["source_plurals"] += 1
+        if name not in target.plurals:
+            continue
+        counts["target_plurals"] += 1
+        want_items = source.plurals[name]["items"]
+        got_items = target.plurals[name]["items"]
+        for q, text in want_items.items():
+            if q not in got_items:
+                errors.append("PLACEHOLDER %s [%s]: missing quantity in translation" % (name, q))
+                continue
+            want = placeholder_signature(text)
+            got = placeholder_signature(got_items[q])
+            if want != got:
+                errors.append("PLACEHOLDER %s [%s]: English %s vs %s: %r"
+                              % (name, q, want, got, got_items[q]))
+    return errors, counts
+
+
+def cmd_coverage(args):
+    res_dir = RES_DIR
+    files = sorted(f for f in os.listdir(res_dir) if f.startswith("values-"))
+    lang = args.lang
+    lang_dir = os.path.join(res_dir, "values-" + lang)
+    if not os.path.isdir(lang_dir):
+        print("ERROR: no %s directory" % lang_dir)
+        return 1
+    source_dirs = [os.path.join(res_dir, "values")] + \
+        [os.path.join(res_dir, d) for d in files
+         if d.startswith("values-") and d != "values-" + lang]
+    # English = the default values/ resources
+    source_root = None
+    # English = the default values/ resources
+    total_missing = 0
+    total_missing_strings = 0
+    total_missing_plurals = 0
+    print("lang: %s" % lang)
+    print("source: values/ (English)")
+    for fname in sorted(os.listdir(lang_dir)):
+        if not fname.endswith(".xml"):
+            continue
+        target_path = os.path.join(lang_dir, fname)
+        target = Resource(target_path)
+        src_path = os.path.join(res_dir, "values", fname)
+        if not os.path.exists(src_path):
+            print("%s: no English values/%s -> skipped" % (fname, fname))
+            continue
+        source = Resource(src_path)
+        missing = target.missing(source)
+        miss_s = [n for n in missing if n in source.strings]
+        miss_p = [n for n in missing if n in source.plurals]
+        total_missing += len(missing)
+        total_missing_strings += len(miss_s)
+        total_missing_plurals += len(miss_p)
+        print("%s: total keys %d | missing %d (strings %d, plurals %d)"
+              % (fname, len(source.entries), len(missing), len(miss_s), len(miss_p)))
+    print("SUMMARY: %s %s files | missing %d (strings %d, plurals %d)"
+          % (lang, len([f for f in os.listdir(lang_dir) if f.endswith('.xml')]),
+             total_missing, total_missing_strings, total_missing_plurals))
+    return 0
+
+
+def cmd_extract(args):
+    lang = args.lang
+    file_name = args.file
+    count = args.count
+    res_dir = RES_DIR
+    src_path = os.path.join(res_dir, "values", file_name)
+    target_path = os.path.join(res_dir, "values-" + lang, file_name)
+    if not os.path.exists(src_path):
+        print("ERROR: no English values/%s" % file_name)
+        return 1
+    source = Resource(src_path)
+    target = Resource(target_path) if os.path.exists(target_path) else None
+    if target is None:
+        print("NOTE: %s missing, treating as all keys missing" % target_path)
+        missing = source.order
+    else:
+        missing = target.missing(source)
+    missing_set = set(missing)
+    pick = [n for n in source.order if n in missing_set][:count]
+    entries = []
+    for name in pick:
+        e = source.entries[name]
+        if e["kind"] == PLURAL_TAG:
+            # export the plural as one entry with quantity -> text, plus English text
+            entry = {"key": name, "type": e["kind"],
+                     "text": (e["items"].get("other", "") if e["kind"] == PLURAL_TAG
+                              else e["items"][None]),
+                     "target": (target.entries[name]["items"] if target and name in target.entries
+                                else {})}
+        else:
+            entry = {"key": name, "type": "string",
+                     "text": e["items"][None],
+                     "target": target.entries[name][None] if target and name in target.entries else None}
+        entries.append(entry)
+    out_path = os.path.join(SCRIPT_DIR, "extract-%s-%s.json" % (lang, file_name.replace(".xml", "")))
+    payload = {"lang": lang, "file": file_name, "keys": entries}
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    print("wrote %d keys to %s" % (len(entries), out_path))
+    for e in entries:
+        print("  %s [%s] -> %s" % (e["key"], e["type"], e["text"][:80]))
+    return 0
+
+
+def cmd_import(args):
+    lang = args.lang
+    file_name = args.file
+    json_path = args.json
+    res_dir = RES_DIR
+    src_path = os.path.join(res_dir, "values", file_name)
+    target_path = os.path.join(res_dir, "values-" + lang, file_name)
+    if not os.path.exists(src_path):
+        print("ERROR: no English values/%s" % file_name)
+        return 1
+    source = Resource(src_path)
+    target = Resource(target_path) if os.path.exists(target_path) else None
+    if target is not None and target.duplicates:
+        print("ERROR: %s already has duplicate keys: %s"
+              % (target_path, ", ".join(target.duplicates)))
+        return 1
+    try:
+        data = load_translations(json_path)
+    except (OSError, ValueError) as exc:
+        print("ERROR: cannot read %s: %s" % (json_path, exc))
+        return 1
+    errors = []
+    # duplicates in the JSON payload
+    seen = Counter(data.keys())
+    dups = [k for k, v in seen.items() if v > 1]
+    if dups:
+        errors.append("duplicate keys in JSON: %s" % ", ".join(dups))
+    # unknown keys must not be written
+    for key in data:
+        if key not in source.entries:
+            errors.append("unknown key (not in values/%s): %s" % (file_name, key))
+    # which keys are already present (skip them, do not overwrite)
+    present = []
+    to_add = []
+    if target is not None:
+        present = [k for k in data if k in target.entries]
+    for key in data:
+        if key in source.entries and key not in present:
+            to_add.append(key)
+
+    # placeholders: compare each value against the English text for the same key
+    # (already-present keys are re-validated too, so a broken placeholder never
+    # reaches the file even if the translation exists)
+    for key, text in data.items():
+        if key not in source.entries:
+            continue
+        src = source.entries[key]
+        if isinstance(text, dict):
+            if src["kind"] != PLURAL_TAG:
+                errors.append("PLURAL_JSON %s: source is a string" % key)
+                continue
+            for q, t in text.items():
+                if q not in src["items"]:
+                    errors.append("PLURAL_JSON %s: unknown quantity %r" % (key, q))
+                    continue
+                if placeholder_signature(src["items"][q]) != placeholder_signature(t):
+                    errors.append("PLACEHOLDER %s [%s]: English %s vs %s: %r"
+                                  % (key, q, placeholder_signature(src["items"][q]),
+                                     placeholder_signature(t), t))
+            continue
+        want = src["items"].get("other") if src["kind"] == PLURAL_TAG else src["items"][None]
+        # validate everything that is being written or replaced; only skip keys
+        # whose stored translation is byte-identical to the supplied text
+        stored = None
+        if key in present and target is not None and key in target.entries:
+            stored = (target.entries[key]["items"].get("other")
+                      if target.entries[key]["kind"] == PLURAL_TAG
+                      else target.entries[key]["items"][None])
+        if stored == text and placeholder_signature(want) == placeholder_signature(text):
+            continue
+        if placeholder_signature(want) != placeholder_signature(text):
+            errors.append("PLACEHOLDER %s: English %s vs %s: %r"
+                          % (key, placeholder_signature(want),
+                             placeholder_signature(text), text))
+
+    if errors:
+        print("IMPORT FAILED: %d error(s), nothing written to %s" % (len(errors), target_path))
+        for e in errors:
+            print("  - " + e)
+        print("Existing translations kept: %d key(s); new keys: %d"
+              % (len(present), len(to_add)))
+        return 1
+    # everything clean: write
+    if target is None:
+        os.makedirs(os.path.dirname(target_path), exist_ok=True)
+        with open(target_path, "w", encoding="utf-8") as fh:
+            fh.write('<?xml version="1.0" encoding="utf-8"?>\n')
+            fh.write("<resources>\n")
+    if to_add:
+        if target is not None:
+            # reload target to get its current entries/order
+            target = Resource(target_path)
+        entries = []
+        for key in to_add:
+            src = source.entries[key]
+            if src["kind"] == PLURAL_TAG:
+                # JSON may give one text or a dict per quantity
+                val = data[key]
+                if isinstance(val, dict):
+                    items = {q: val[q] for q in src["items"]}
+                else:
+                    items = {q: val for q in src["items"]}
+                entries.append((key, PLURAL_TAG, items))
+            else:
+                entries.append((key, "string", {None: data[key]}))
+        append_entries(target_path, entries)
+    print("IMPORT OK: %d new key(s) written to %s" % (len(to_add), target_path))
+    print("  skipped (already present): %d -> %s" % (len(present), ", ".join(present) if present else "none"))
+    print("  written: %d -> %s" % (len(to_add), ", ".join(to_add) if to_add else "none"))
+    return 0
+
+
+def cmd_check(args):
+    lang = args.lang
+    res_dir = RES_DIR
+    lang_dir = os.path.join(res_dir, "values-" + lang)
+    if not os.path.isdir(lang_dir):
+        print("ERROR: no %s directory" % lang_dir)
+        return 1
+    source_root = Resource(os.path.join(res_dir, "values"))
+    problems = 0
+    file_total = 0
+    for fname in sorted(os.listdir(lang_dir)):
+        if not fname.endswith(".xml"):
+            continue
+        file_total += 1
+        path = os.path.join(lang_dir, fname)
+        try:
+            target = Resource(path)
+        except SystemExit as exc:
+            print("%s: %s" % (fname, exc))
+            problems += 1
+            continue
+        src_path = os.path.join(res_dir, "values", fname)
+        if not os.path.exists(src_path):
+            print("%s: no English values/%s -> skipped" % (fname, fname))
+            continue
+        source = Resource(src_path)
+        if target.duplicates:
+            print("%s: DUPLICATES %s" % (fname, ", ".join(target.duplicates)))
+            problems += len(target.duplicates)
+        errors, _ = check_file(source, target, lang, fname, [])
+        if errors:
+            for e in errors:
+                print("%s: %s" % (fname, e))
+            problems += len(errors)
+        else:
+            print("%s: OK (%d keys)" % (fname, len(source.entries)))
+    print("SUMMARY: %s %d file(s) checked, %d problem(s)"
+          % (lang, file_total, problems))
+    return 0 if problems == 0 else 1
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Android translation pipeline")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("coverage", help="show missing keys per file")
+    p.add_argument("lang")
+
+    p = sub.add_parser("extract", help="export missing keys to JSON")
+    p.add_argument("lang")
+    p.add_argument("file")
+    p.add_argument("count", type=int)
+
+    p = sub.add_parser("import", help="merge a JSON of translations")
+    p.add_argument("lang")
+    p.add_argument("file")
+    p.add_argument("json")
+
+    p = sub.add_parser("check", help="validate a language")
+    p.add_argument("lang")
+
+    args = parser.parse_args(argv)
+    if args.command == "coverage":
+        return cmd_coverage(args)
+    if args.command == "extract":
+        if args.count < 0:
+            print("ERROR: count must be >= 0")
+            return 1
+        return cmd_extract(args)
+    if args.command == "import":
+        return cmd_import(args)
+    if args.command == "check":
+        return cmd_check(args)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

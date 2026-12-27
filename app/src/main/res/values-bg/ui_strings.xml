@@ -400,4 +400,10 @@
     <string name="ui_sends_after_this_chat_s_run_finished">Будет отправлено после уведомления о завершении запуска в этом чате.</string>
     <string name="ui_move_message_up">Переместить сообщение выше</string>
     <string name="ui_use_workspace">Использовать (%1$s %2$s)</string>
+    <string name="ui_move_message_down">&quot;Промокни сообщение&quot;</string>
+    <string name="ui_edit_queued_message">&quot;Редактировать отложенное сообщение&quot;</string>
+    <string name="ui_remove_queued_message">&quot;Удалить отложенное сообщение&quot;</string>
+    <string name="ui_send_now">&quot;Отправить сейчас&quot;</string>
+    <string name="ui_context">&quot;Контекст&quot;</string>
+
 </resources>
