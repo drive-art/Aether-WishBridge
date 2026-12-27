@@ -1,0 +1,56 @@
+name: i18n-translate
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: Target locale (values-<lang>)
+        required: true
+        default: bg
+      file:
+        description: Resource file under app/src/main/res/values
+        required: true
+        default: ui_strings.xml
+      count:
+        description: Maximum number of missing keys to translate
+        required: true
+        default: "100"
+
+permissions:
+  contents: write
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/0.3-build
+
+      - name: Translate missing keys via OpenRouter
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python3 tools/i18n/i18n.py translate \
+            "${{ inputs.lang }}" \
+            "${{ inputs.file }}" \
+            "${{ inputs.count }}"
+
+      - name: Coverage check
+        run: python3 tools/i18n/i18n.py coverage "${{ inputs.lang }}"
+
+      - name: Validate translations
+        run: python3 tools/i18n/i18n.py check "${{ inputs.lang }}"
+
+      - name: Commit and push
+        run: |
+          set -e
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "Nothing to commit; leaving branch untouched."
+            exit 1
+          fi
+          git config user.name "i18n-bot"
+          git config user.email "i18n-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "i18n(${{ inputs.lang }}): ${{ inputs.file }} auto-translate ${{ inputs.count }} [skip ci]"
+          git push origin "HEAD:feature/0.3-build"
