@@ -465,12 +465,14 @@ def cmd_translate(args):
         chosen_model = None
         last_code = None
         for model in models:
+            print("trying model %s" % model)
             chosen, code = _post_openrouter(payload, model)
             if chosen is not None:
                 chosen_model = model
                 break
             if code is None:
-                return 1
+                print("model %s error, trying next" % model)
+                continue
             last_code = code
             if code in (401, 403):
                 print("ERROR: OpenRouter returned HTTP %s" % code, file=sys.stderr)
