@@ -329,13 +329,32 @@ TRANSLATE_BATCH = 25
 TRANSLATE_PAUSE = 4.0
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 TRANSLATABLE_TERMS = ("Aletheia", "Aether", "GitHub", "API", "MCP")
+DEFAULT_MODEL = "z-ai/glm-5.3:free"
 SYSTEM_PROMPT = (
-    "You translate Android app user-interface strings from Russian into the target "
-    "locale. Return ONLY a JSON object mapping each source key to its translation, "
-    'e.g. {"hello": "Привет"}, with double quotes, no markdown fences and no '
-    "comments. Keep every %1$s-style placeholder exactly as in the source, in the "
-    "same form. Do not translate these product or technology names: Aletheia, "
-    "Aether, GitHub, API, MCP. Keep empty values empty. Never invent keys."
+    "You translate Android app user-interface strings from ENGLISH into the target "
+    "locale. The source values/ directory is always English; translate from that "
+    "English text, never from any other language. For lang=bg the target language "
+    "is BULGARIAN. For any other lang, target the natural language of that locale's "
+    "UI. Target language: %s. "
+    "Speak to the user formally, using only the polite form 'You' "
+    "(Bulgarian: Използвайте, Отворете, Затворете; English: you/your/please). "
+    "Never use the informal form 'you' (Bulgarian: ти/тебе) or any informal "
+    "imperative. "
+    "Bulgarian (bg) glossary: tab -> таб, tabs -> табове, draft -> чернова, "
+    "drafts -> чернови, narrow (query) -> съкратете, file -> файл, folder -> "
+    "папка, settings -> настройки, search -> търсене, replace -> замяна, "
+    "editor -> редактор. Do not use these Russian loanwords or calques in any "
+    "output: вкладка, черновик, Сократете, настройки (in the sense of parameters "
+    "or settings options), and other Russian forms borrowed from English UI terms; "
+    "'настройки' is acceptable only for the settings screen/section itself, not "
+    "for parameter values. If unsure of a term, choose the Bulgarian word a user "
+    "would use in an app, not a literal Russian translation. "
+    "Placeholders: keep every %1$s, %2$s, $1-style placeholder exactly as in the "
+    "source, in the same form and order; never rename, reorder or drop one. "
+    "Do not translate these product or technology names: Aletheia, Aether, GitHub, "
+    "API, MCP. Keep empty values empty. Never invent keys. Return ONLY a JSON "
+    "object mapping each source key to its translation, with double quotes, no "
+    "markdown fences and no comments."
 )
 
 
@@ -346,7 +365,7 @@ def _post_openrouter(payload):
         print("ERROR: OPENROUTER_API_KEY is not set. Refusing to call OpenRouter.",
               file=sys.stderr)
         return None
-    model = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
+    model = os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL)
     body = json.dumps({
         "model": model,
         "messages": [
@@ -433,10 +452,10 @@ def cmd_translate(args):
                 text = "\n".join("%s=%s" % (q, v) for q, v in entry["items"].items())
             else:
                 text = entry["items"][None]
-            lines.append("key: %s\nRussian: %s\n" % (key, text))
-        payload = ("Translate these Russian interface strings into %s. Keep the key "
+            lines.append("key: %s\nEnglish: %s\n" % (key, text))
+        payload = ("Translate these ENGLISH interface strings into %s. Keep the key "
                    "names and return JSON {key: translation}.\n\n%s"
-                   % (lang, "\n".join(lines)))
+                   % ("Bulgarian" if lang == "bg" else lang, "\n".join(lines)))
         print("batch %d/%d: %d keys" % (n, len(batches), len(keys)), flush=True)
         text = None
         for attempt in (1, 2):
