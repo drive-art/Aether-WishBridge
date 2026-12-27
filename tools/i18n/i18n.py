@@ -325,7 +325,7 @@ def cmd_extract(args):
     return 0
 
 
-TRANSLATE_BATCH = 25
+TRANSLATE_BATCH = 50
 TRANSLATE_PAUSE = 4.0
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 TRANSLATABLE_TERMS = ("Aletheia", "Aether", "GitHub", "API", "MCP")
