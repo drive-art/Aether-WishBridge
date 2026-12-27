@@ -329,7 +329,12 @@ TRANSLATE_BATCH = 25
 TRANSLATE_PAUSE = 4.0
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 TRANSLATABLE_TERMS = ("Aletheia", "Aether", "GitHub", "API", "MCP")
-DEFAULT_MODEL = "z-ai/glm-5.3:free"
+DEFAULT_MODELS = [
+    "z-ai/glm-5.3:free",
+    "google/gemma-4-31b-it:free",
+    "openrouter/free",
+]
+DEFAULT_MODEL = DEFAULT_MODELS[0]
 SYSTEM_PROMPT = (
     "You translate Android app user-interface strings from ENGLISH into the target "
     "locale. The source values/ directory is always English; translate from that "
@@ -358,14 +363,13 @@ SYSTEM_PROMPT = (
 )
 
 
-def _post_openrouter(payload):
+def _post_openrouter(payload, model):
     """POST one chat completion to OpenRouter using only the standard library."""
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         print("ERROR: OPENROUTER_API_KEY is not set. Refusing to call OpenRouter.",
               file=sys.stderr)
-        return None
-    model = os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL)
+        return None, None
     body = json.dumps({
         "model": model,
         "messages": [
@@ -385,20 +389,19 @@ def _post_openrouter(payload):
         with urllib.request.urlopen(req, timeout=120) as resp:
             raw = resp.read().decode("utf-8")
     except urllib.error.HTTPError as exc:
-        print("ERROR: OpenRouter returned HTTP %s" % exc.code, file=sys.stderr)
-        return None
+        return None, exc.code
     except urllib.error.URLError as exc:
         print("ERROR: cannot reach OpenRouter: %s" % exc.reason, file=sys.stderr)
-        return None
+        return None, None
     except OSError as exc:
         print("ERROR: OpenRouter request failed: %s" % exc, file=sys.stderr)
-        return None
+        return None, None
     try:
         choice = json.loads(raw)["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         print("ERROR: unexpected OpenRouter response: %s" % exc, file=sys.stderr)
-        return None
-    return choice
+        return None, None
+    return choice, None
 
 
 def _parse_translation_json(text):
@@ -444,6 +447,8 @@ def cmd_translate(args):
     print("Translating %d missing key(s) of %s/%s in %d batch(es) of up to %d"
           % (count, lang, file_name, len(batches), batch_size))
     merged = {}
+    models = [os.environ.get("OPENROUTER_MODEL")] if os.environ.get("OPENROUTER_MODEL") \
+        else list(DEFAULT_MODELS)
     for n, keys in enumerate(batches, 1):
         lines = []
         for key in keys:
@@ -456,19 +461,44 @@ def cmd_translate(args):
         payload = ("Translate these ENGLISH interface strings into %s. Keep the key "
                    "names and return JSON {key: translation}.\n\n%s"
                    % ("Bulgarian" if lang == "bg" else lang, "\n".join(lines)))
-        print("batch %d/%d: %d keys" % (n, len(batches), len(keys)), flush=True)
-        text = None
-        for attempt in (1, 2):
-            text = _post_openrouter(payload)
-            if text is None:
+        chosen = None
+        chosen_model = None
+        last_code = None
+        for model in models:
+            chosen, code = _post_openrouter(payload, model)
+            if chosen is not None:
+                chosen_model = model
+                break
+            if code is None:
                 return 1
+            last_code = code
+            if code in (401, 403):
+                print("ERROR: OpenRouter returned HTTP %s" % code, file=sys.stderr)
+                return 1
+            print("model %s HTTP %s, trying next" % (model, code))
+            time.sleep(5)
+        if chosen_model is None:
+            print("ERROR: all models failed for batch %d; last HTTP %s; nothing written"
+                  % (n, last_code), file=sys.stderr)
+            return 1
+        print("batch %d/%d: %d keys via %s" % (n, len(batches), len(keys), chosen_model),
+              flush=True)
+        data = None
+        text = chosen
+        for attempt in (1, 2):
+            if attempt == 2:
+                text, code = _post_openrouter(payload, chosen_model)
+                if text is None:
+                    print("ERROR: model %s HTTP %s on retry for batch %d; nothing written"
+                          % (chosen_model, code, n), file=sys.stderr)
+                    return 1
             try:
                 data = _parse_translation_json(text)
                 break
             except ValueError as exc:
                 print("  retry %d: invalid JSON (%s)" % (attempt, exc))
                 text = None
-        if text is None:
+        if data is None:
             print("ERROR: model did not return usable JSON for batch %d; nothing written"
                   % n)
             return 1
