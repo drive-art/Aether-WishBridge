@@ -44,6 +44,7 @@ jobs:
         run: python3 tools/i18n/i18n.py check "${{ inputs.lang }}"
 
       - name: Commit and push
+        if: always()
         run: |
           set -e
           if git diff --quiet && git diff --cached --quiet; then
