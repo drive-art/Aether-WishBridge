@@ -339,7 +339,7 @@ TRANSLATE_PAUSE = 4.0
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
-GROQ_PAUSE = 10.0
+GROQ_PAUSE = 35.0  # Groq rate limit: 8000 tokens/min
 TRANSLATABLE_TERMS = ("Aletheia", "Aether", "GitHub", "API", "MCP")
 DEFAULT_MODELS = [
     "z-ai/glm-5.3:free",
@@ -513,6 +513,17 @@ def cmd_translate(args):
                 print("trying provider groq model %s" % groq_model)
                 time.sleep(GROQ_PAUSE)
                 chosen, code = _post_groq(payload, groq_model)
+                if chosen is None and code == 429:
+                    print("groq 429, waiting 65s", flush=True)
+                    time.sleep(65)
+                    print("groq 429, retry once", flush=True)
+                    chosen, code = _post_groq(payload, groq_model)
+                    if chosen is None and code == 429:
+                        print("ERROR: Groq returned HTTP 429 twice for batch %d; aborting, earlier batches already in XML"
+                              % n, file=sys.stderr)
+                        print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
+                              % (len(merged), len(source.order), target_path, n), file=sys.stderr)
+                        return 1
                 if chosen is not None:
                     chosen_model = "groq/%s" % groq_model
                 elif code is None:
@@ -530,6 +541,8 @@ def cmd_translate(args):
                 print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
                       % (len(merged), len(source.order), target_path, n))
                 return 1
+        if chosen_model.startswith("groq/"):
+            time.sleep(8)
         print("batch %d/%d: %d keys via %s" % (n, len(batches), len(keys), chosen_model),
               flush=True)
         data = None
@@ -537,7 +550,16 @@ def cmd_translate(args):
         for attempt in (1, 2):
             if attempt == 2:
                 if chosen_model.startswith("groq/"):
+                    print("groq 429, waiting 65s", flush=True)
+                    time.sleep(65)
+                    print("groq 429, retry once", flush=True)
                     text, code = _post_groq(payload, chosen_model[len("groq/"):])
+                    if text is None and code == 429:
+                        print("ERROR: Groq returned HTTP 429 twice for batch %d; aborting, earlier batches already in XML"
+                              % n, file=sys.stderr)
+                        print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
+                              % (len(merged), len(source.order), target_path, n), file=sys.stderr)
+                        return 1
                 else:
                     text, code = _post_openrouter(payload, chosen_model)
                 if text is None:
@@ -570,6 +592,12 @@ def cmd_translate(args):
         json_path = os.path.join(SCRIPT_DIR, "translate-%s-%s.json"
                                  % (lang, file_name.replace(".xml", "")))
         _merge_json(json_path, merged)
+        if cmd_import(argparse.Namespace(lang=lang, file=file_name, json=json_path)) != 0:
+            print("IMPORT FAILED after batch %d/%d; aborting, earlier batches already in XML"
+                  % (n, len(batches)), file=sys.stderr)
+            return 1
+        print("IMPORT OK: batch %d/%d (%d keys) imported into %s"
+              % (n, len(batches), len(keys), target_path), flush=True)
         print("batch %d/%d written: %s" % (n, len(batches), json_path), flush=True)
         if n < len(batches):
             time.sleep(TRANSLATE_PAUSE)
