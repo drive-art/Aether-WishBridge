@@ -47,9 +47,10 @@ jobs:
         if: always()
         run: |
           set -e
-          if git diff --quiet && git diff --cached --quiet; then
+          git add app/src/main/res/values-bg/ tools/i18n/translate-*.json 2>/dev/null || true
+          if git diff --cached --quiet; then
             echo "Nothing to commit; leaving branch untouched."
-            exit 1
+            exit 0
           fi
           git config user.name "i18n-bot"
           git config user.email "i18n-bot@users.noreply.github.com"
