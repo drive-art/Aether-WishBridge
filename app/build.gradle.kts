@@ -92,6 +92,9 @@ android {
             val stableDebugKey = rootProject.file("signing-keys/debug.keystore")
             if (stableDebugKey.exists()) {
                 storeFile = stableDebugKey
+                storePassword = "android"
+                keyAlias = "aletheia"
+                keyPassword = "android"
             }
         }
     }
