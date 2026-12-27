@@ -6,6 +6,9 @@ Subcommands:
   extract <lang> <file> <n>  write first <n> missing keys as JSON next to this script
   import <lang> <file> <json>  merge missing keys from a JSON {key: text} file
   check <lang>             validate XML, duplicates, placeholders against English
+  translate <lang> <file> <count>  ask OpenRouter for <count> missing keys, import them
+
+translate is the only subcommand that makes network requests (OpenRouter).
 
 Only the Python standard library is used; no network access.
 """
@@ -17,6 +20,9 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
+import time
+import urllib.error
+import urllib.request
 
 RES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))), "app", "src", "main", "res")
@@ -319,6 +325,165 @@ def cmd_extract(args):
     return 0
 
 
+TRANSLATE_BATCH = 25
+TRANSLATE_PAUSE = 4.0
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+TRANSLATABLE_TERMS = ("Aletheia", "Aether", "GitHub", "API", "MCP")
+SYSTEM_PROMPT = (
+    "You translate Android app user-interface strings from Russian into the target "
+    "locale. Return ONLY a JSON object mapping each source key to its translation, "
+    'e.g. {"hello": "Привет"}, with double quotes, no markdown fences and no '
+    "comments. Keep every %1$s-style placeholder exactly as in the source, in the "
+    "same form. Do not translate these product or technology names: Aletheia, "
+    "Aether, GitHub, API, MCP. Keep empty values empty. Never invent keys."
+)
+
+
+def _post_openrouter(payload):
+    """POST one chat completion to OpenRouter using only the standard library."""
+    api_key = os.environ.get("OPENROUTER_API_KEY")
+    if not api_key:
+        print("ERROR: OPENROUTER_API_KEY is not set. Refusing to call OpenRouter.",
+              file=sys.stderr)
+        return None
+    model = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
+    body = json.dumps({
+        "model": model,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": payload},
+        ],
+        "temperature": 0.2,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        OPENROUTER_URL,
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + api_key},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            raw = resp.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        print("ERROR: OpenRouter returned HTTP %s" % exc.code, file=sys.stderr)
+        return None
+    except urllib.error.URLError as exc:
+        print("ERROR: cannot reach OpenRouter: %s" % exc.reason, file=sys.stderr)
+        return None
+    except OSError as exc:
+        print("ERROR: OpenRouter request failed: %s" % exc, file=sys.stderr)
+        return None
+    try:
+        choice = json.loads(raw)["choices"][0]["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        print("ERROR: unexpected OpenRouter response: %s" % exc, file=sys.stderr)
+        return None
+    return choice
+
+
+def _parse_translation_json(text):
+    """Turn model output into {key: str}, tolerating fences and prose."""
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if len(lines) > 1:
+            cleaned = "\n".join(lines[1:-1]).strip()
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("no JSON object in model output")
+    data = json.loads(cleaned[start:end + 1])
+    if not isinstance(data, dict):
+        raise ValueError("model JSON root is not an object")
+    return data
+
+
+def cmd_translate(args):
+    """Ask OpenRouter for missing keys, then import through cmd_import."""
+    lang = args.lang
+    file_name = args.file
+    count = args.count
+    src_path = os.path.join(RES_DIR, "values", file_name)
+    target_path = os.path.join(RES_DIR, "values-" + lang, file_name)
+    if not os.path.exists(src_path):
+        print("ERROR: no English values/%s" % file_name)
+        return 1
+    source = Resource(src_path)
+    target = Resource(target_path) if os.path.exists(target_path) else None
+    already = set(target.entries) if target is not None else set()
+    missing = [n for n in source.order if n not in already]
+    if not missing:
+        print("Nothing to translate: %s/%s is up to date" % (lang, file_name))
+        return 1
+    if count <= 0:
+        print("ERROR: count must be > 0")
+        return 1
+    count = min(count, len(missing))
+    batch_size = min(TRANSLATE_BATCH, count)
+    batches = [missing[i:i + batch_size] for i in range(0, count, batch_size)]
+    print("Translating %d missing key(s) of %s/%s in %d batch(es) of up to %d"
+          % (count, lang, file_name, len(batches), batch_size))
+    merged = {}
+    for n, keys in enumerate(batches, 1):
+        lines = []
+        for key in keys:
+            entry = source.entries[key]
+            if entry["kind"] == PLURAL_TAG:
+                text = "\n".join("%s=%s" % (q, v) for q, v in entry["items"].items())
+            else:
+                text = entry["items"][None]
+            lines.append("key: %s\nRussian: %s\n" % (key, text))
+        payload = ("Translate these Russian interface strings into %s. Keep the key "
+                   "names and return JSON {key: translation}.\n\n%s"
+                   % (lang, "\n".join(lines)))
+        print("batch %d/%d: %d keys" % (n, len(batches), len(keys)), flush=True)
+        text = None
+        for attempt in (1, 2):
+            text = _post_openrouter(payload)
+            if text is None:
+                return 1
+            try:
+                data = _parse_translation_json(text)
+                break
+            except ValueError as exc:
+                print("  retry %d: invalid JSON (%s)" % (attempt, exc))
+                text = None
+        if text is None:
+            print("ERROR: model did not return usable JSON for batch %d; nothing written"
+                  % n)
+            return 1
+        unknown = [k for k in data if k not in source.entries]
+        if unknown:
+            print("ERROR: batch %d returned %d unknown key(s), e.g. %s; nothing written"
+                  % (n, len(unknown), ", ".join(unknown[:5])))
+            return 1
+        merged.update(data)
+        if n < len(batches):
+            time.sleep(TRANSLATE_PAUSE)
+    if not merged:
+        print("ERROR: no translations returned; nothing written")
+        return 1
+    json_path = os.path.join(SCRIPT_DIR, "translate-%s-%s.json"
+                            % (lang, file_name.replace(".xml", "")))
+    try:
+        with open(json_path, "w", encoding="utf-8") as fh:
+            json.dump(merged, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+    except OSError as exc:
+        print("ERROR: cannot write %s: %s" % (json_path, exc))
+        return 1
+    print("wrote %d translation(s) to %s" % (len(merged), json_path))
+    rc = cmd_import(argparse.Namespace(lang=lang, file=file_name, json=json_path))
+    if rc != 0:
+        print("IMPORT FAILED for %s/%s; %s left unchanged"
+              % (lang, file_name, target_path))
+        return rc
+    print("TRANSLATE OK: %d key(s) imported into %s"
+          % (len(merged), target_path))
+    return 0
+
+
 def cmd_import(args):
     lang = args.lang
     file_name = args.file
@@ -491,6 +656,11 @@ def main(argv=None):
     p = sub.add_parser("check", help="validate a language")
     p.add_argument("lang")
 
+    p = sub.add_parser("translate", help="ask OpenRouter to translate missing keys and import them")
+    p.add_argument("lang")
+    p.add_argument("file")
+    p.add_argument("count", type=int)
+
     args = parser.parse_args(argv)
     if args.command == "coverage":
         return cmd_coverage(args)
@@ -503,6 +673,9 @@ def main(argv=None):
         return cmd_import(args)
     if args.command == "check":
         return cmd_check(args)
+
+    if args.command == "translate":
+        return cmd_translate(args)
     return 1
 
 
