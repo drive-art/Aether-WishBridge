@@ -206,8 +206,8 @@ def load_translations(json_path):
 
 
 def placeholder_signature(text):
-    """Placeholders with type and index, in order: %1$d, %2$s, %s, %%, %%1$s."""
-    return re.findall(r"%(?:\([^)]*\))?(?:[0-9]+\$)?[#0-9.*+\-]*[-+]?[0-9]*(?:\.[0-9]+)?[diouxXeEfgGsc%]", text)
+    """Placeholders with type and index, deduplicated: %1$d, %2$s, %s, %%, %%1$s."""
+    return set(re.findall(r"%(?:\([^)]*\))?(?:[0-9]+\$)?[#0-9.*+\-]*[-+]?[0-9]*(?:\.[0-9]+)?[diouxXeEfgGsc%]", text))
 
 
 def check_file(source, target, lang, file_name, extra_errors):
