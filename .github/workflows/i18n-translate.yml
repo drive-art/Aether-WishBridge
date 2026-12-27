@@ -42,14 +42,13 @@ jobs:
         run: python3 tools/i18n/i18n.py check "${{ inputs.lang }}"
 
       - name: Commit and push
+        if: always()
         run: |
-          set -e
           if git diff --quiet && git diff --cached --quiet; then
             echo "Nothing to commit; leaving branch untouched."
-            exit 1
-          fi
-          git config user.name "i18n-bot"
-          git config user.email "i18n-bot@users.noreply.github.com"
-          git add -A
-          git commit -m "i18n(${{ inputs.lang }}): ${{ inputs.file }} auto-translate ${{ inputs.count }} [skip ci]"
-          git push origin "HEAD:${{ github.ref_name }}"
+          else
+            git config user.name "i18n-bot"
+            git config user.email "i18n-bot@users.noreply.github.com"
+            git add -A
+            git commit -m "i18n(${{ inputs.lang }}): ${{ inputs.file }} auto-translate ${{ inputs.count }} [skip ci]"
+            git push origin "HEAD:${{ github.ref_name }}"
