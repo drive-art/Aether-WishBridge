@@ -386,6 +386,8 @@ def _post_chat(url, api_key, model, payload, auth_header=None):
             {"role": "user", "content": payload},
         ],
         "temperature": 0.2,
+        "max_tokens": 8000,
+        "response_format": {"type": "json_object"},
     }).encode("utf-8")
     auth = auth_header if auth_header is not None else "Bearer " + api_key
     req = urllib.request.Request(
@@ -551,8 +553,13 @@ def cmd_translate(args):
                 print("  retry %d: invalid JSON (%s)" % (attempt, exc))
                 text = None
         if data is None:
+            raw = text if text else ""
             print("ERROR: model did not return usable JSON for batch %d; nothing written"
                   % n)
+            print("RAW RESPONSE START")
+            print(raw[:600])
+            print("RAW RESPONSE END")
+            print("content length %d" % len(raw))
             return 1
         unknown = [k for k in data if k not in source.entries]
         if unknown:
