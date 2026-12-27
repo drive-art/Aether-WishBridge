@@ -451,11 +451,89 @@ def _parse_translation_json(text):
     return data
 
 
-def cmd_translate(args):
-    """Ask OpenRouter for missing keys, then import through cmd_import."""
-    lang = args.lang
-    file_name = args.file
-    count = args.count
+def _translate_file(lang, file_name, count):
+    """Ask OpenRouter for missing keys of one file, then import through cmd_import.
+
+    Returns the number of keys imported, or 0 if nothing was missing, or 1 on error."""
+    src_path = os.path.join(RES_DIR, "values", file_name)
+    target_path = os.path.join(RES_DIR, "values-" + lang, file_name)
+    if not os.path.exists(src_path):
+        print("ERROR: no English values/%s" % file_name)
+        return 1
+    source = Resource(src_path)
+    target = Resource(target_path) if os.path.exists(target_path) else None
+    already = set(target.entries) if target is not None else set()
+    missing = [n for n in source.order if n not in already]
+    if not missing:
+        print("Nothing to translate: %s/%s is up to date" % (lang, file_name))
+        return 0
+    if count <= 0:
+        print("ERROR: count must be > 0")
+        return 1
+    count = min(count, len(missing))
+    batch_size = min(TRANSLATE_BATCH, count)
+    batches = [missing[i:i + batch_size] for i in range(0, count, batch_size)]
+    print("Translating %d missing key(s) of %s/%s in %d batch(es) of up to %d"
+          % (count, lang, file_name, len(batches), batch_size))
+    merged = {}
+    models = [os.environ.get("OPENROUTER_MODEL")] if os.environ.get("OPENROUTER_MODEL") \
+        else list(DEFAULT_MODELS)
+    for n, keys in enumerate(batches, 1):
+        lines = []
+        for key in keys:
+            entry = source.entries[key]
+            if entry["kind"] == PLURAL_TAG:
+                text = "\n".join("%s=%s" % (q, v) for q, v in entry["items"].items())
+            else:
+                text = entry["items"][None]
+            lines.append("key: %s\nEnglish: %s\n" % (key, text))
+        payload = ("Translate these ENGLISH interface strings into %s. Keep the key "
+                   "names and return JSON {key: translation}." % lang)
+        payload = _build_payload(payload, "\n".join(lines))
+
+def cmd_translate_all(lang, count):
+    """Translate missing keys across every values/*.xml file, shared count."""
+    files = [f for f in os.listdir(os.path.join(RES_DIR, "values"))
+             if f.endswith(".xml") and f not in ("colors.xml", "themes.xml")]
+    files.sort()
+    if "ui_extra_strings.xml" in files:
+        files.remove("ui_extra_strings.xml")
+    files.insert(0, "ui_extra_strings.xml")
+    total = 0
+    touched = 0
+    for file_name in files:
+        src_path = os.path.join(RES_DIR, "values", file_name)
+        target_path = os.path.join(RES_DIR, "values-" + lang, file_name)
+        source = Resource(src_path)
+        target = Resource(target_path) if os.path.exists(target_path) else None
+        already = set(target.entries) if target is not None else set()
+        if all(k in already for k in source.order):
+            print("skip %s: up to date" % file_name, flush=True)
+            continue
+        print("file %s/%s, %d of %d budget left"
+              % (lang, file_name, count - total, count), flush=True)
+        rc = cmd_translate(lang, file_name, max(0, count - total))
+        if rc != 0:
+            print("FAILED %s/%s with exit %d; earlier imports kept"
+                  % (lang, file_name, rc))
+            return 1
+        imported = len(Resource(target_path).entries) - len(already) \
+            if os.path.exists(target_path) else 0
+        total += imported
+        touched += 1
+        print("file %s/%s: %d new key(s), %d total, %d budget left"
+              % (lang, file_name, imported, total, count - total), flush=True)
+        if total >= count:
+            break
+    print("SUMMARY ALL: translated %d keys, files touched %d"
+          % (total, touched))
+    return 0
+
+
+def cmd_translate(lang, file_name, count):
+    """Translate the missing keys of one file in batches of TRANSLATE_BATCH.
+
+    Returns the number of keys imported, or 1 on error."""
     src_path = os.path.join(RES_DIR, "values", file_name)
     target_path = os.path.join(RES_DIR, "values-" + lang, file_name)
     if not os.path.exists(src_path):
@@ -479,6 +557,7 @@ def cmd_translate(args):
     merged = {}
     models = [os.environ.get("OPENROUTER_MODEL")] if os.environ.get("OPENROUTER_MODEL") \
         else list(DEFAULT_MODELS)
+    total_new = 0
     for n, keys in enumerate(batches, 1):
         lines = []
         for key in keys:
@@ -589,6 +668,7 @@ def cmd_translate(args):
                   % (n, len(unknown), ", ".join(unknown[:5])))
             return 1
         merged.update(data)
+        total_new += len(data)
         json_path = os.path.join(SCRIPT_DIR, "translate-%s-%s.json"
                                  % (lang, file_name.replace(".xml", "")))
         _merge_json(json_path, merged)
@@ -819,7 +899,9 @@ def main(argv=None):
         return cmd_check(args)
 
     if args.command == "translate":
-        return cmd_translate(args)
+        if args.file == "all":
+            return cmd_translate_all(args.lang, args.count)
+        return cmd_translate(args.lang, args.file, args.count)
     return 1
 
 
