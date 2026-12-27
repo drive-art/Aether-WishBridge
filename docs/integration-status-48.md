@@ -12,7 +12,7 @@
 | 1 | UI: model & reasoning at top | ✅ подключено и проверено | ChatWorkspaceScreen.kt, MessageComposer.kt |
 | 2 | Contrast: AMOLED default themeMode | ✅ подключено и проверено | SettingsRepository.kt:560, ThemeMode.AMOLED |
 | 3 | Welcome duplicate guard | 🟡 подключено, не проверено | ChatViewModel.kt:1200+, welcome_sent_count |
-| 4 | Gboard microphone fix | 🟡 подключено, не проверено | MessageComposer.kt:494-498 (keyboardType, imeOptions) |
+| 4 | Gboard microphone fix | ✅ подключено и проверено: проверено на телефоне 2026-12-27, Gboard микрофон работает, владелец диктует голосом | MessageComposer.kt:494-498 (keyboardType, imeOptions) |
 | 5 | Crash analysis (Dec 22) | ✅ подключено и проверено | — (диагностика) |
 | 6 | Rename Aether → Aletheia (UI) | ✅ подключено и проверено | Strings.xml, ChatWorkspaceScreen.kt, Sidebar |
 | 7 | Time estimation (elapsed + remaining) | ✅ подключено и проверено | TaskControls.kt: LimitMeters |
@@ -58,4 +58,4 @@
 | 47 | Self-diagnosis journal | 🟡 подключено, не проверено | MainActivity.kt:84-111 + SettingsPage.SELF_DIAGNOSIS → SelfDiagnosisSection.kt |
 | 48 | Rollback to comfortable state | 🟡 подключено, не проверено | git commit cf85ab9d (48: Rollback) |
 
-**Итог:** ✅ 9 | 🟡 30 | ⚪ 5 | 🔴 4 | ⚫ 0 = **48**
+**Итог:** ✅ 10 | 🟡 29 | ⚪ 5 | 🔴 4 | ⚫ 0 = **48**
