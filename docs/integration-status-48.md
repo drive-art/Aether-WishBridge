@@ -47,10 +47,10 @@
 | 36 | OfflineSpeech JNI binding | 🔴 заглушка | OfflineSpeech.kt:210-214 (external fun) |
 | 37 | FileManager integration | ⚪ написано, не подключено | AetherApp.kt:705, FileManager.kt |
 | 38 | ContextEconomy integration | ⚪ написано, не подключено | AetherApp.kt:706, ContextEconomy.kt |
-| 39 | Live character (CPU/temp) | 🟡 подключено, не проверено | LiveCharacterSection.kt, LiveCharacterEngine.kt |
+| 39 | Live character (CPU/temp) | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | LiveCharacterSection.kt, LiveCharacterEngine.kt |
 | 40 | Provider limit fix | ✅ подключено и проверено | ProviderRepository.kt, FallbackPolicy |
 | 41 | Localization (RU/EN/…) | ✅ подключено и проверено | strings.xml + 25 локалей в assets/learn/ |
-| 42 | Single «What needs to be done» field | 🟡 подключено, не проверено | MessageComposer.kt, TaskControls.kt |
+| 42 | Single «What needs to be done» field | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | MessageComposer.kt, TaskControls.kt |
 | 43 | Character name | ✅ подключено и проверено | SettingsRepository.kt, SoulManager.kt |
 | 44 | Aether→Aletheia audit complete | 🟡 подключено, не проверено | Strings.xml, About section, app_name |
 | 45 | Gratitude feature (heart chip) | 🟡 подключено, не проверено | ChatViewModel.kt, ChatUiState.pendingGratitude |
@@ -58,4 +58,4 @@
 | 47 | Self-diagnosis journal | 🟡 подключено, не проверено | MainActivity.kt:84-111 + SettingsPage.SELF_DIAGNOSIS → SelfDiagnosisSection.kt |
 | 48 | Rollback to comfortable state | 🟡 подключено, не проверено | git commit cf85ab9d (48: Rollback) |
 
-**Итог:** ✅ 10 | 🟡 29 | ⚪ 5 | 🔴 4 | ⚫ 0 = **48**
+**Итог:** ✅ 12 | 🟡 27 | ⚪ 5 | 🔴 4 | ⚫ 0 = **48**
