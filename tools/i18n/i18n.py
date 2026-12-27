@@ -328,6 +328,9 @@ def cmd_extract(args):
 TRANSLATE_BATCH = 50
 TRANSLATE_PAUSE = 4.0
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_PAUSE = 10.0
 TRANSLATABLE_TERMS = ("Aletheia", "Aether", "GitHub", "API", "MCP")
 DEFAULT_MODELS = [
     "z-ai/glm-5.3:free",
@@ -363,12 +366,9 @@ SYSTEM_PROMPT = (
 )
 
 
-def _post_openrouter(payload, model):
-    """POST one chat completion to OpenRouter using only the standard library."""
-    api_key = os.environ.get("OPENROUTER_API_KEY")
+def _post_chat(url, api_key, model, payload, auth_header=None):
+    """POST one chat completion to an OpenAI-compatible endpoint (OpenRouter or Groq)."""
     if not api_key:
-        print("ERROR: OPENROUTER_API_KEY is not set. Refusing to call OpenRouter.",
-              file=sys.stderr)
         return None, None
     body = json.dumps({
         "model": model,
@@ -378,12 +378,13 @@ def _post_openrouter(payload, model):
         ],
         "temperature": 0.2,
     }).encode("utf-8")
+    auth = auth_header if auth_header is not None else "Bearer " + api_key
     req = urllib.request.Request(
-        OPENROUTER_URL,
+        url,
         data=body,
         method="POST",
         headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + api_key},
+                 "Authorization": auth},
     )
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
@@ -391,17 +392,34 @@ def _post_openrouter(payload, model):
     except urllib.error.HTTPError as exc:
         return None, exc.code
     except urllib.error.URLError as exc:
-        print("ERROR: cannot reach OpenRouter: %s" % exc.reason, file=sys.stderr)
+        print("ERROR: cannot reach %s: %s" % (url, exc.reason), file=sys.stderr)
         return None, None
     except OSError as exc:
-        print("ERROR: OpenRouter request failed: %s" % exc, file=sys.stderr)
+        print("ERROR: %s request failed: %s" % (url, exc), file=sys.stderr)
         return None, None
     try:
         choice = json.loads(raw)["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError) as exc:
-        print("ERROR: unexpected OpenRouter response: %s" % exc, file=sys.stderr)
+        print("ERROR: unexpected %s response: %s" % (url, exc), file=sys.stderr)
         return None, None
     return choice, None
+
+
+def _post_openrouter(payload, model):
+    """POST one chat completion to OpenRouter using only the standard library."""
+    api_key = os.environ.get("OPENROUTER_API_KEY")
+    if not api_key:
+        print("ERROR: OPENROUTER_API_KEY is not set. Refusing to call OpenRouter.",
+              file=sys.stderr)
+        return None, None
+    return _post_chat(OPENROUTER_URL, api_key, model, payload,
+                      auth_header="[redacted] + " + api_key)
+
+
+def _post_groq(payload, model):
+    """POST one chat completion to Groq using only the standard library."""
+    api_key = os.environ.get("GROQ_API_KEY")
+    return _post_chat(GROQ_URL, api_key, model, payload)
 
 
 def _parse_translation_json(text):
@@ -480,16 +498,36 @@ def cmd_translate(args):
             print("model %s HTTP %s, trying next" % (model, code))
             time.sleep(5)
         if chosen_model is None:
-            print("ERROR: all models failed for batch %d; last HTTP %s; nothing written"
-                  % (n, last_code), file=sys.stderr)
-            return 1
+            groq_key = os.environ.get("GROQ_API_KEY")
+            if groq_key:
+                groq_model = os.environ.get("GROQ_MODEL") or GROQ_MODEL
+                print("trying provider groq model %s" % groq_model)
+                time.sleep(GROQ_PAUSE)
+                chosen, code = _post_groq(payload, groq_model)
+                if chosen is not None:
+                    chosen_model = "groq/%s" % groq_model
+                elif code is None:
+                    print("model %s error, trying next" % groq_model)
+                else:
+                    last_code = code
+                    if code in (401, 403):
+                        print("ERROR: Groq returned HTTP %s" % code, file=sys.stderr)
+                        return 1
+                    print("model %s HTTP %s, trying next" % (groq_model, code))
+            if chosen_model is None:
+                print("ERROR: all models failed for batch %d; last HTTP %s; nothing written"
+                      % (n, last_code), file=sys.stderr)
+                return 1
         print("batch %d/%d: %d keys via %s" % (n, len(batches), len(keys), chosen_model),
               flush=True)
         data = None
         text = chosen
         for attempt in (1, 2):
             if attempt == 2:
-                text, code = _post_openrouter(payload, chosen_model)
+                if chosen_model.startswith("groq/"):
+                    text, code = _post_groq(payload, chosen_model[len("groq/"):])
+                else:
+                    text, code = _post_openrouter(payload, chosen_model)
                 if text is None:
                     print("ERROR: model %s HTTP %s on retry for batch %d; nothing written"
                           % (chosen_model, code, n), file=sys.stderr)
@@ -516,7 +554,7 @@ def cmd_translate(args):
         print("ERROR: no translations returned; nothing written")
         return 1
     json_path = os.path.join(SCRIPT_DIR, "translate-%s-%s.json"
-                            % (lang, file_name.replace(".xml", "")))
+                             % (lang, file_name.replace(".xml", "")))
     try:
         with open(json_path, "w", encoding="utf-8") as fh:
             json.dump(merged, fh, ensure_ascii=False, indent=2)

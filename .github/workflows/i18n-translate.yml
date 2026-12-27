@@ -28,6 +28,7 @@ jobs:
       - name: Translate missing keys via OpenRouter
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           python3 tools/i18n/i18n.py translate \
             "${{ inputs.lang }}" \
