@@ -393,7 +393,8 @@ def _post_chat(url, api_key, model, payload, auth_header=None):
         data=body,
         method="POST",
         headers={"Content-Type": "application/json",
-                 "Authorization": auth},
+                 "Authorization": auth,
+                 "User-Agent": "Aletheia-i18n/0.3"},
     )
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
