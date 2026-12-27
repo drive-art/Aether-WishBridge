@@ -63,8 +63,8 @@ android {
         applicationId = "com.aether.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 47
-        versionName = "Aletheia 0.2"
+        versionCode = 48
+        versionName = "Aletheia 0.3"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
