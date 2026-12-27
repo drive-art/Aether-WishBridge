@@ -1,0 +1,27 @@
+name: Feedback / Feedback
+description: Что понравилось, что мешает
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: liked
+    attributes:
+      label: Что понравилось
+      description: Что в Aletheia работает хорошо и стоит сохранить.
+    validations:
+      required: false
+  - type: textarea
+    id: hindered
+    attributes:
+      label: Что мешает или непонятно
+      description: Что путает, не работает как ожидали или не находится.
+      placeholder: Я хотел..., но...
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: Телефон и Android
+      placeholder: Например, Pixel 8, Android 15, Aletheia 0.3
+    validations:
+      required: false

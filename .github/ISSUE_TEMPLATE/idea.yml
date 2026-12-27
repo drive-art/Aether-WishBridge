@@ -1,0 +1,28 @@
+name: Idea / Idea
+description: Предложить улучшение Aletheia
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Что предлагаешь
+      description: Что бы вы хотели, чтобы умело или удобно умело в приложении?
+      placeholder: Например, когда я..., мне нужно..., сейчас...
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Зачем это нужно
+      description: Как это изменит вашу работу или саму фразу, которую вы хотите сказать.
+      placeholder: Раньше я...
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Версия приложения
+      placeholder: Aletheia 0.3
+    validations:
+      required: false
