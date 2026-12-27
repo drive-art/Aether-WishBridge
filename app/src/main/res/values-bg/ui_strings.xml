@@ -607,5 +607,26 @@
     <string name="ui_ssh_key">SSH ключ</string>
     <string name="ui_paste_private_key">Вставете частния ключ</string>
     <string name="ui_key_passphrase_optional">Парола за ключа (незадължително)</string>
+    <string name="ui_shizuku_is_disabled">Shizuku е изключен</string>
+    <string name="ui_shizuku_is_no_longer_available_its_server">Shizuku вече не е наличен. Сървърът му може да е спрян или уничтожен </string>
+    <string name="ui_limits_resets">Ограничения &amp; нулиране</string>
+    <string name="ui_view_live_limits_in_chatgpt">Покажи живи ограничения в ChatGPT</string>
+    <string name="ui_view_usage">Покажи използването</string>
+    <string name="ui_the_model_directory_lists_reasoning_support_this">Директорията на моделите обявява подкрепа за мислене. Тази свързаност не е потвърдила това. Видим текст на мисленен зависи от доставчика.</string>
+    <string name="ui_this_connection_s_catalog_reports_reasoning_support">Каталогът на тази свързаност обявява подкрепа за мислене. То не гарантира, че доставчикът показва текст на мислене.</string>
+    <string name="ui_you_marked_this_custom_model_as_a">Ти беше отметил този custom model като reasoning model. Неговият доставчик не е потвърдил това настройка.</string>
+    <string name="ui_refreshing_models">Обновява моделите</string>
+    <string name="ui_workspace_root_732">Корен на работното пространство</string>
+    <string name="ui_could_not_list">Не мога да обикоря %1$s</string>
+    <string name="ui_refresh_files">Обнови файловете</string>
+    <string name="ui_reload_the_current_folder">Перезареди текущата папка</string>
+    <string name="ui_filter_current_folder">Филтър върху текущата папка</string>
+    <string name="ui_filter_names_in_this_folder">Филтър на имена в тази папка</string>
+    <string name="ui_github_commit_push">GitHub · Commit &amp; push</string>
+    <string name="ui_review_and_publish_workspace_changes">Прегледай и публикувай промени в работното пространство</string>
+    <string name="ui_show_changes">Покажи промените</string>
+    <string name="ui_review_changes_made_in_this_chat">Прегледай промените в този чат</string>
+    <string name="ui_refresh">Обнови</string>
+    <string name="ui_filter_this_folder">Филтър върху тази папка</string>
 
 </resources>
