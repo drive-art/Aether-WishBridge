@@ -205,10 +205,13 @@ def check_file(source, target, lang, file_name, extra_errors):
         if name not in target.strings:
             continue
         counts["target_strings"] += 1
-        want = placeholder_signature(source.strings[name][None])
-        got = placeholder_signature(target.strings[name][None])
+        if None not in source.strings[name]["items"]:
+            continue
+        want = placeholder_signature(source.strings[name]["items"][None])
+        got = placeholder_signature(target.strings[name]["items"][None])
         if want != got:
-            errors.append("PLACEHOLDER %s: English %s vs %s: %r" % (name, want, got, target.strings[name][None]))
+            errors.append("PLACEHOLDER %s: English %s vs %s: %r"
+                          % (name, want, got, target.strings[name]["items"][None]))
     for name, entry in source.plurals.items():
         counts["source_plurals"] += 1
         if name not in target.plurals:
@@ -435,7 +438,6 @@ def cmd_check(args):
     if not os.path.isdir(lang_dir):
         print("ERROR: no %s directory" % lang_dir)
         return 1
-    source_root = Resource(os.path.join(res_dir, "values"))
     problems = 0
     file_total = 0
     for fname in sorted(os.listdir(lang_dir)):
