@@ -188,6 +188,15 @@ def append_entries(path, entries):
         fh.write("\n".join(lines).rstrip("\n") + "\n")
 
 
+def _merge_json(json_path, merged):
+    """Write merged dict to json_path atomically enough for a crash between batches."""
+    tmp = json_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(merged, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    os.replace(tmp, json_path)
+
+
 def load_translations(json_path):
     with open(json_path, "r", encoding="utf-8") as fh:
         data = json.load(fh)
@@ -492,9 +501,6 @@ def cmd_translate(args):
                 print("model %s error, trying next" % model)
                 continue
             last_code = code
-            if code in (401, 403):
-                print("ERROR: OpenRouter returned HTTP %s" % code, file=sys.stderr)
-                return 1
             print("model %s HTTP %s, trying next" % (model, code))
             time.sleep(5)
         if chosen_model is None:
@@ -511,12 +517,15 @@ def cmd_translate(args):
                 else:
                     last_code = code
                     if code in (401, 403):
-                        print("ERROR: Groq returned HTTP %s" % code, file=sys.stderr)
-                        return 1
-                    print("model %s HTTP %s, trying next" % (groq_model, code))
+                        print("ERROR: Groq returned HTTP %s; this batch counts as failed"
+                              % code, file=sys.stderr)
+                    else:
+                        print("model %s HTTP %s, trying next" % (groq_model, code))
             if chosen_model is None:
                 print("ERROR: all models failed for batch %d; last HTTP %s; nothing written"
                       % (n, last_code), file=sys.stderr)
+                print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
+                      % (len(merged), len(source.order), target_path, n))
                 return 1
         print("batch %d/%d: %d keys via %s" % (n, len(batches), len(keys), chosen_model),
               flush=True)
@@ -531,6 +540,8 @@ def cmd_translate(args):
                 if text is None:
                     print("ERROR: model %s HTTP %s on retry for batch %d; nothing written"
                           % (chosen_model, code, n), file=sys.stderr)
+                    print("SUMMARY: translated %d of %d key(s), written to %s; retry for batch %d failed"
+                          % (len(merged), len(source.order), target_path, n))
                     return 1
             try:
                 data = _parse_translation_json(text)
@@ -548,13 +559,17 @@ def cmd_translate(args):
                   % (n, len(unknown), ", ".join(unknown[:5])))
             return 1
         merged.update(data)
+        json_path = os.path.join(SCRIPT_DIR, "translate-%s-%s.json"
+                                 % (lang, file_name.replace(".xml", "")))
+        _merge_json(json_path, merged)
+        print("batch %d/%d written: %s" % (n, len(batches), json_path), flush=True)
         if n < len(batches):
             time.sleep(TRANSLATE_PAUSE)
     if not merged:
         print("ERROR: no translations returned; nothing written")
+        print("SUMMARY: translated 0 of %d key(s), nothing written to %s"
+              % (len(source.order), target_path))
         return 1
-    json_path = os.path.join(SCRIPT_DIR, "translate-%s-%s.json"
-                             % (lang, file_name.replace(".xml", "")))
     try:
         with open(json_path, "w", encoding="utf-8") as fh:
             json.dump(merged, fh, ensure_ascii=False, indent=2)
@@ -567,9 +582,13 @@ def cmd_translate(args):
     if rc != 0:
         print("IMPORT FAILED for %s/%s; %s left unchanged"
               % (lang, file_name, target_path))
+        print("SUMMARY: translated %d of %d key(s), written to %s; partial result kept in %s"
+              % (len(merged), len(source.order), target_path, json_path))
         return rc
     print("TRANSLATE OK: %d key(s) imported into %s"
           % (len(merged), target_path))
+    print("SUMMARY: translated %d of %d key(s), written to %s"
+          % (len(merged), len(source.order), target_path))
     return 0
 
 
