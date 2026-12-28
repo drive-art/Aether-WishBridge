@@ -22,13 +22,13 @@ class SecurityHardening(private val context: Context) {
 
     // Patterns for secrets/tokens in logs
     private val secretPatterns = listOf(
-        Pattern.compile("(?:api[_-]?key|token|secret|password|auth[_-]?token|bearer)[\\\"']?\\\\s*[:=]\\\\s*[\\\"']?([a-zA-Z0-9._-]{20,})", Pattern.CASE_INSENSITIVE),
+        Pattern.compile("(?:api[_-]?key|token|secret|password|auth[_-]?token|bearer)[\\\"']?\\s*[:=]\\s*[\\\"']?([a-zA-Z0-9._-]{20,})", Pattern.CASE_INSENSITIVE),
         Pattern.compile("(?:sk-|pk-)[a-zA-Z0-9]{32,}"), // OpenAI-style keys
         Pattern.compile("ghp_[a-zA-Z0-9]{36}"), // GitHub PAT
         Pattern.compile("glpat-[a-zA-Z0-9_-]{20,}"), // GitLab PAT
         Pattern.compile("xoxb-[a-zA-Z0-9-]{50,}"), // Slack bot token
-        Pattern.compile("Bearer\\\\s+[a-zA-Z0-9._-]{20,}"),
-        Pattern.compile("Authorization:\\\\s*[\\\"']?[a-zA-Z0-9._-]{20,}"),
+        Pattern.compile("Bearer\\s+[a-zA-Z0-9._-]{20,}"),
+        Pattern.compile("Authorization:\\s*[\\\"']?[a-zA-Z0-9._-]{20,}"),
     )
 
     // Our app's certificate fingerprint (SHA-256)
