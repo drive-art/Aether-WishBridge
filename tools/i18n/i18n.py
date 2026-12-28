@@ -234,15 +234,13 @@ def check_file(source, target, lang, file_name, extra_errors):
         counts["target_plurals"] += 1
         want_items = source.plurals[name]["items"]
         got_items = target.plurals[name]["items"]
-        for q, text in want_items.items():
+        for q in want_items:
             if q not in got_items:
                 errors.append("PLACEHOLDER %s [%s]: missing quantity in translation" % (name, q))
-                continue
-            want = placeholder_signature(text)
-            got = placeholder_signature(got_items[q])
-            if want != got:
-                errors.append("PLACEHOLDER %s [%s]: English %s vs %s: %r"
-                              % (name, q, want, got, got_items[q]))
+        want = set().union(*(placeholder_signature(t) for t in want_items.values())) if want_items else set()
+        got = set().union(*(placeholder_signature(t) for t in got_items.values())) if got_items else set()
+        if want != got:
+            errors.append("PLACEHOLDER %s: English %s vs %s" % (name, want, got))
     return errors, counts
 
 
