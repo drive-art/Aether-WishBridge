@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_saved">Запазено</string>
+    <string name="sidebar_saved_answers">Запазени отговори</string>
+    <string name="sidebar_saved_count_description">Запазени отговори, %1$d</string>
+    <string name="sidebar_saved_answer">Запазен отговор</string>
+    <string name="sidebar_open_in_chat">Отворете в чата</string>
+    <string name="sidebar_remove_saved">Премахнете от запазените</string>
+    <string name="chat_save_answer">Запазете отговор</string>
+    <string name="chat_answer_saved">Отговорът е запазен</string>
+    <string name="chat_answer_unsaved">Премахнато от запазените</string>
+
+</resources>

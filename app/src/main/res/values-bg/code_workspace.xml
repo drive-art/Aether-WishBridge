@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="work_more">Още</string>
+    <string name="work_start">Какво искате да направите?</string>
+    <string name="work_act">Направете промени</string>
+    <string name="work_plan">Планиране</string>
+    <string name="work_dual">Планирайте и изпълнете</string>
+    <string name="work_act_detail">Агентът може да редактира файлове и да изпълнява проверки. Изберете задача или я опишете по-долу.</string>
+    <string name="work_plan_detail">Агентът ще прегледа проекта и ще предложи план. Редактирането на файлове е изключено в този режим.</string>
+    <string name="work_dual_detail">Отделни модели се грижат за планиране и изпълнение.</string>
+    <string name="work_to_plan">Само планиране</string>
+    <string name="work_to_act">Позволете редактиране</string>
+    <string name="work_mention">@ Файл</string>
+    <string name="work_make">Добавете функция</string>
+    <string name="work_make_hint">Създайте я и проверете как работи</string>
+    <string name="work_make_example">Добавете филтър за търсене към списъка с файлове</string>
+    <string name="work_debug">Отстранете грешка</string>
+    <string name="work_debug_hint">Намерете причината и проверете поправката</string>
+    <string name="work_debug_example">Чернова изчезва, когато завъртя екрана</string>
+    <string name="work_explain">Обяснете кода</string>
+    <string name="work_explain_hint">Следвайте пример стъпка по стъпка</string>
+    <string name="work_explain_example">Как приложението запазва чернова във @Editor.kt?</string>
+    <string name="work_tests">Напишете тестове</string>
+    <string name="work_tests_hint">Обхванете нормални и гранични случаи</string>
+    <string name="work_tests_example">Тествайте празен вход и емоджи в парсера</string>
+    <string name="work_refactor">Оптимизирайте кода</string>
+    <string name="work_refactor_hint">Запазете същото поведение</string>
+    <string name="work_refactor_example">Премахнете повторящи се проверки във формуляра за вход</string>
+    <string name="work_check">Проверете проекта</string>
+    <string name="work_check_hint">Изпълнете съществуващи тестове или проверки на изграждането</string>
+    <string name="work_check_example">Изпълнете тестовете за променения модул</string>
+    <string name="work_saved">Промените са запазени</string>
+    <string name="work_ready">Чернова готова</string>
+    <string name="work_writing">Записване на промените…</string>
+    <string name="work_details">Технически детайли</string>
+    <string name="work_hide_details">Скрийте детайлите</string>
+    <string name="work_diff_legend">+ добавени   − премахнати</string>
+    <string name="work_preview_wrap">Пренасяне на редове</string>
+    <string name="work_review_hint">Докоснете файл, за да сравните версии</string>
+    <string name="work_explain_change">Обяснете промените</string>
+    <string name="work_ask_change">Обяснете какво се промени в %1$s. Прегледайте един пример преди и след редакцията и посочете какво да проверите.</string>
+    <string name="work_verified">Проверките преминаха</string>
+    <string name="work_failed">Проверките не успяха</string>
+    <string name="work_stale">Изпълнете проверките отново</string>
+    <string name="work_unknown">Резултатът не е потвърден</string>
+    <string name="work_empty">Няма резултати от проверките</string>
+    <string name="work_empty_detail">Не е записан резултат от изграждане, тест или линт за тези промени.</string>
+    <string name="work_summary">Преминали %1$d от %2$d</string>
+    <string name="work_fail_count">Неуспешни %1$d от %2$d</string>
+    <string name="work_recheck">Промените бяха направени след последната успешна проверка.</string>
+    <string name="work_check_action">Подгответе проверка</string>
+    <string name="work_check_request">Проверете текущото състояние на проекта. Изпълнете съответните съществуващи тестове и обяснете евентуалните неуспехи.</string>
+
+</resources>

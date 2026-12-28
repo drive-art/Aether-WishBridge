@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_select">Изберете</string>
+    <string name="sidebar_selected_count">%1$d избрани</string>
+    <string name="sidebar_select_all">Изберете всички</string>
+    <string name="sidebar_clear_selection">Изчистете избора</string>
+    <string name="sidebar_exit_selection">Излезте от избора</string>
+    <string name="sidebar_select_chat">Изберете %1$s</string>
+    <string name="sidebar_details">Подробности</string>
+    <string name="sidebar_other_chats">Други чатове</string>
+    <string name="sidebar_model_unavailable">Недостъпно</string>
+    <string name="sidebar_delete_selected">Изтриване на избраните чатове?</string>
+    <string name="sidebar_delete_selected_message">Изтриване на тези чатове и тяхната история на разговорите? Това не може да бъде отменено.</string>
+    <string name="sidebar_delete_running">Текущите задачи в тези чатове ще бъдат спряни.</string>
+    <string name="sidebar_selection_error">Не можахме да изпълним това действие. Моля, опитайте отново.</string>
+    <plurals name="sidebar_archived_count">
+        <item quantity="one">one=%1$d чат архивиран
+other=%1$d чата архивирани</item>
+        <item quantity="other">one=%1$d чат архивиран
+other=%1$d чата архивирани</item>
+    </plurals>
+    <plurals name="sidebar_restored_count">
+        <item quantity="one">one=%1$d чат възстановен
+other=%1$d чата възстановени</item>
+        <item quantity="other">one=%1$d чат възстановен
+other=%1$d чата възстановени</item>
+    </plurals>
+
+</resources>

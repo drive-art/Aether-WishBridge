@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="code_explore_read">
+        <item quantity="one">one=прочетохте %1$d файл
+other=прочетохте %1$d файла</item>
+        <item quantity="other">one=прочетохте %1$d файл
+other=прочетохте %1$d файла</item>
+    </plurals>
+    <plurals name="code_explore_search">
+        <item quantity="one">one=търсихте %1$d път
+other=търсихте %1$d пъти</item>
+        <item quantity="other">one=търсихте %1$d път
+other=търсихте %1$d пъти</item>
+    </plurals>
+    <plurals name="code_explore_list">
+        <item quantity="one">one=изброихте %1$d папка
+other=изброихте %1$d папки</item>
+        <item quantity="other">one=изброихте %1$d папка
+other=изброихте %1$d папки</item>
+    </plurals>
+    <plurals name="code_explore_web">
+        <item quantity="one">one=проверихте %1$d уеб източник
+other=проверихте %1$d уеб източника</item>
+        <item quantity="other">one=проверихте %1$d уеб източник
+other=проверихте %1$d уеб източника</item>
+    </plurals>
+    <plurals name="code_explore_memory">
+        <item quantity="one">one=възвикахте %1$d памет
+other=възвикахте %1$d памети</item>
+        <item quantity="other">one=възвикахте %1$d памет
+other=възвикахте %1$d памети</item>
+    </plurals>
+    <plurals name="code_explore_other">
+        <item quantity="one">one=изпълнихте %1$d проверка
+other=изпълнихте %1$d проверки</item>
+        <item quantity="other">one=изпълнихте %1$d проверка
+other=изпълнихте %1$d проверки</item>
+    </plurals>
+    <plurals name="code_explore_failed">
+        <item quantity="one">one=%1$d неуспешен
+other=%1$d неуспешни</item>
+        <item quantity="other">one=%1$d неуспешен
+other=%1$d неуспешни</item>
+    </plurals>
+    <string name="code_explore_exploring">Разглеждане</string>
+    <string name="code_live_writing_line">Записване на ред %1$d</string>
+    <string name="code_live_editing_lines">Презаписване на %1$d реда</string>
+    <string name="code_live_waiting_for_code">Изчакване на код</string>
+    <string name="context_tab_limits">Ограничения</string>
+    <string name="context_free_tokens">%1$s свободни</string>
+    <string name="context_used">използвани</string>
+    <string name="context_cache_hit_rate_short">Процент на кеш удари</string>
+    <string name="context_requests_short">Заявки</string>
+    <string name="context_limit_used">Използвани %1$s от %2$s</string>
+    <string name="code_cache_catalog_price">Някои заявки използват листовата цена от каталога на модела. Вашият доставчик може да таксува по различен начин.</string>
+    <plurals name="browser_steps_open">
+        <item quantity="one">one=отворихте %1$d страница
+other=отворихте %1$d страници</item>
+        <item quantity="other">one=отворихте %1$d страница
+other=отворихте %1$d страници</item>
+    </plurals>
+    <plurals name="browser_steps_click">
+        <item quantity="one">one=кликнахте веднъж
+other=кликнахте %1$d пъти</item>
+        <item quantity="other">one=кликнахте веднъж
+other=кликнахте %1$d пъти</item>
+    </plurals>
+    <plurals name="browser_steps_type">
+        <item quantity="one">one=въведохте веднъж
+other=въведохте %1$d пъти</item>
+        <item quantity="other">one=въведохте веднъж
+other=въведохте %1$d пъти</item>
+    </plurals>
+    <plurals name="browser_steps_screenshot">
+        <item quantity="one">one=направихте %1$d снимка
+other=направихте %1$d снимки</item>
+        <item quantity="other">one=направихте %1$d снимка
+other=направихте %1$d снимки</item>
+    </plurals>
+    <plurals name="browser_steps_read">
+        <item quantity="one">one=прочетохте страницата веднъж
+other=прочетохте страницата %1$d пъти</item>
+        <item quantity="other">one=прочетохте страницата веднъж
+other=прочетохте страницата %1$d пъти</item>
+    </plurals>
+    <plurals name="browser_steps_other">
+        <item quantity="one">one=%1$d друга стъпка
+other=%1$d други стъпки</item>
+        <item quantity="other">one=%1$d друга стъпка
+other=%1$d други стъпки</item>
+    </plurals>
+    <string name="browser_steps_using">Използване на браузъра</string>
+
+</resources>
