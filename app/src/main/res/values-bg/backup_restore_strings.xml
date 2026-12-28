@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Резервно копиране и възстановяване</string>
+    <string name="backup_card_body">Запазете вашите чатове заедно с техните изображения, статистика за използване, спомени и откъси в един файл. API ключовете и настройките никога не се включват.</string>
+    <string name="backup_action_back_up">Резервно копиране</string>
+    <string name="backup_action_restore">Възстановяване</string>
+    <string name="backup_pick_title">Резервно копиране на чатове</string>
+    <string name="backup_pick_subtitle">Изберете чатове и допълнителни данни, които да бъдат включени във файла.</string>
+    <string name="backup_search_hint">Търсене на чатове</string>
+    <string name="backup_select_all">Избиране на всички</string>
+    <string name="backup_select_none">Изчисти</string>
+    <string name="backup_option_images">Изображения</string>
+    <string name="backup_option_usage">Статистика за използване</string>
+    <string name="backup_option_memories">Спомени</string>
+    <string name="backup_option_snippets">Откъси</string>
+    <string name="backup_no_chats">Все още няма чатове. Спомените и откъсите все още могат да бъдат резервирани.</string>
+    <string name="backup_no_matches">Няма чатове, отговарящи на вашето търсене.</string>
+    <string name="backup_extras_only">Резервиране на допълнителни данни</string>
+    <string name="backup_loading_chats">Събиране на вашите чатове</string>
+    <string name="backup_packing">Опаковане на чатове</string>
+    <string name="backup_packing_extras">Добавяне на изображения и спомени</string>
+    <string name="backup_progress_count">%1$d of %2$d</string>
+    <string name="backup_keep_open">Оставете приложението отворено, докато това завърши.</string>
+    <string name="backup_cancel">Отказ</string>
+    <string name="backup_cancelled">Резервното копиране е отменено. Не е създаден файл.</string>
+    <string name="backup_done_title">Резервното копиране е запазено</string>
+    <string name="backup_done_body">Съхранете този файл на сигурно място, например в облачното си хранилище.</string>
+    <string name="backup_share">Споделяне</string>
+    <string name="backup_share_chooser">Споделяне на резервно копие</string>
+    <string name="backup_done">Готово</string>
+    <string name="backup_failed_title">Резервното копиране е неуспешно</string>
+    <string name="backup_try_again">Опитайте отново</string>
+    <string name="backup_close">Затвори</string>
+    <string name="backup_unknown_error">Нещо се обърка.</string>
+    <string name="backup_untitled_chat">Чат без заглавие</string>
+    <string name="restore_reading">Четене на резервно копие</string>
+    <string name="restore_review_title">Възстановяване на чатове</string>
+    <string name="restore_from">Резервирано %1$s</string>
+    <string name="restore_legacy_note">Това е по-стар файл за резервно копиране, затова няма изображения или статистика за използване.</string>
+    <string name="restore_on_phone">На това устройство</string>
+    <string name="restore_duplicates_label">Чатове, вече налични на това устройство</string>
+    <string name="restore_skip">Пропусни</string>
+    <string name="restore_keep_both">Запази и двете</string>
+    <string name="restore_extras">Възстанови също спомени и откъси</string>
+    <string name="restore_extras_only">Възстанови допълнителни данни</string>
+    <string name="restore_working">Възстановяване на чатове</string>
+    <string name="restore_working_extras">Възстановяване на изображения и спомени</string>
+    <string name="restore_cancel_note">Чатове, възстановени преди да отмените, остават на това устройство.</string>
+    <string name="restore_cancelled">Възстановяването е спряно. Възстановените досега чатове са запазени.</string>
+    <string name="restore_done_title">Чатове са възстановени</string>
+    <string name="restore_done_body">Намерете ги в списъка с чатове.</string>
+    <string name="restore_failed_title">Възстановяването е неуспешно</string>
+    <string name="restore_empty">Това резервно копие няма чатове, спомени или откъси.</string>
+    <plurals name="backup_start_export">
+        <item quantity="one">one=Архивиране на %1$d чат
+other=Архивиране на %1$d чатове</item>
+        <item quantity="other">one=Архивиране на %1$d чат
+other=Архивиране на %1$d чатове</item>
+    </plurals>
+    <plurals name="restore_start">
+        <item quantity="one">one=Възстановяване на %1$d чат
+other=Възстановяване на %1$d чатове</item>
+        <item quantity="other">one=Възстановяване на %1$d чат
+other=Възстановяване на %1$d чатове</item>
+    </plurals>
+    <plurals name="backup_chip_chats">
+        <item quantity="one">one=%1$d чат
+other=%1$d чатове</item>
+        <item quantity="other">one=%1$d чат
+other=%1$d чатове</item>
+    </plurals>
+    <plurals name="backup_chip_messages">
+        <item quantity="one">one=%1$d съобщение
+other=%1$d съобщения</item>
+        <item quantity="other">one=%1$d съобщение
+other=%1$d съобщения</item>
+    </plurals>
+    <plurals name="backup_chip_images">
+        <item quantity="one">one=%1$d изображение
+other=%1$d изображения</item>
+        <item quantity="other">one=%1$d изображение
+other=%1$d изображения</item>
+    </plurals>
+    <plurals name="backup_chip_memories">
+        <item quantity="one">one=%1$d спомен
+other=%1$d спомени</item>
+        <item quantity="other">one=%1$d спомен
+other=%1$d спомени</item>
+    </plurals>
+    <plurals name="backup_chip_snippets">
+        <item quantity="one">one=%1$d откъс
+other=%1$d откъси</item>
+        <item quantity="other">one=%1$d откъс
+other=%1$d откъси</item>
+    </plurals>
+    <plurals name="restore_chip_skipped">
+        <item quantity="one">one=%1$d вече е тук
+other=%1$d вече са тук</item>
+        <item quantity="other">one=%1$d вече е тук
+other=%1$d вече са тук</item>
+    </plurals>
+    <plurals name="restore_chip_copies">
+        <item quantity="one">one=%1$d запазен като копие
+other=%1$d запазени като копия</item>
+        <item quantity="other">one=%1$d запазен като копие
+other=%1$d запазени като копия</item>
+    </plurals>
+
+</resources>

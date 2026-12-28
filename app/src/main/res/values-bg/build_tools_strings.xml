@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="build_tools_card_title">Инструменти за изграждане на Android</string>
+    <string name="build_tools_card_body">За да създадете APK на този телефон, агентът се нуждае първо от няколко Android инструмента. Това е еднократно настройване.</string>
+    <string name="build_tools_not_now">Не сега</string>
+    <string name="build_tools_install">Инсталирайте</string>
+    <string name="build_tools_java">Java 21</string>
+    <string name="build_tools_java_desc">Компилира Java и Kotlin изходен код</string>
+    <string name="build_tools_d8">D8</string>
+    <string name="build_tools_d8_desc">Превръща компилираните класове в Android dex код</string>
+    <string name="build_tools_aapt2">aapt2</string>
+    <string name="build_tools_aapt2_desc">Опакова ресурси и манифеста</string>
+    <string name="build_tools_apksigner">apksigner</string>
+    <string name="build_tools_apksigner_desc">Подписва APK‑то, за да може да бъде инсталирано</string>
+    <string name="build_tools_gradle">Gradle</string>
+    <string name="build_tools_gradle_desc">Изпълнява Gradle проекти – големи и бавни на телефон</string>
+    <string name="build_tools_platform">Android SDK платформа %1$d</string>
+    <string name="build_tools_platform_desc">android.jar, изтеглен от Google</string>
+    <string name="build_tools_download_note">Това е голямо изтегляне, затова Wi‑Fi помага. Файлът на SDK платформата идва от Google под лиценз Android SDK.</string>
+    <string name="build_tools_settings_summary_ready">Инсталирано</string>
+    <string name="build_tools_settings_summary_missing">Не е инсталирано</string>
+    <string name="build_tools_settings_summary_partial">%1$d от %2$d инсталирани</string>
+    <string name="build_tools_settings_summary_needs_linux">Изисква Linux среда</string>
+    <string name="build_tools_settings_needs_linux">Първо настройте Linux средата.</string>
+    <string name="build_tools_settings_body">Всичко, от което агентът се нуждае, за да създава APK‑та на това устройство. Той също може да поиска инсталиране, когато изграждането ги изисква.</string>
+    <string name="build_tools_settings_include_gradle">Включете Gradle</string>
+    <string name="build_tools_settings_installing">Инсталиране…</string>
+    <string name="build_tools_settings_reinstall">Инсталирайте липсващите</string>
+    <string name="build_tools_settings_done">Инструментите за изграждане на Android са готови.</string>
+    <string name="build_tools_settings_failed">Инсталирането не успя: %1$s</string>
+
+</resources>

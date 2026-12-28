@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_layout_title">Оформление на чата</string>
+    <string name="chat_layout_search_desc">Разстояния, междуредово разстояние и странични отстъпи в разговорите</string>
+    <string name="chat_layout_hint">Настройте разстоянията и текста в разговорите. Прегледът се актуализира, докато настройвате.</string>
+    <string name="chat_layout_density">Разстояние</string>
+    <string name="chat_density_compact">Компактно</string>
+    <string name="chat_density_default">По подразбиране</string>
+    <string name="chat_density_comfortable">Удобно</string>
+    <string name="chat_layout_line_spacing">Междуредово разстояние</string>
+    <string name="chat_layout_line_spacing_value">%1$.1fx</string>
+    <string name="chat_layout_side_margin">Странични отстъпи</string>
+    <string name="chat_layout_side_margin_value">%1$d dp</string>
+    <string name="chat_layout_reset">Нулиране</string>
+    <string name="chat_layout_preview_question">Как да запазите дълъг чат лесен за четене?</string>
+    <string name="chat_layout_preview_answer">Изберете разстоянието, което подхожда на екрана ви. По‑тясното разстояние позволява повече съдържание на малък телефон, докато по‑широкото междуредово разстояние е по‑лесно за очите при дълги отговори.</string>
+    <string name="chat_layout_preview_composer">Съобщение…</string>
+
+</resources>

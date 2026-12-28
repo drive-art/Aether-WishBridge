@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btw_title">Между другото</string>
+    <string name="btw_source_live">Жив контекст</string>
+    <string name="btw_source_saved">Запазена история</string>
+    <string name="btw_private">Не е добавено към чата</string>
+    <string name="btw_empty_hint">Задайте какъвто и да е въпрос относно текущата задача. Отговорът използва това, което агентът вече е прочел и решил, преизползва кеша на подканата и никога не се присъединява към разговора. Последващите въпроси запомнят тази нишка, докато я изчистите.</string>
+    <string name="btw_input_hint">Задайте страничен въпрос</string>
+    <string name="btw_input_again">Задайте последващ въпрос</string>
+    <string name="btw_clear">Изчистете страничната нишка</string>
+    <string name="btw_hide">Скрийте</string>
+    <string name="btw_expand">Разширете</string>
+    <string name="btw_collapse">Свийте</string>
+    <string name="btw_ask">Попитайте</string>
+    <string name="btw_stop">Спрете</string>
+    <string name="btw_copy">Копирайте</string>
+    <string name="btw_copied">Отговорът е копиран</string>
+    <string name="btw_stopped">Спряно</string>
+    <string name="btw_retrying">Повтаряне · %1$s</string>
+    <string name="btw_cold_note">Няма живо запитване в паметта, затова този отговор чете запазения разговор без кеша на подканата.</string>
+    <string name="btw_composer_action">Задайте междудругото</string>
+    <string name="btw_error_empty_chat">Първо изпратете съобщение, след което задайте страничен въпрос за него.</string>
+    <string name="btw_error_local_busy">Локалните модели отговарят на едно запитване наведнъж. Задайте въпрос след като текущият отговор завърши.</string>
+    <string name="btw_error_no_key">Добавете API ключа на този доставчик преди да зададете въпрос.</string>
+    <string name="btw_error_generic">Страничният въпрос е неуспешен.</string>
+    <plurals name="btw_tool_count">
+        <item quantity="one">one=%1$d извикване на инструмент само за четене other=%1$d извиквания на инструменти само за четене</item>
+        <item quantity="other">one=%1$d извикване на инструмент само за четене other=%1$d извиквания на инструменти само за четене</item>
+    </plurals>
+
+</resources>

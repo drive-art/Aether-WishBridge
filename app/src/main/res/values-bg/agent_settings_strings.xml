@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="as_caveman_level">Ниво на пещерния човек</string>
+    <string name="as_activity_finding">Търсене на настройки</string>
+    <string name="as_activity_found">Настройките са намерени</string>
+    <string name="as_activity_changing">Промяна на настройки</string>
+    <string name="as_activity_changed">Настройките са променени</string>
+    <string name="as_activity_plugins">Управление на приставки</string>
+    <string name="as_activity_plugins_done">Приставките са управлявани</string>
+    <string name="as_undo">Отмяна</string>
+    <string name="as_undo_all">Отмяна на всичко</string>
+    <string name="as_redo">Повтори</string>
+    <string name="as_open_settings">Отворете настройките</string>
+    <string name="as_open_setting">Отворете настройка</string>
+    <string name="as_title_changed">Настройките са променени</string>
+    <string name="as_title_undone">Промените са отменени</string>
+    <string name="as_title_needs_you">Настройка изисква вашето действие</string>
+    <string name="as_title_not_changed">Настройките не са променени</string>
+    <string name="as_state_undone">Отменено</string>
+    <string name="as_state_moved_on">Отново променено от</string>
+    <string name="as_on">Включено</string>
+    <string name="as_off">Изключено</string>
+    <string name="as_unlimited">Неограничено</string>
+    <string name="as_custom_palette">Персонализирана палитра</string>
+    <string name="as_empty">Няма</string>
+    <string name="as_needs_you_label">Изисква вашето действие · %1$s</string>
+    <string name="as_group">Настройки от чат</string>
+    <string name="as_setting_title">Позволете на агента да променя настройки</string>
+    <string name="as_access_off">Изключено</string>
+    <string name="as_access_off_desc">Агентът може да търси настройки и да ви ги покаже, но не може да ги променя.</string>
+    <string name="as_access_ask">Питайте всеки път</string>
+    <string name="as_access_ask_desc">Всяка промяна изчаква вашето одобрение в чата.</string>
+    <string name="as_access_allowed">Разрешено</string>
+    <string name="as_access_allowed_desc">Промените се прилагат веднага с карта за отмяна. Чувствителните, като заключването на приложението, все още изискват потвърждение.</string>
+    <string name="as_picker_detail">Помолете в Чат или Код да включите или изключите настройка, преместите плъзгач или създадете цветова палитра. Чувствителните настройки винаги изискват потвърждение първо, а API ключовете остават недостъпни.</string>
+    <string name="as_search_desc">Променете настройки, като попитате в Чат или Код</string>
+    <string name="tip_ask_settings">Помолете ме да променя настройка, например „задействайте вибрацията на 70%“ или „създайте тюркоазена палитра“. Карта показва какво е променено, с възможност за отмяна.</string>
+    <plurals name="as_changes_count">
+        <item quantity="one">one=%1$d промяна other=%1$d промени</item>
+        <item quantity="other">one=%1$d промяна other=%1$d промени</item>
+    </plurals>
+    <plurals name="as_needs_you_count">
+        <item quantity="one">one=%1$d изисква вашето действие other=%1$d изискват вашето действие</item>
+        <item quantity="other">one=%1$d изисква вашето действие other=%1$d изискват вашето действие</item>
+    </plurals>
+    <string name="as_sections_added">Добавено %1$s</string>
+    <string name="as_sections_removed">Премахнато %1$s</string>
+    <string name="as_sections_renamed">Преименувано %1$s</string>
+    <string name="as_sections_rearranged">Пренаредено %1$s</string>
+    <string name="as_sections_rearranged_all">Пренаредени секции</string>
+    <plurals name="as_sections_items_changed">
+        <item quantity="one">one=%2$s: %1$d елемент променен other=%2$s: %1$d елемента променени</item>
+        <item quantity="other">one=%2$s: %1$d елемент променен other=%2$s: %1$d елемента променени</item>
+    </plurals>
+
+</resources>
