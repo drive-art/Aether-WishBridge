@@ -411,7 +411,7 @@ class AgentEngine(
         fun countMemoryUse(): Boolean = (memoryQuery != countedMemoryQuery).also { countedMemoryQuery = memoryQuery }
         suspend fun runSystemPrompt(fullAccess: Boolean): String =
             if (!agentContextEnabled && localChat && contextEconomy != null) {
-                val oc = contextEconomy.buildContext(com.aether.app.agent.TaskType.LOCAL_FIRST, history, budget.limit, registry.names(), sessionId ?: "")
+                val oc = contextEconomy.buildContext(ContextEconomy.TaskType.LOCAL_FIRST, history, budget.limit, registry.names(), sessionId ?: "")
                 lightToolNames = oc.relevantTools.toSet()
                 oc.systemPrompt
             } else if (!agentContextEnabled) "" else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery,
