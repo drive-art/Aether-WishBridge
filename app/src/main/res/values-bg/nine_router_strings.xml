@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nine_router_title">9Router</string>
+    <string name="nine_router_description">Инсталирайте и управлявайте локален маршрутизатор за модели</string>
+    <string name="nine_router_intro">Стартирайте 9Router на този телефон и управлявайте неговите доставчици, модели и маршрутизация в браузъра ви. Използва Linux инструментариума на Aether.</string>
+    <string name="nine_router_setup">Настройте вашата среда</string>
+    <string name="nine_router_not_installed">Готово за инсталиране</string>
+    <string name="nine_router_ready">Инсталирано · Спряно</string>
+    <string name="nine_router_running">Изпълнява се на този телефон</string>
+    <string name="nine_router_starting">Стартиране на 9Router…</string>
+    <string name="nine_router_stopping">Спиране на 9Router…</string>
+    <string name="nine_router_installing">Инсталиране…</string>
+    <string name="nine_router_updating">Обновяване на 9Router…</string>
+    <string name="nine_router_uninstalling">Деинсталиране на 9Router…</string>
+    <string name="nine_router_connecting">Добавяне към доставчиците…</string>
+    <string name="nine_router_removing">Премахване от доставчиците…</string>
+    <string name="nine_router_install_linux">Инсталирайте Linux инструментариум</string>
+    <string name="nine_router_install">Инсталирайте 9Router</string>
+    <string name="nine_router_start">Стартирайте 9Router</string>
+    <string name="nine_router_stop">Спиране</string>
+    <string name="nine_router_show_details">Показване на подробностите</string>
+    <string name="nine_router_hide_details">Скриване на подробностите</string>
+    <string name="nine_router_open_dashboard">Отворете таблото в браузъра</string>
+    <string name="nine_router_browser_error">Никой браузър не успя да отвори таблото на 9Router.</string>
+    <string name="nine_router_version">Версия %1$s</string>
+    <string name="nine_router_check_update">Проверете за актуализации</string>
+    <string name="nine_router_checking">Проверка…</string>
+    <string name="nine_router_update">Обновете до %1$s</string>
+    <string name="nine_router_auto_start">Автоматично стартиране на 9Router</string>
+    <string name="nine_router_auto_start_body">Стартирайте инсталирания маршрутизатор, когато Aether се отвори.</string>
+    <string name="nine_router_add_provider">Добавете 9Router към доставчиците</string>
+    <string name="nine_router_refresh_provider">Обновете доставчика на 9Router</string>
+    <string name="nine_router_provider_body">Стартира 9Router при необходимост и автоматично попълва неговата локална крайна точка и API ключ. Свързаните модели стават достъпни в изборниците за чат и кодови модели.</string>
+    <string name="nine_router_remove_provider">Премахнете от доставчиците</string>
+    <string name="nine_router_remove_provider_body">Премахнете връзките на 9Router от Aether. Маршрутизаторът и неговите акаунти ще останат инсталирани.</string>
+    <string name="nine_router_uninstall">Деинсталирайте 9Router</string>
+    <string name="nine_router_uninstall_title">Напълно да деинсталирате 9Router?</string>
+    <string name="nine_router_uninstall_body">Спира 9Router и изтрива неговата инсталация, запазените акаунти, API ключовете на маршрутизатора, конфигурацията, кеша, настройката за автоматично стартиране и връзките с доставчиците на приложението. Това не може да бъде отменено. Споделеният Linux инструментариум остава достъпен за други функции.</string>
+
+</resources>

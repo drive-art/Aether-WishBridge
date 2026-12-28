@@ -50,5 +50,8 @@
     <string name="local_hub_params">%1$s параметъра</string>
     <string name="local_hub_download_estimate">Около %1$s за изтегляне</string>
     <string name="local_hub_fit">Трябва да пасне</string>
+    <string name="local_hub_too_large">Вероятно е твърде голямо</string>
+    <string name="local_hub_view_files">Прегледайте файлове</string>
+    <string name="local_best_fit">Най-подходящо за вашия телефон</string>
 
 </resources>

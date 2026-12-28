@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="markdown_show_preview">Покажете визуализация</string>
+    <string name="markdown_show_source">Покажете изходния код</string>
+
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_custom_title">Вашите палитри</string>
+    <string name="theme_custom_add">Създайте палитра</string>
+    <string name="theme_custom_edit">Редактирайте палитра</string>
+    <string name="theme_custom_name">Име на палитрата</string>
+    <string name="theme_custom_default">Моята палитра</string>
+    <string name="theme_custom_hint">Изберете вашите цветове. Material създава четливи светли и тъмни нюанси.</string>
+    <string name="theme_custom_main">Главен</string>
+    <string name="theme_custom_accent">Акцент</string>
+    <string name="theme_custom_highlight">Подчертаване</string>
+    <string name="theme_custom_hex">Хекс цвят</string>
+    <string name="theme_custom_invalid_hex">Въведете шест хекс цифри, например 6750A4.</string>
+    <string name="theme_custom_hue">Тон</string>
+    <string name="theme_custom_saturation">Насищане</string>
+    <string name="theme_custom_brightness">Яркост</string>
+    <string name="theme_custom_automatic">Нулирайте акцентните цветове</string>
+    <string name="theme_custom_save">Запазете и приложете</string>
+    <string name="theme_custom_limit">Имате 24 палитри. Редактирайте или премахнете една, за да създадете нова.</string>
+    <string name="theme_custom_delete">Изтрийте палитра</string>
+    <string name="theme_custom_delete_message">Да премахнете тази запазена палитра? Приложението ще се върне към избрания предварително зададен стил, ако тази палитра е активна.</string>
+    <string name="theme_custom_preview">Преглед на палитрата</string>
+    <string name="theme_canvas_title">Aether Canvas</string>
+    <string name="theme_canvas_description">Вашият собствен фон за Чат и Код.</string>
+    <string name="theme_canvas_add">Добавете изображение</string>
+    <string name="theme_canvas_change">Променете изображение</string>
+    <string name="theme_canvas_remove">Премахнете изображение</string>
+    <string name="theme_canvas_enabled">Показване на Aether Canvas</string>
+    <string name="theme_canvas_chat">Чат</string>
+    <string name="theme_canvas_code">Код</string>
+    <string name="theme_canvas_dim">Затъмняване на изображението</string>
+    <string name="theme_canvas_dim_hint">Избледнява изображението във вашата тема за по-четлив текст.</string>
+    <string name="theme_canvas_colors">Съгласуване на цветовете на Canvas</string>
+    <string name="theme_canvas_colors_hint">Създайте цветова палитра за приложението от това изображение.</string>
+    <string name="theme_canvas_working">Подготовка на вашия Canvas…</string>
+    <string name="theme_canvas_error">Не може да се използва това изображение. Опитайте друга снимка под 32 MB.</string>
+    <string name="theme_canvas_empty">Добавете снимка или произведение, за да направите това пространство ваше.</string>
+    <string name="theme_canvas_preview_message">Вашите разговори, вашият Canvas.</string>
+    <string name="theme_canvas_preview_reply">Чувствайте се като у дома.</string>
+    <string name="theme_canvas_color_area">Цветова област</string>
+
+</resources>
