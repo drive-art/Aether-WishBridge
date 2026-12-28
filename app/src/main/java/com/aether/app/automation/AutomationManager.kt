@@ -255,7 +255,7 @@ class AutomationManager(private val c: AppContainer) {
                             c.runManager.startRun(session, task.prompt + active.feedback +
                                 "\n\nWork autonomously toward this task. Run the actual checks and fix failures. " +
                                 "Do not weaken tests to make them pass. Report evidence and any unresolved blockers.",
-                                emptyList(), provider.copy(model = model), key, settings.permissionMode, AgentMode.ACT,
+                                emptyList(), provider.copy(model = model), key, if (settings.permissionMode == com.aether.app.agent.PermissionMode.FULL_ACCESS) com.aether.app.agent.PermissionMode.FULL_AUTO else settings.permissionMode, AgentMode.ACT,
                                 settings.maxOutputTokens, settings.maxContextTokens, settings.thinkingLevel, settings.maxIterations,
                                 workspaceOverride = fs, notifyOnFinish = false, onlyIfIdle = true, automationRunId = active.id)
                             saveRun(active.copy(agentStarted = true))
