@@ -593,12 +593,15 @@ def cmd_translate(lang, file_name, count):
                 time.sleep(GROQ_PAUSE)
                 chosen, code = _post_groq(payload, groq_model)
                 if chosen is None and code == 429:
-                    print("groq 429, waiting 65s", flush=True)
-                    time.sleep(65)
-                    print("groq 429, retry once", flush=True)
-                    chosen, code = _post_groq(payload, groq_model)
+                    for _gr in (1, 2, 3):
+                        print("groq 429, waiting 90s", flush=True)
+                        time.sleep(90)
+                        print("groq 429, retry %d/3" % _gr, flush=True)
+                        chosen, code = _post_groq(payload, groq_model)
+                        if chosen is not None or code != 429:
+                            break
                     if chosen is None and code == 429:
-                        print("ERROR: Groq returned HTTP 429 twice for batch %d; aborting, earlier batches already in XML"
+                        print("ERROR: Groq returned HTTP 429 3 times for batch %d; aborting, earlier batches already in XML"
                               % n, file=sys.stderr)
                         print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
                               % (len(merged), len(source.order), target_path, n), file=sys.stderr)
@@ -629,12 +632,15 @@ def cmd_translate(lang, file_name, count):
         for attempt in (1, 2):
             if attempt == 2:
                 if chosen_model.startswith("groq/"):
-                    print("groq 429, waiting 65s", flush=True)
-                    time.sleep(65)
-                    print("groq 429, retry once", flush=True)
-                    text, code = _post_groq(payload, chosen_model[len("groq/"):])
+                    for _gr in (1, 2, 3):
+                        print("groq 429, waiting 90s", flush=True)
+                        time.sleep(90)
+                        print("groq 429, retry %d/3" % _gr, flush=True)
+                        text, code = _post_groq(payload, chosen_model[len("groq/"):])
+                        if text is not None or code != 429:
+                            break
                     if text is None and code == 429:
-                        print("ERROR: Groq returned HTTP 429 twice for batch %d; aborting, earlier batches already in XML"
+                        print("ERROR: Groq returned HTTP 429 3 times for batch %d; aborting, earlier batches already in XML"
                               % n, file=sys.stderr)
                         print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
                               % (len(merged), len(source.order), target_path, n), file=sys.stderr)
