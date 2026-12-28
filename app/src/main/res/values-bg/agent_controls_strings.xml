@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="question_recommended">Препоръчано</string>
+    <string name="question_auto_continue">Няма отговор? Продължава с препоръчания вариант в %1$s.</string>
+    <string name="questions_group">Въпроси</string>
+    <string name="auto_continue_title">Автоматично продължаване на въпросите</string>
+    <string name="auto_continue_desc">Когато е активирано, въпросите на агента автоматично продължават с препоръчания вариант след 5 минути без отговор. Когато е деактивирано, текущите и бъдещите въпроси чакат вашия отговор.</string>
+    <string name="auto_continue_search_desc">Позволете на въпросите на агента без отговор да продължат с препоръчания вариант след 5 минути</string>
+    <string name="show_todo_title">Показване на списъка със задачи</string>
+    <string name="show_todo_desc">Показва списъка със задачи на агента над полето за съобщения в Code. Когато е изключено, списъкът остава скрит и агентът продължава да работи по същия начин.</string>
+    <string name="show_todo_search_desc">Показване или скриване на списъка със задачи на агента в Code</string>
+    <string name="subagents_enable_title">Разрешаване на подагенти</string>
+
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_code_wrap">Превключете пренасянето на редовете</string>
+    <string name="aether_code_collapse">Свийте кода</string>
+
+</resources>

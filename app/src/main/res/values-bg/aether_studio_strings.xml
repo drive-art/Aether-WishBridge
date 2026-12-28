@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_studio_svg">SVG илюстрация</string>
+    <string name="aether_studio_svg_hint">Създайте мащабируем векторен визуален елемент</string>
+    <string name="aether_studio_design">Дизайн на приложение</string>
+    <string name="aether_studio_design_hint">Прегледайте мобилен интерфейс</string>
+    <string name="aether_studio_interactive">Интерактивен преглед</string>
+    <string name="aether_studio_interactive_hint">Създайте работещ мини инструмент</string>
+    <string name="aether_studio_diagram">Диаграма</string>
+    <string name="aether_studio_diagram_hint">Визуализирайте процес или архитектура</string>
+    <string name="aether_studio_chart">Графика</string>
+    <string name="aether_studio_chart_hint">Визуализирайте данни</string>
+    <string name="aether_studio_request">Опишете какво да се създаде</string>
+    <string name="aether_linux_title">Производителност на Linux</string>
+    <string name="aether_linux_adaptive">Адаптивен паралелизъм</string>
+    <string name="aether_linux_hint">Ограничава поддържаните инструменти за изграждане и числени инструменти до 1–4 работници според паметта и процесора на устройството. Прилага се за нови процеси.</string>
+    <string name="aether_studio_on">Включено</string>
+    <string name="aether_studio_off">Изключено</string>
+    <string name="aether_studio_source">Източник</string>
+    <string name="aether_studio_copy">Копиране</string>
+    <string name="aether_studio_save">HTML</string>
+    <string name="aether_studio_saved">Прегледът е запазен</string>
+    <string name="aether_studio_save_failed">Не може да се запази прегледът</string>
+    <string name="aether_studio_auto_preview">Автоматични прегледи</string>
+    <string name="aether_studio_auto_preview_hint">Зареждайте визуализации автоматично. Изключете, за да отваряте прегледи само при докосване.</string>
+
+</resources>

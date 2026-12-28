@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_activity_full_view">Отворете пълен изглед</string>
+    <string name="chat_activity_tool_details">Отворете подробностите за инструмента</string>
+    <string name="chat_activity_input">Вход</string>
+    <string name="chat_activity_output">Изход</string>
+    <string name="chat_activity_output_preview">Преглед на изхода</string>
+    <string name="chat_activity_more">Още по-долу</string>
+    <string name="chat_activity_latest">Последно</string>
+    <string name="chat_activity_copy">Копирайте текста</string>
+    <string name="chat_activity_copied">Копирано</string>
+
+</resources>
