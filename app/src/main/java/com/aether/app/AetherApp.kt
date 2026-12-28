@@ -457,6 +457,7 @@ class AppContainer(val appContext: Context) {
         prepareGitHub = { github.refreshIfNeeded() },
         deviceAccess = deviceAccess,
         universalMemory = memory,
+        contextEconomy = contextEconomy,
         chatOnlyTools = listOf(com.aether.app.tools.ReadChatTextTool(sessions::messages),
             com.aether.app.tools.ReadScreenTool(),
             com.aether.app.tools.ViewChatImageTool(images),

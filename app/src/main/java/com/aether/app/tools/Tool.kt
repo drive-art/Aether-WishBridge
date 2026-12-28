@@ -58,6 +58,7 @@ class ToolRegistry(private val tools: List<Tool>) {
     private val byName = tools.associateBy { it.name }
 
     fun get(name: String): Tool? = byName[name]
+    fun names(): List<String> = byName.keys.toList()
     fun filter(predicate: (Tool) -> Boolean): ToolRegistry = ToolRegistry(byName.values.filter(predicate))
 
     fun restrictedTo(names: Set<String>?): ToolRegistry =

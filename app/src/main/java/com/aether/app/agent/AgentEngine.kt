@@ -267,6 +267,7 @@ class AgentEngine(
     private val prepareGitHub: suspend () -> Unit = {},
     private val deviceAccess: com.aether.app.data.env.DeviceAccessManager? = null,
     private val universalMemory: com.aether.app.data.MemoryRepository? = null,
+    private val contextEconomy: com.aether.app.agent.ContextEconomy? = null,
     private val chatOnlyTools: List<com.aether.app.tools.Tool> = emptyList(),
     /** The Chat reminders switch in Settings; off hides the reminder tools. */
     private val remindersEnabled: suspend () -> Boolean = { true },
@@ -399,6 +400,7 @@ class AgentEngine(
             options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.contextTokens,
             replySettings.learnedContextLimits[TextFileWrites.modelKey(config.id, config.model)], localChat))
         val agentContextEnabled = !localChat || replySettings.localModelAgentContext
+        var lightToolNames: Set<String> = emptySet()
         var suppliedMemories = emptyList<com.aether.app.core.SuppliedMemory>()
         var memoryQuery = recentMemoryQuery(history)
         // Memory gets a share of this model's window; it shrinks with the window when a server rejects a request as too long.
@@ -408,7 +410,11 @@ class AgentEngine(
         var countedMemoryQuery: String? = null
         fun countMemoryUse(): Boolean = (memoryQuery != countedMemoryQuery).also { countedMemoryQuery = memoryQuery }
         suspend fun runSystemPrompt(fullAccess: Boolean): String =
-            if (!agentContextEnabled) "" else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery,
+            if (!agentContextEnabled && localChat && contextEconomy != null) {
+                val oc = contextEconomy.buildContext(com.aether.app.agent.TaskType.LOCAL_FIRST, history, budget.limit, registry.names(), sessionId ?: "")
+                lightToolNames = oc.relevantTools.toSet()
+                oc.systemPrompt
+            } else if (!agentContextEnabled) "" else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery,
                 memoryChars = memoryChars(), countMemoryUse = countMemoryUse()) { memories ->
                 suppliedMemories = memories.map { com.aether.app.core.SuppliedMemory(it.id, it.text) }
             } else systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled,
@@ -526,7 +532,7 @@ class AgentEngine(
 
             // replySettings equals nextReplySettings here: the check above copied it over when they differed.
             val round = roundRequest(runRegistry, conversation, visionAvailable, runContext, projectConfig, effectiveMode,
-                replySettings, agentContextEnabled, mode, execWorkspace, sandboxOff, sessionId, workspace, config, options,
+                replySettings, agentContextEnabled, lightToolNames, mode, execWorkspace, sandboxOff, sessionId, workspace, config, options,
                 turnImages, working, systemPrompt, roundsWithoutTodoUpdate, fileBlocksDeclined)
             var roundRegistry = round.registry
             var tools = round.tools
@@ -983,6 +989,7 @@ class AgentEngine(
         effectiveMode: PermissionMode,
         settings: com.aether.app.data.AppSettings,
         agentContextEnabled: Boolean,
+        lightToolNames: Set<String> = emptySet(),
         mode: AgentMode,
         execWorkspace: WorkspaceFs,
         sandboxOff: Boolean,
@@ -1000,10 +1007,13 @@ class AgentEngine(
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.aether.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
         val searchConfiguration = (roundRegistry.get("web_search") as? com.aether.app.tools.WebSearchTool)?.configurationNote()
-        val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
+        val tools = if (agentContextEnabled) roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
-        )
+        ) else if (lightToolNames.isNotEmpty()) roundRegistry.restrictedTo(lightToolNames).schemas(
+            readOnlyOnly = mode == AgentMode.PLAN,
+            context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
+        ) else emptyList()
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
                 modelIdentity(config, options.modelCatalogs) +
@@ -1011,7 +1021,7 @@ class AgentEngine(
         turnImages.update(working)
         val imageInventory = if (conversation.isChat && visionAvailable)
             com.aether.app.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) systemPrompt + environment + imageInventory else com.aether.app.caveman.CavemanPolicy.apply(
+        var requestSystemPrompt = if (!agentContextEnabled && lightToolNames.isEmpty()) "" else if (!agentContextEnabled) systemPrompt else if (conversation.isChat) systemPrompt + environment + imageInventory else com.aether.app.caveman.CavemanPolicy.apply(
             systemPrompt + environment + TodoPrompt.format(
                 todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
                 roundsWithoutTodoUpdate,

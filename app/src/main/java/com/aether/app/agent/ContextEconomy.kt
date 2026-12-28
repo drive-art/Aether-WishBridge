@@ -76,6 +76,7 @@ class ContextEconomy(
                 estimatedTokens = totalUsed,
                 outputBudget = outputBudget,
                 savingsPercent = savingsPercent,
+                relevantTools = relevantTools,
             )
         }
     }
@@ -196,6 +197,7 @@ class ContextEconomy(
         val estimatedTokens: Int,
         val outputBudget: Int,
         val savingsPercent: Int,
+        val relevantTools: List<String> = emptyList(),
     )
 
     data class ContextStats(
