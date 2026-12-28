@@ -27,3 +27,12 @@
 
 - CI подпись: signing-keys/debug.keystore (2636 байт) есть только локально, в CI его нет, поэтому CI APK подписан случайным debug-ключом и поверх установленной 0.1 не ставится. Проверка на телефоне заблокирована до передачи ключа в GitHub Secrets.
 - docs/* игнорируется .gitignore строка 37: новые файлы в docs/ добавляются только через git add -f.
+
+## Состояние на 2026-12-28
+- Текущая ветка работы: feature/0.3-build в форке drive-art/Aether-WishBridge.
+- Приложение на телефоне владельца называется Aletheia, APK Aletheia-0.1/0.2/0.3 лежат в Download/Favorites Space.
+- Болгарская локализация завершена полностью: values-bg 36 файлов, missing 0, check 0 проблем.
+- Перевод делался workflow i18n-translate.yml (file=all) через Groq, цепочка из 4 моделей при 429/404, коммит цепочки 6a548b5d.
+- CI 52259548932 success, артефакт aether-debug-apk-0.3-build 95471534 байт. Запрет на установку CI APK поверх рабочего из раздела выше остаётся в силе.
+- Аля работает на провайдере OpenRouter, модель solar-pro (beam-contributor), кэш около 82%.
+- Память docs/memory/ до этого дня не обновлялась с этапа autonomous-recovery, topics.md пуст.
