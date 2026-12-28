@@ -48,7 +48,8 @@ class ContextEconomy(
 
             // 3. Relevant memory (semantic search)
             val memoryTokens = (budget * 0.15).toInt()
-            val relevantMemory = getRelevantMemory(sessionId, memoryTokens)
+            val query = messages.lastOrNull { it.role == Role.USER }?.text?.take(200).orEmpty()
+            val relevantMemory = getRelevantMemory(query, sessionId, memoryTokens)
 
             // 4. Tool definitions (only relevant tools)
             val toolTokens = (budget * 0.1).toInt()
@@ -103,9 +104,9 @@ class ContextEconomy(
      * Get relevant memory from the real fact store (MemoryRepository).
      * When memory is disabled for the session, search throws and we degrade to empty.
      */
-    private suspend fun getRelevantMemory(sessionId: String, tokenBudget: Int): List<String> {
+    private suspend fun getRelevantMemory(query: String, sessionId: String, tokenBudget: Int): List<String> {
         val entries = try {
-            memoryRepository.search("", sessionId)
+            memoryRepository.search(query, sessionId)
         } catch (e: IllegalStateException) {
             emptyList()
         }
