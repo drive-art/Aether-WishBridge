@@ -592,31 +592,32 @@ def cmd_translate(lang, file_name, count):
                 print("trying provider groq model %s" % groq_model)
                 time.sleep(GROQ_PAUSE)
                 chosen, code = _post_groq(payload, groq_model)
-                if chosen is None and code == 429:
+                if chosen is None and code is not None:
                     for _gr in (1, 2, 3):
-                        print("groq 429, waiting 90s", flush=True)
-                        time.sleep(90)
-                        print("groq 429, retry %d/3" % _gr, flush=True)
+                        if code == 429:
+                            print("groq 429, waiting 90s", flush=True)
+                            time.sleep(90)
+                        print("groq HTTP %s, retry %d/3" % (code, _gr), flush=True)
                         chosen, code = _post_groq(payload, groq_model)
-                        if chosen is not None or code != 429:
+                        if chosen is not None or code is None:
                             break
-                    if chosen is None and code == 429:
-                        _groq_chain = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile",
+                    if chosen is None and code is not None:
+                        _groq_chain = ["openai/gpt-oss-120b", "openai/gpt-oss-20b",
                                        "qwen/qwen3-32b", "meta-llama/llama-4-scout-17b-16e-instruct"]
                         if groq_model in _groq_chain:
                             _groq_chain = _groq_chain[_groq_chain.index(groq_model) + 1:]
                         for _gm in _groq_chain:
-                            print("groq 429: trying next model in chain: %s" % _gm, flush=True)
+                            print("groq HTTP %s: trying next model in chain: %s" % (code, _gm), flush=True)
                             chosen, code = _post_groq(payload, _gm)
                             if chosen is not None:
                                 groq_model = _gm
                                 print("groq model answered: %s" % groq_model, flush=True)
                                 break
-                            if code != 429:
+                            if code is None:
                                 break
-                        if chosen is None and code == 429:
-                            print("ERROR: Groq returned HTTP 429 for all models in chain for batch %d; aborting, earlier batches already in XML"
-                                  % n, file=sys.stderr)
+                        if chosen is None and code is not None:
+                            print("ERROR: Groq returned HTTP %s for all models in chain for batch %d; aborting, earlier batches already in XML"
+                                  % (code, n), file=sys.stderr)
                             print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
                                   % (len(merged), len(source.order), target_path, n), file=sys.stderr)
                             return 1
