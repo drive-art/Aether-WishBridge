@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_storage_title">Съхранение</string>
+    <string name="local_storage_summary">%1$s използвани от локални модели · %2$s свободно на този телефон</string>
+    <string name="local_storage_models">Модели</string>
+    <string name="local_storage_unfinished">Незавършени изтегляния</string>
+    <string name="local_storage_leftovers">Останали файлове</string>
+    <string name="local_storage_other">Други</string>
+    <string name="local_storage_empty">Все още няма локални файлове с модели.</string>
+    <string name="local_storage_clear_unfinished">Отхвърлете незавършените изтегляния</string>
+    <string name="local_storage_clean_leftovers">Почистете остатъците</string>
+    <string name="local_storage_cleaned">Освободени %1$s</string>
+    <string name="local_downloads_resume_note">Пауза или прекъснати изтегляния продължават от мястото, където са спряни.</string>
+    <string name="local_pause">Пауза</string>
+    <string name="local_resume">Продължи</string>
+    <string name="local_discard">Отхвърлете</string>
+    <string name="local_paused_status">На пауза · %1$s от %2$s изтеглени</string>
+    <string name="local_suggested_title">Препоръчани за вашия телефон</string>
+    <string name="local_suggested_device">%1$s · %2$s памет · %3$s</string>
+    <string name="local_chip_flagship">висококачествен чип</string>
+    <string name="local_chip_upper_mid">чип от горния среден клас</string>
+    <string name="local_chip_mid">чип от среден клас</string>
+    <string name="local_chip_entry">чип от начално ниво</string>
+    <string name="local_chip_unknown">скоростта на чипа е неизвестна</string>
+    <string name="local_suggest_best">Най‑добро качество</string>
+    <string name="local_suggest_coding">За програмиране</string>
+    <string name="local_suggest_fast">По‑бързи отговори</string>
+    <string name="local_suggest_light">Най‑лек</string>
+    <string name="local_suggest_reason_best">Най-големият модел, който вашата памет и чип могат да обработват без проблем.</string>
+    <string name="local_suggest_reason_coding">Оптимизиран за код и пасва на вашия телефон.</string>
+    <string name="local_suggest_reason_fast">По-малък и по-бърз, с по-нисък максимум на качеството.</string>
+    <string name="local_suggest_reason_light">Много малък. Подходящ, когато телефонът е натоварен или има малко памет.</string>
+    <string name="local_suggest_none">Няма подбран модел, който да пасва на този телефон. Потърсете в Hugging Face по‑малък модел.</string>
+    <string name="local_hub_curated">Подбрано</string>
+    <string name="local_hub_search_tab">Hugging Face</string>
+    <string name="local_hub_search_hint_gguf">Търсете GGUF модели в Hugging Face</string>
+    <string name="local_hub_search_hint_safetensors">Търсете safetensors модели в Hugging Face</string>
+    <string name="local_hub_sort_popular">Популярни</string>
+    <string name="local_hub_sort_trending">В тренд</string>
+    <string name="local_hub_sort_newest">Най‑нови</string>
+    <string name="local_hub_sort_liked">Най‑харесвани</string>
+    <string name="local_hub_only_fit">Подходящ за вашия телефон</string>
+    <string name="local_hub_note_safetensors">Не всяка архитектура може да се конвертира в телефона. Ако конверсията се провали, изберете GGUF вместо това.</string>
+    <string name="local_hub_error">Не може да се достигне Hugging Face. %1$s</string>
+    <string name="local_hub_empty">Не са намерени модели. Опитайте друго търсене или изключете „Подходящ за вашия телефон“.</string>
+    <string name="local_hub_load_more">Зареди още</string>
+    <string name="local_hub_by">от %1$s</string>
+    <string name="local_hub_downloads">%1$s изтегляния</string>
+    <string name="local_hub_likes">%1$s харесвания</string>
+    <string name="local_hub_params">%1$s параметъра</string>
+    <string name="local_hub_download_estimate">Около %1$s за изтегляне</string>
+    <string name="local_hub_fit">Трябва да пасне</string>
+
+</resources>

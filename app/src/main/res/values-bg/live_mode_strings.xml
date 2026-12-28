@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_title">Режим на живо</string>
+    <string name="live_experimental">Експериментален</string>
+    <string name="live_start">Стартиране на режим на живо</string>
+    <string name="live_end">Прекратяване на режим на живо</string>
+    <string name="live_pause">Пауза на слушане</string>
+    <string name="live_resume">Възобновяване на слушане</string>
+    <string name="live_interrupt">Спиране и слушане</string>
+    <string name="live_send_plan">Изпратете плана на агента</string>
+    <string name="live_empty_hint">Просто започнете да говорите. Режимът на живо слуша, отговаря на глас и запазва разговора в този чат.</string>
+    <string name="live_status_starting">Подготовка…</string>
+    <string name="live_status_listening">Слушане</string>
+    <string name="live_status_hearing">Продължавайте, слушам</string>
+    <string name="live_status_transcribing">Записвам…</string>
+    <string name="live_status_thinking">Размисъл…</string>
+    <string name="live_status_reading">Преглеждам вашите файлове…</string>
+    <string name="live_status_speaking">Говори. Докоснете, за да прекъснете</string>
+    <string name="live_status_paused">На пауза. Докоснете, за да продължите да говорите</string>
+    <string name="live_access_talk_short">Само говорене</string>
+    <string name="live_access_read_short">Само четене</string>
+    <string name="live_access_tasks_short">Може да стартира задачи</string>
+    <string name="live_handoff_default_brief">Изпълнете това, което планирахме в разговора в режим на живо. Използвайте решенията от него и ме попитайте, преди да предполагате нещо, което остава отворено.</string>
+    <string name="live_handoff_sent">Изпратено до агента</string>
+    <string name="live_handoff_failed">Чатът не можа да приеме плана в момента. Опитайте отново от чата.</string>
+    <string name="live_error_generic">Режимът на живо спря. Докоснете, за да опитате отново.</string>
+    <string name="live_error_permission">Режимът на живо изисква достъп до микрофона.</string>
+    <string name="live_error_no_recognizer">Това устройство няма разпознавач на реч. Превключете към Groq Whisper в настройките за глас.</string>
+    <string name="live_error_recognizer_network">Разпознаването на реч не може да достигне услугата си. Проверете връзката и докоснете, за да опитате отново.</string>
+    <string name="live_error_no_groq_key">Groq Whisper изисква API ключ. Добавете го в настройките за глас.</string>
+    <string name="live_error_transcription">Не успяхме да транскрибираме това.</string>
+    <string name="live_error_microphone">Микрофонът не можа да се стартира: %1$s</string>
+    <string name="live_error_model_missing">Доставчикът на модела за режим на живо е недостъпен. Изберете друг модел в настройките за режим на живо.</string>
+    <string name="live_transcript_title">Разговор в режим на живо</string>
+    <string name="live_transcript_expand">Показване на разговора</string>
+    <string name="live_transcript_collapse">Скриване на разговора</string>
+    <plurals name="live_transcript_count">
+        <item quantity="one">one=%1$d размяна other=%1$d размени</item>
+        <item quantity="other">one=%1$d размяна other=%1$d размени</item>
+    </plurals>
+    <string name="settings_page_live_desc">Гласово планиране без ръце с бърз модел</string>
+    <string name="live_settings_enable">Режим на живо</string>
+    <string name="live_settings_enable_desc">Говорете идеи без да натискате изпращане. Отговорите се четат на глас и целият разговор се запазва в чата, за да може агентът да действа по-късно.</string>
+    <string name="live_settings_experimental_note">Това е ранна версия. Очаквайте несъвършенства в шумни помещения, дълги паузи и някои гласови двигатели. Стартирайте го от бутона в празно поле за съобщение или от менюто +, докато се изпълнява задача.</string>
+    <string name="live_settings_model">Модел за режим на живо</string>
+    <string name="live_settings_model_chat">Използвайте модела на чата</string>
+    <string name="live_settings_model_choose">Изберете модел за режим на живо</string>
+    <string name="live_settings_model_desc">Бърз, лек модел осигурява бързи гласови отговори. Главният агент запазва своя модел, така че текущата задача не се засяга.</string>
+    <string name="live_settings_access">Какво може да прави режимът на живо</string>
+    <string name="live_settings_access_desc">Режимът на живо никога не редактира файлове или изпълнява команди сам. За да действа, предава плана на главния агент, който работи с обичайните разрешения и одобрения на този чат.</string>
+    <string name="live_access_talk">Само говорене</string>
+    <string name="live_access_talk_desc">Без инструменти. Най-бързи отговори, само от разговора.</string>
+    <string name="live_access_read">Само четене</string>
+    <string name="live_access_read_desc">Може да чете файлове и да търси за отговор, никога не променя нищо.</string>
+    <string name="live_access_tasks">Чете и стартира задачи</string>
+    <string name="live_access_tasks_desc">Когато кажете „напред“, планът се изпраща до главния агент за изграждане. Можете също да го изпратите с бутона в режим Live.</string>
+    <string name="live_settings_speak">Говорете отговорите</string>
+    <string name="live_settings_speak_desc">Прочетете всеки отговор на глас с вашите настройки за глас. Микрофонът изчаква, докато завърши.</string>
+    <string name="live_settings_silence">Пауза преди отговор</string>
+    <string name="live_settings_silence_desc">Колко дълго можете да спрете говоренето, преди режим Live да отговори. Увеличете го, ако ви прекъсва по средата на мисълта.</string>
+    <string name="live_settings_seconds">%1$s s</string>
+    <string name="live_settings_engines">Речево разпознаване: %1$s</string>
+    <string name="live_engine_system">Системен разпознавател</string>
+    <string name="live_engine_groq">Groq Whisper</string>
+    <string name="live_settings_open_voice">Настройки за глас</string>
+
+</resources>
