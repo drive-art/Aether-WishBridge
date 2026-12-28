@@ -12,6 +12,7 @@ class ShellBackgroundTool(
     private val store: BgProcessStore,
     private val linuxEnv: LinuxEnvironmentManager,
     private val router: com.aether.app.data.env.ShellTierRouter? = null,
+    private val confirmation: DangerousActionConfirmation,
 ) : Tool {
     override val name = "shell_background"
     override val description =
@@ -35,6 +36,9 @@ class ShellBackgroundTool(
                 ?: throw ToolFailure("Missing required argument: command")
             val remote = ctx.workspace as? com.aether.app.workspace.SshFs
             validateShellAccess(args["access"]?.jsonPrimitive?.content, remote != null)
+            if (!confirmation.requestConfirmation("shell_background", rawCommand, "Run background shell command on device", null)) {
+                return@withContext ToolResult(false, "Blocked: dangerous action not confirmed.")
+            }
             if (remote != null) {
                 val deny = if (ctx.sandboxOff) null else ShellPolicy.denyReason(rawCommand, java.io.File(remote.root), java.io.File(remote.root))
                 if (deny != null) return@withContext ToolResult(false, deny)

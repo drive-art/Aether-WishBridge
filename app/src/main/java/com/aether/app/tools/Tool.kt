@@ -118,7 +118,7 @@ class ToolRegistry(private val tools: List<Tool>) {
                 SearchFilesTool(),
                 GrepTool(),
                 ShellTool(linuxEnv, shellRouter, confirmation),
-                ShellBackgroundTool(bgStore, linuxEnv, shellRouter),
+                ShellBackgroundTool(bgStore, linuxEnv, shellRouter, confirmation),
                 EnvStatusTool(shizuku, linuxEnv, shellRouter),
                 DoctorTool(linuxEnv, shizuku, shellRouter, httpClient),
                 ReadLogcatTool(shizuku, router = shellRouter),
@@ -177,7 +177,7 @@ class ToolRegistry(private val tools: List<Tool>) {
                 baseTools += AutomationListTool(automations)
                 baseTools += AutomationManageTool(automations)
             }
-            if (dhizuku != null && deviceAccess != null) baseTools += DeviceOwnerShellTool(dhizuku, deviceAccess)
+            if (dhizuku != null && deviceAccess != null) baseTools += DeviceOwnerShellTool(dhizuku, deviceAccess, confirmation)
             if (pullRequests != null) baseTools += GitHubCreatePullRequestTool(pullRequests, sessionMessages)
             if (artifactLoader != null) {
                 baseTools.add(CreateArtifactTool(artifactLoader))

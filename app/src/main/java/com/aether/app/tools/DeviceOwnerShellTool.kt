@@ -5,7 +5,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.*
 
 /** Explicit owner-app execution; never silently substitutes for ADB, root, or SSH. */
-class DeviceOwnerShellTool(private val manager: DhizukuManager, private val access: DeviceAccessManager) : Tool {
+class DeviceOwnerShellTool(private val manager: DhizukuManager, private val access: DeviceAccessManager, private val confirmation: DangerousActionConfirmation) : Tool {
     override val name = "device_owner_shell"
     override val description = "Run an Android shell command through an explicitly authorized Dhizuku Device Owner service. " +
         "Runs as the owner application's UID, NOT ADB shell or root. Android app-UID and SELinux limits still apply; " +
@@ -24,6 +24,9 @@ class DeviceOwnerShellTool(private val manager: DhizukuManager, private val acce
         if (access.paused.value || access.preferences.value.mode == AccessMode.NORMAL)
             throw ToolFailure("Device Owner commands are disabled while privileged access is paused or Normal mode is selected.")
         val command = args["command"]?.jsonPrimitive?.content ?: throw ToolFailure("Missing required argument: command")
+        if (!confirmation.requestConfirmation("device_owner_shell", command, "Run Device Owner shell command", null)) {
+            return ToolResult(false, "Blocked: dangerous action not confirmed.")
+        }
         if (!ctx.sandboxOff) {
             val root = ctx.workspace.shellRoot ?: throw ToolFailure("Device Owner commands require an editable device workspace.")
             ShellPolicy.denyReason(command, root, java.io.File("/"))?.let { return ToolResult(false, it) }
