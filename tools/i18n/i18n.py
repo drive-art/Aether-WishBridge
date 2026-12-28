@@ -601,11 +601,17 @@ def cmd_translate(lang, file_name, count):
                         if chosen is not None or code != 429:
                             break
                     if chosen is None and code == 429:
-                        print("ERROR: Groq returned HTTP 429 3 times for batch %d; aborting, earlier batches already in XML"
-                              % n, file=sys.stderr)
-                        print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
-                              % (len(merged), len(source.order), target_path, n), file=sys.stderr)
-                        return 1
+                        print("groq 429: main model %s exhausted, trying fallback llama-3.3-70b-versatile" % groq_model, flush=True)
+                        chosen, code = _post_groq(payload, "llama-3.3-70b-versatile")
+                        if chosen is not None:
+                            groq_model = "llama-3.3-70b-versatile"
+                            print("groq fallback model succeeded: llama-3.3-70b-versatile", flush=True)
+                        else:
+                            print("ERROR: Groq returned HTTP 429 3 times for batch %d; aborting, earlier batches already in XML"
+                                  % n, file=sys.stderr)
+                            print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
+                                  % (len(merged), len(source.order), target_path, n), file=sys.stderr)
+                            return 1
                 if chosen is not None:
                     chosen_model = "groq/%s" % groq_model
                 elif code is None:
