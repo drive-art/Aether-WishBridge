@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="github_import_choose">Изберете хранилище</string>
+    <string name="github_import_destination">Импортирайте копие в собствено работно пространство на това устройство.</string>
+    <string name="github_import_loading">Зареждане на вашите хранилища…</string>
+    <string name="github_import_empty">Не са намерени хранилища за този акаунт. Можете също да импортирате чрез URL.</string>
+    <string name="github_import_by_url">Импортиране чрез URL</string>
+    <string name="github_import_confirm_title">Импортиране на хранилище?</string>
+    <string name="github_import_confirm_body">Сигурни ли сте, че искате да импортирате %1$s в ново работно пространство на това устройство?</string>
+    <string name="github_import_preparing">Подготовка за импортиране…</string>
+    <string name="github_import_success">Импортирано %1$s</string>
+    <string name="github_import_open_workspace">Отворете работно пространство</string>
+
+</resources>

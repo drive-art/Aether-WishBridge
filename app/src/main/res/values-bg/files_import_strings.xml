@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_import_files">Импортирайте файлове</string>
+    <string name="files_import_folder">Импортирайте папка</string>
+    <string name="files_import_done">Импортирани %1$s от %2$s елементи</string>
+    <string name="files_import_failed">Не може да се импортират файлове</string>
+
+</resources>

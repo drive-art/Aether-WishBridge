@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="config_title">Конфигурация</string>
+    <string name="config_description">Инструкции за проекта, справки, умения и свързани инструменти</string>
+    <string name="config_project">Проект</string>
+    <string name="config_global">Глобално</string>
+    <string name="config_project_title">Конфигурация на проекта</string>
+    <string name="config_global_title">Глобални стойности по подразбиране</string>
+    <string name="config_project_hint">Споделете инструкции, умения и инструменти с това работно пространство Code.</string>
+    <string name="config_global_hint">Стойности по подразбиране за работните пространства Code. Файловете на проекта могат да заменят тези настройки.</string>
+    <string name="config_no_workspace">Изберете работно пространство, за да продължите.</string>
+    <string name="config_not_created">Все още няма файл. Съществуващите инструкции за проекта и настройките продължават да работят.</string>
+    <string name="config_file_ready">Чете се в началото на всяко изпълнение. Промените се прилагат при следващото изпълнение.</string>
+    <string name="config_create">Създайте файл</string>
+    <string name="config_edit">Редактирайте конфигурацията</string>
+    <string name="config_reload">Презаредете конфигурацията</string>
+    <string name="config_needs_attention">Конфигурацията изисква внимание</string>
+    <string name="config_error_hint">Поправете файла преди да стартирате ново изпълнение на Code. Другите ви разговори и редакторът на файлове остават достъпни.</string>
+    <string name="config_effective">Какво ще се зареди</string>
+    <string name="config_effective_hint">Комбинирана глобална и проектна конфигурация. Вградените и потребителските умения остават достъпни, освен ако не бъдат филтрирани.</string>
+    <string name="config_instructions">Файлове с инструкции</string>
+    <string name="config_references">Справочни документи</string>
+    <string name="config_skills">Пакети с умения за проекта</string>
+    <string name="config_agents">Профили на Code агенти</string>
+    <string name="config_servers">Активирани MCP сървъри</string>
+    <string name="config_plugins">Изпълними плъгини</string>
+    <string name="config_sources">Източници на конфигурацията</string>
+    <string name="config_default">по подразбиране</string>
+    <string name="config_warnings">Известия</string>
+    <string name="config_folders">Свързани папки</string>
+    <string name="config_folders_hint">Свържете допълнителна папка, за да четете инструкции, справки или умения, използвайки @name/path. Това не дава на агентските инструменти допълнителен достъп до файлове.</string>
+    <string name="config_add_folder">Свържете папка</string>
+    <string name="config_values">Променливи и тайни</string>
+    <string name="config_values_hint">Използвайте {env:NAME} за променливи и {secret:NAME} за криптирани тайни в настройките на MCP. Стойностите остават на този телефон.</string>
+    <string name="config_add_value">Добавете променлива или тайна</string>
+    <string name="config_access_hint">Доставчиците, API ключовете, root, Shizuku и режимите на одобрение остават контролирани от настройките на приложението. Правилата за разрешения в проекта могат да добавят ограничения; Пълен достъп запазва съществуващото си поведение.</string>
+    <string name="config_folder_name_hint">Дайте на папката кратко име, например shared. Позовайте се на нея като @shared/path в конфигурацията.</string>
+    <string name="config_name">Име</string>
+    <string name="config_choose_folder">Изберете папка</string>
+    <string name="config_collapse">Свийте</string>
+    <string name="config_expand">Разгънете</string>
+    <string name="config_remove_named">Премахнете %1$s</string>
+    <string name="config_back">Назад</string>
+    <string name="config_save">Запазете</string>
+    <string name="config_document">Конфигурационен документ</string>
+    <string name="config_valid">Конфигурацията е валидна. Позоваваните файлове са достъпни.</string>
+    <string name="config_validate">Валидирайте конфигурацията</string>
+    <string name="config_discard_title">Отхвърлете незапазените промени?</string>
+    <string name="config_discard_hint">Вашите промени не са запазени във файла.</string>
+    <string name="config_discard">Отхвърлете</string>
+    <string name="config_keep_editing">Продължете да редактирате</string>
+    <string name="config_value">Стойност</string>
+    <string name="config_store_secret">Съхранете като криптирана тайна</string>
+    <string name="config_permissions">Разрешения за проекта</string>
+    <string name="config_plugin_code">Прегледайте %1$s записа</string>
+
+</resources>

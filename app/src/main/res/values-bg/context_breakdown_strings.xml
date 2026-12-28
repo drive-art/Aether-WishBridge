@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="context_breakdown_title">Какво запълва контекста</string>
+    <string name="context_breakdown_note">Оценено според дължината на текста, около 4 знака на токен. Броят, предоставен от доставчика, може да се различава леко.</string>
+    <string name="context_breakdown_expand">Покажете подробностите</string>
+    <string name="context_breakdown_collapse">Скрийте подробностите</string>
+    <string name="context_group_tools">Дефиниции на инструменти</string>
+    <string name="context_free_space">Свободно пространство</string>
+    <string name="context_part_core">Основни инструкции</string>
+    <string name="context_part_skills">Умения</string>
+    <string name="context_part_environment">Активна среда и индекс на инструменти</string>
+    <string name="context_part_instructions">Инструкции за проекта и чата</string>
+    <string name="context_part_memory">Запазена памет</string>
+    <string name="context_part_repo_map">Карта на хранилището</string>
+    <string name="context_part_tools_built_in">Вградени инструменти (%1$d)</string>
+    <string name="context_part_tools_codegraph">CodeGraph (%1$d)</string>
+    <string name="context_part_tools_mcp">MCP: %1$s (%2$d)</string>
+    <string name="context_part_user">Вашите съобщения</string>
+    <string name="context_part_assistant">Отговори от асистента</string>
+    <string name="context_part_tool_calls">Аргументи за извикване на инструменти</string>
+    <string name="context_part_tool_results">Резултати от инструменти</string>
+    <string name="context_part_notes">Системни бележки</string>
+    <string name="context_largest_results">Най-големи резултати от инструменти</string>
+    <string name="context_hints_title">Начини за освобождаване на пространство</string>
+    <string name="context_hint_near_limit">Контекстът е почти пълен. Изпълнете /compact, за да обобщите по-старите ходове.</string>
+    <string name="context_hint_tool_results">Резултатите от инструменти заемат %1$s токена, а най-големият идва от %2$s. Изпълнете /compact или поискайте съкратени четения и търсения.</string>
+    <string name="context_hint_tool_results_unnamed">Резултатите от инструменти заемат %1$s токена. Изпълнете /compact или поискайте съкратени четения и търсения.</string>
+    <string name="context_hint_mcp_tools">Инструментите MCP добавят %1$s токена към всяка заявка. Прекъснете сървърите, които не използвате в този чат.</string>
+    <string name="context_hint_skills">Каталогът с умения добавя %1$s токена към всяка заявка. Изключете уменията, които не използвате.</string>
+    <string name="context_hint_memory">Запазената памет добавя %1$s токена към всяка заявка. Премахнете бележките, които са остарели.</string>
+    <string name="context_command_title">Разбивка на контекста</string>
+    <string name="context_command_hint">Вижте какво запълва прозореца на контекста и какво можете да съкратите</string>
+
+</resources>

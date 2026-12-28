@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="learn_title">Научете Aether</string>
+    <string name="learn_description">Приятелски, стъпка по стъпка ръководства за всичко, което можете да правите тук.</string>
+    <string name="learn_group">Започнете тук</string>
+    <string name="learn_entry_hint">Вашият наръчник, в собствено темпо</string>
+    <string name="learn_entry_action">Разгледайте наръчника</string>
+    <string name="learn_hero_title">Малко насоки.
+Много възможности.</string>
+    <string name="learn_hero_body">Започнете с първия си чат или преминете директно към желаното действие. Всяко обучение включва стъпки, полезни ограничения и помощ, когато се задъхате.</string>
+    <string name="learn_offline">Налично офлайн</string>
+    <string name="learn_progress">%1$d от %2$d научени урока</string>
+    <string name="learn_search">Какво бихте искали да научите?</string>
+    <string name="learn_clear_search">Изчистете търсенето в уроците</string>
+    <string name="learn_all">Всички уроци</string>
+    <string name="learn_saved">Запазени</string>
+    <string name="learn_start">Започнете с основите</string>
+    <string name="learn_start_hint">Нов в приложението? Тези три урока ще ви помогнат да започнете.</string>
+    <string name="learn_results">%1$d урока</string>
+    <string name="learn_empty_title">Нека опитаме друго търсене</string>
+    <string name="learn_empty_body">Опитайте &quot;API key&quot;, &quot;GitHub&quot;, &quot;local model&quot; или &quot;MCP&quot;. Също така можете да превключите на &quot;Всички уроци&quot;, за да разгледате всичко.</string>
+    <string name="learn_saved_empty_title">Запазете урок за по-късно</string>
+    <string name="learn_saved_empty_body">Използвайте отметката в урока, за да го намерите тук по-късно.</string>
+    <string name="learn_reset_filters">Показване на всички уроци</string>
+    <string name="learn_location">Къде да отидете</string>
+    <string name="learn_before">Преди да започнете</string>
+    <string name="learn_steps">Да започнем</string>
+    <string name="learn_outcome">Какво трябва да видите</string>
+    <string name="learn_limits">Полезна информация</string>
+    <string name="learn_fixes">Ако се задъхате</string>
+    <string name="learn_example">Опитайте да кажете това</string>
+    <string name="learn_copy_example">Копирайте примера</string>
+    <string name="learn_copied">Примерът е копиран</string>
+    <string name="learn_open_section">Опитайте го в приложението</string>
+    <string name="learn_links">Официална помощ</string>
+    <string name="learn_links_hint">Тези връзки се отварят във вашия браузър и изискват интернет връзка. Страниците на доставчиците могат да се променят; проверете условията и цената, преди да платите.</string>
+    <string name="learn_related">Полезна следваща стъпка</string>
+    <string name="learn_mark_complete">Отбележете като научено</string>
+    <string name="learn_complete">Научено · натиснете, за да отмените</string>
+    <string name="learn_completed_label">Научено</string>
+    <string name="learn_bookmark">Запазете този урок</string>
+    <string name="learn_bookmarked">Премахнете запазения урок</string>
+    <string name="learn_link_failed">Неуспешно отваряне на браузъра. Можете да копирате връзката вместо това.</string>
+    <string name="learn_copy_link">Копирайте връзката</string>
+    <string name="learn_load_failed">Неуспешно отваряне на наръчника. Затворете Настройки и опитайте отново.</string>
+
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_compact_model">Модел</string>
+    <string name="aether_thinking_none">Няма</string>
+    <string name="aether_thinking_medium">Средно</string>
+    <string name="aether_thinking_large">Много високо</string>
+    <string name="aether_thinking_maximum">Максимум</string>
+    <string name="aether_thinking_on">Включено</string>
+
+</resources>

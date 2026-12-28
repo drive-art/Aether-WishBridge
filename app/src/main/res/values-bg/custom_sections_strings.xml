@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="custom_sections_group">Вашите секции</string>
+    <string name="custom_sections_add">Нова секция</string>
+    <string name="custom_sections_new_sub">Нова подпосекция</string>
+    <string name="custom_sections_edit">Редактирайте секцията</string>
+    <string name="custom_sections_name">Име</string>
+    <string name="custom_sections_icon">Икона</string>
+    <string name="custom_sections_create">Създайте</string>
+    <string name="custom_sections_save">Запазете</string>
+    <string name="custom_sections_cancel">Отказ</string>
+    <string name="custom_sections_rename">Преименувайте</string>
+    <string name="custom_sections_delete">Изтрийте</string>
+    <string name="custom_sections_delete_title">Изтриване на %1$s?</string>
+    <string name="custom_sections_delete_body">Това премахва секцията и всички подпосекции в нея. Настройките запазват стойностите си.</string>
+    <plurals name="custom_sections_items">
+        <item quantity="one">one=%1$d елемент
+other=%1$d елемента</item>
+        <item quantity="other">one=%1$d елемент
+other=%1$d елемента</item>
+    </plurals>
+    <string name="custom_sections_empty_title">Тук все още няма нищо</string>
+    <string name="custom_sections_empty_body">Добавете превключвателите, плъзгачите и страниците, които използвате най-често, след което ги подредете по ваш избор.</string>
+    <string name="custom_sections_add_settings">Добавете настройки</string>
+    <string name="custom_sections_add_sub">Добавете подпосекция</string>
+    <string name="custom_sections_arrange">Редактирайте</string>
+    <string name="custom_sections_done">Готово</string>
+    <string name="custom_sections_move_up">Преместете %1$s нагоре</string>
+    <string name="custom_sections_move_down">Преместете %1$s надолу</string>
+    <string name="custom_sections_remove">Премахнете %1$s</string>
+    <string name="custom_sections_picker_title">Добавете към %1$s</string>
+    <string name="custom_sections_picker_search">Търсене в настройките</string>
+    <string name="custom_sections_picker_pages">Страници</string>
+    <string name="custom_sections_picker_empty">Няма съвпадащи настройки.</string>
+    <string name="custom_sections_picker_full">Тази секция е пълна. Премахнете нещо, за да добавите повече.</string>
+    <string name="custom_sections_kind_switch">Превключвател</string>
+    <string name="custom_sections_kind_slider">Плъзгач</string>
+    <string name="custom_sections_kind_number">Число</string>
+    <string name="custom_sections_kind_choice">Избор</string>
+    <string name="custom_sections_kind_text">Текст</string>
+    <string name="custom_sections_kind_page">Отваря страницата</string>
+    <string name="custom_sections_number_range">Въведете число от %1$s до %2$s.</string>
+    <string name="custom_sections_text_empty">Не е зададено</string>
+    <string name="custom_sections_limit">Можете да имате до %1$d секции.</string>
+    <string name="custom_sections_kind_shortcut">Отваря тази настройка</string>
+    <string name="custom_sections_add_heading">Добавете заглавие</string>
+    <string name="custom_sections_heading">Заглавие</string>
+    <string name="custom_sections_move_section_up">Преместете секцията нагоре</string>
+    <string name="custom_sections_move_section_down">Преместете секцията надолу</string>
+    <string name="custom_sections_filter_all">Всички</string>
+    <string name="custom_sections_filter_switches">Превключватели</string>
+    <string name="custom_sections_filter_sliders">Плъзгачи</string>
+    <string name="custom_sections_filter_choices">Избори</string>
+    <string name="custom_sections_filter_text">Текст</string>
+    <string name="custom_sections_filter_shortcuts">Бързи връзки</string>
+    <string name="custom_sections_filter_pages">Страници</string>
+
+</resources>

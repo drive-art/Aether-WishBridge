@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deck_code">Код</string>
+    <string name="deck_studio">Студио</string>
+    <string name="deck_debug">Възпроизведете и отстранете грешка</string>
+    <string name="deck_tests">Добавете и изпълнете тестове</string>
+    <string name="deck_refactor">Опростете кода и проверете поведението</string>
+    <string name="deck_explain">Проследете кода без редактиране</string>
+    <string name="deck_target">Файл или задача</string>
+    <string name="deck_tools">Инструменти за разработчици</string>
+    <string name="deck_intro">Въведете в празен шел промпт. Натиснете Enter, за да изпълните.</string>
+    <string name="deck_auth">Използвайте доверена машина с инсталиран agy, включително чрез SSH. Отворете връзката, отпечатана от agy, в браузър и поставете само Google кода в нейния промпт. Използвайте /logout в agy, за да прекъснете връзката.</string>
+    <string name="deck_login">Влезте с Google</string>
+    <string name="deck_docs">Ръководство за инсталиране</string>
+    <string name="deck_browser">Няма наличен браузър</string>
+    <string name="deck_check">Проверете SSH инструменти</string>
+    <string name="deck_git">Работно дърво</string>
+    <string name="deck_diff">Проверете интервалите в пача</string>
+    <string name="deck_log">Последни комити</string>
+
+</resources>
