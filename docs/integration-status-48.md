@@ -1,4 +1,4 @@
-# Статус интеграций 1-48 (Aletheia 0.2)
+# Статус интеграций 1-50 (Aletheia 0.3, обновлено 2026-12-28)
 
 Градации:
 - ✅ **подключено и проверено** — есть сценарий на минуту, который владелец повторит сам после сборки
@@ -58,4 +58,7 @@
 | 47 | Self-diagnosis journal | 🟡 подключено, не проверено | MainActivity.kt:84-111 + SettingsPage.SELF_DIAGNOSIS → SelfDiagnosisSection.kt |
 | 48 | Rollback to comfortable state | 🟡 подключено, не проверено | git commit cf85ab9d (48: Rollback) |
 
-**Итог:** ✅ 12 | 🟡 27 | ⚪ 5 | 🔴 4 | ⚫ 0 = **48**
+| 49 | CI signing with persistent key | ✅ подключено и проверено: секрет DEBUG_KEYSTORE_BASE64, лог run 52259548932 sha256 3147f2b4, 2636 байт | 0.2-build-ci.yml:29-36 |
+| 50 | Bulgarian localization complete | 🟡 подключено, не проверено: values-bg 36 файлов, missing 0, check 0, живой прогон русизмов впереди | values-bg, i18n-translate.yml |
+
+**Итог:** ✅ 13 | 🟡 30 | ⚪ 3 | 🔴 4 | ⚫ 0 = **50** (пункты 1-48: ✅12 🟡29 ⚪3 🔴4; старый итог ⚪5 был ошибкой после перевода 23 и 27 из ⚪ в 🟡)

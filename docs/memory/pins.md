@@ -10,7 +10,7 @@
 - `aether-source/.github/workflows/autonomous-recovery-ci.yml` — CI на пуш в `feature/autonomous-recovery`, собирает `:app:assembleDebug`, загружает APK как artifact.
 
 ## Факты
-- Рабочее приложение на телефоне: Aether-debug 0.1 (com.aether.app, данные ~28 ГБ). Aether-3.3-fixed.apk лежит файлом в Избранном внутри workspace, копия вне приложения не подтверждена. Исходники в репозитории: версия 3.2, ветка feature/0.2-build versionCode 47.
+- Рабочее приложение на телефоне: Aletheia (com.aether.app). Aletheia-0.1/0.2/0.3.apk и Aether-3.3-fixed.apk лежат у владельца в Download/Favorites Space, копия вне приложения подтверждена 2026-12-28. Текущая ветка feature/0.3-build. 0.2 устанавливалась на телефон, коммит c065b280.
 - Ветка `feature/autonomous-recovery` в форке `drive-art/Aether-WishBridge`. Upstream `aether-aiagent/aether` — нет прав на push (403).
 - `TelegramConnection.enabled` в `EncryptedSharedPreferences` (`api_keys`) — единственный источник правды для Telegram. Нет дублирующего флага `telegram_bot_enabled`.
 - Нативный SIGSEGV в потоке `DefaultDispatch` убивает процесс целиком (подтверждено logcat, 4 случая). try/catch не ловит.
@@ -25,7 +25,7 @@
 - APK из CI поверх рабочего 3.3 на телефоне не устанавливать, пока не проверены подпись APK и совместимость локального движка (разные версии APK 3.3 vs исходники 3.2).
 - Долг: Gboard fullscreen/extract UI не чинится через Compose, PlatformImeOptions в BOM 2026.08.00 принимает только String, флаги EditorInfo недоступны. Зелёная точка 0677c249.
 
-- CI подпись: signing-keys/debug.keystore (2636 байт) есть только локально, в CI его нет, поэтому CI APK подписан случайным debug-ключом и поверх установленной 0.1 не ставится. Проверка на телефоне заблокирована до передачи ключа в GitHub Secrets.
+- CI подпись РЕШЕНА 2026-12-27/28: секрет DEBUG_KEYSTORE_BASE64 заведён владельцем, workflow 0.2-build-ci.yml восстанавливает signing-keys/debug.keystore, лог run 52259548932 sha256 3147f2b4, 2636 байт. Артефакт 0.3 подписан настоящей подписью. ЛОВУШКА: install-repair.yml ждёт секрет AETHER_DEBUG_KEYSTORE_B64, такого нет, подписывает случайным ключом, починить имя. ci.yml шага ключа не имеет.
 - docs/* игнорируется .gitignore строка 37: новые файлы в docs/ добавляются только через git add -f.
 
 ## Состояние на 2026-12-28
@@ -33,6 +33,6 @@
 - Приложение на телефоне владельца называется Aletheia, APK Aletheia-0.1/0.2/0.3 лежат в Download/Favorites Space.
 - Болгарская локализация завершена полностью: values-bg 36 файлов, missing 0, check 0 проблем.
 - Перевод делался workflow i18n-translate.yml (file=all) через Groq, цепочка из 4 моделей при 429/404, коммит цепочки 6a548b5d.
-- CI 52259548932 success, артефакт aether-debug-apk-0.3-build 95471534 байт. Запрет на установку CI APK поверх рабочего из раздела выше остаётся в силе.
+- CI 52259548932 success, артефакт aether-debug-apk-0.3-build 95471534 байт, подпись настоящая, запрет на установку поверх снят при versionCode не ниже установленного.
 - Аля работает на провайдере OpenRouter, модель solar-pro (beam-contributor), кэш около 82%.
 - Память docs/memory/ до этого дня не обновлялась с этапа autonomous-recovery, topics.md пуст.
