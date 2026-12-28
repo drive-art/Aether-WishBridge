@@ -601,13 +601,21 @@ def cmd_translate(lang, file_name, count):
                         if chosen is not None or code != 429:
                             break
                     if chosen is None and code == 429:
-                        print("groq 429: main model %s exhausted, trying fallback llama-3.3-70b-versatile" % groq_model, flush=True)
-                        chosen, code = _post_groq(payload, "llama-3.3-70b-versatile")
-                        if chosen is not None:
-                            groq_model = "llama-3.3-70b-versatile"
-                            print("groq fallback model succeeded: llama-3.3-70b-versatile", flush=True)
-                        else:
-                            print("ERROR: Groq returned HTTP 429 3 times for batch %d; aborting, earlier batches already in XML"
+                        _groq_chain = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile",
+                                       "qwen/qwen3-32b", "meta-llama/llama-4-scout-17b-16e-instruct"]
+                        if groq_model in _groq_chain:
+                            _groq_chain = _groq_chain[_groq_chain.index(groq_model) + 1:]
+                        for _gm in _groq_chain:
+                            print("groq 429: trying next model in chain: %s" % _gm, flush=True)
+                            chosen, code = _post_groq(payload, _gm)
+                            if chosen is not None:
+                                groq_model = _gm
+                                print("groq model answered: %s" % groq_model, flush=True)
+                                break
+                            if code != 429:
+                                break
+                        if chosen is None and code == 429:
+                            print("ERROR: Groq returned HTTP 429 for all models in chain for batch %d; aborting, earlier batches already in XML"
                                   % n, file=sys.stderr)
                             print("SUMMARY: translated %d of %d key(s), written to %s; batch %d failed"
                                   % (len(merged), len(source.order), target_path, n), file=sys.stderr)
