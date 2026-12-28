@@ -95,7 +95,7 @@ data class AppSettings(
     /** Memory promotion: usage count threshold for permanent memory. */
     val memoryPromotionThreshold: Int = 5,
     /** Dangerous tool actions requiring confirmation. Пусто по умолчанию — владелец включает сам в настройках. */
-    val dangerousToolActions: Set<String> = emptySet(),
+    val dangerousToolActions: Set<String> = setOf("device_owner_shell"),
     /** Soul/persona preset. */
     val soulPreset: SoulPreset = SoulPreset.WARM_COMPANION,
     /** Soul humor slider (0-100). */
@@ -769,7 +769,7 @@ class SettingsRepository(private val context: Context) {
             providerSwitchChain = prefs[Keys.PROVIDER_SWITCH_CHAIN]?.split("|")?.filter { it.isNotBlank() } ?: emptyList(),
             providerAutoSwitchEnabled = prefs[Keys.PROVIDER_AUTO_SWITCH_ENABLED] ?: false,
             memoryPromotionThreshold = (prefs[Keys.MEMORY_PROMOTION_THRESHOLD] ?: 5).coerceIn(1, 20),
-            dangerousToolActions = prefs[Keys.DANGEROUS_TOOL_ACTIONS]?.toSet() ?: emptySet(),
+            dangerousToolActions = prefs[Keys.DANGEROUS_TOOL_ACTIONS]?.toSet() ?: setOf("device_owner_shell"),
             soulPreset = prefs[Keys.SOUL_PRESET]?.let { runCatching { SoulPreset.valueOf(it) }.getOrNull() } ?: SoulPreset.WARM_COMPANION,
             soulHumor = (prefs[Keys.SOUL_HUMOR] ?: 50).coerceIn(0, 100),
             soulWarmth = (prefs[Keys.SOUL_WARMTH] ?: 50).coerceIn(0, 100),
