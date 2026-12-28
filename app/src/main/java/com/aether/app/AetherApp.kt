@@ -23,7 +23,6 @@ import com.aether.app.llm.ProviderFactory
 import com.aether.app.llm.SpeculativeDecoding
 import com.aether.app.llm.effectiveApiKey
 import com.aether.app.tools.DangerousActionConfirmation
-import com.aether.app.tools.SecurityHardening
 import com.aether.app.tools.ToolRegistry
 import com.aether.app.workspace.WorkspaceManager
 import kotlinx.coroutines.Dispatchers
@@ -103,7 +102,6 @@ class AppContainer(val appContext: Context) {
     /** Context economy: compresses history, selects relevant tools/memory. */
     val contextEconomy by lazy { com.aether.app.agent.ContextEconomy(settings, providers, memory) }
     /** Проверка подлинности подписи и санитайзинг логов / аргументов инструментов. */
-    val securityHardening = SecurityHardening(appContext)
     /** Подтверждение опасных действий (уведомление Approve/Deny). Включается владельцем в настройках. */
     val dangerousActionConfirmation by lazy {
         DangerousActionConfirmation(appContext, settings, this)

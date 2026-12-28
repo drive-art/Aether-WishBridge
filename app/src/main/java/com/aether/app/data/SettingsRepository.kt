@@ -94,7 +94,8 @@ data class AppSettings(
     val providerAutoSwitchEnabled: Boolean = false,
     /** Memory promotion: usage count threshold for permanent memory. */
     val memoryPromotionThreshold: Int = 5,
-    /** Dangerous tool actions requiring confirmation. Пусто по умолчанию — владелец включает сам в настройках. */
+    /** Dangerous tool actions requiring confirmation.
+     По умолчанию только device_owner_shell. */
     val dangerousToolActions: Set<String> = setOf("device_owner_shell"),
     /** Soul/persona preset. */
     val soulPreset: SoulPreset = SoulPreset.WARM_COMPANION,
