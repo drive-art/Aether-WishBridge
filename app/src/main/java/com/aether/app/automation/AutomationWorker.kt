@@ -37,7 +37,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
                         .setOngoing(true)
                         .addAction(Notification.Action.Builder(null, "Cancel", PendingIntent.getBroadcast(applicationContext,
                             id.hashCode(), Intent(applicationContext, AutomationActionReceiver::class.java)
-                                .setAction("pause-$id").putExtra(KEY_TASK_ID, taskId),
+                                .setAction("pause-$id").putExtra(KEY_TASK_ID, taskId).putExtra("before_start", true),
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build())
                         .build())
                     delay(1000)

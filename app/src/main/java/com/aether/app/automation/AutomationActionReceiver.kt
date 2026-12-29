@@ -15,7 +15,10 @@ class AutomationActionReceiver : BroadcastReceiver() {
         val app = context.applicationContext as? AetherApp ?: return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            try { app.container.automation.pause(taskId) }
+            try {
+                if (intent.getBooleanExtra("before_start", false)) app.container.automation.pauseBeforeStart(taskId)
+                else app.container.automation.pause(taskId)
+            }
             finally { pending.finish() }
         }
     }

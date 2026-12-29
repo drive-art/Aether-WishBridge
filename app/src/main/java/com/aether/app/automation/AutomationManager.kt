@@ -130,6 +130,15 @@ class AutomationManager(private val c: AppContainer) {
         }
     }
 
+    fun pauseBeforeStart(id: String) {
+        val task = repository.task(id) ?: return
+        pause(id)
+        val now = System.currentTimeMillis()
+        repository.addHistory(AutomationHistoryEntry(taskId = id, title = task.title,
+            providerId = task.providerId, model = task.model, startedAt = now, finishedAt = now,
+            status = AutomationStatus.PAUSED, message = "Cancelled before start"))
+    }
+
     fun resumeSchedule(id: String) {
         val task = repository.task(id) ?: return
         if (task.activeRun != null || task.schedule == AutomationSchedule.ONCE && (task.scheduledAt ?: 0) <= System.currentTimeMillis()) {
