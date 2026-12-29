@@ -1,0 +1,376 @@
+# MAP-0.4 Aletheia
+
+Unique files in packs: 359
+
+## agent (48)
+- agent/AetherEnvironmentPrompt.kt [3548] AetherEnvironmentPrompt
+- agent/AgentEngine.kt [188655] PermissionMode, AgentMode, ApprovalRequest, QuestionRequest, EnvironmentRequest, ContextEstimate, AgentEvent, AgentEngine
+- agent/AskUserOptions.kt [4146] AskUserOptions
+- agent/AutoCompaction.kt [2124] AutoCompaction
+- agent/ChatContextPolicy.kt [2439] ChatContextPolicy
+- agent/ChatImageContext.kt [2387] ChatImageContext
+- agent/CodeActivityCapture.kt [2740] CodeActivityCapture
+- agent/CodeActivityGroups.kt [6662] CodeActivityGroups
+- agent/ContextBreakdown.kt [8083] ContextBreakdown
+- agent/ContextEconomy.kt [8356] ContextEconomy
+- agent/ContextHygiene.kt [7256] ContextHygiene
+- agent/ContextOverflow.kt [5914] ContextOverflow, ContextBudget
+- agent/CustomReasoning.kt [5149] CustomReasoningConfig, CustomReasoning
+- agent/GoalJudge.kt [18202] GoalState, GoalCheck, GoalPart, GoalVerdict, GoalJudge
+- agent/GrantPersistence.kt [3025] GrantPersistence, PrefsGrantPersistence, GrantPolicy
+- agent/HistoryCompactor.kt [7689] HistoryCompactor
+- agent/ImageWorkspaceNotes.kt [1113] ImageWorkspaceNotes
+- agent/KeepaliveTracker.kt [916] KeepaliveTracker
+- agent/LiveCode.kt [13460] CodeDraftStage, LiveCodeFile, LiveCodeLine, LiveCodeDraft, LiveCodePreview, LiveCodeTracker
+- agent/LiveMode.kt [8424] LiveExchange, LiveMode, LiveTranscript
+- agent/MemoryNotes.kt [1209] MemoryNotes
+- agent/MemoryTopics.kt [1468] MemoryTopics
+- agent/NotificationActionReceiver.kt [2788] NotificationActionReceiver
+- agent/PackageInstallPresentation.kt [3256] PackageInstallPresentation
+- agent/QuestionAutoContinue.kt [4930] QuestionAutoContinue
+- agent/RememberedGrants.kt [3782] RememberedGrants
+- agent/RemotePromptIdentity.kt [846] RemotePromptIdentity
+- agent/RetryPolicy.kt [2950] RetryPolicy
+- agent/RunCompletionStore.kt [1332] RunCompletionStore
+- agent/RunFollowUps.kt [2664] RunFollowUps
+- agent/RunManager.kt [114187] RunManager, RunBusyException
+- agent/ShizukuAgentStatus.kt [1478] 
+- agent/SideQuestions.kt [9255] SideContext, SideContexts, SideTurn, SideEvent, SideQuestion
+- agent/Steering.kt [1415] Steering
+- agent/StreamRetrier.kt [14549] StreamActivity, StreamStalledException, StreamRetrier
+- agent/SubagentConfiguration.kt [2700] SubagentConnection, SubagentConfiguration
+- agent/SubagentModelResolver.kt [2839] SubagentModelResolution, SubagentModels, SubagentModelResolver
+- agent/SubagentRuns.kt [11804] SubagentStatus, SubagentRun, SubagentRuns
+- agent/TaskControl.kt [9662] QueuedPrompt, TaskLimits, TaskRecord, TaskControlStore, TaskPaused, TaskBudget, RunRecovery, RecoveryLedger
+- agent/TextFileWrites.kt [9177] TextFileWrites, FileBlockStream
+- agent/ThinkingLevel.kt [1028] ThinkingLevel
+- agent/ThinkingSpecs.kt [21268] ThinkingSpecs
+- agent/ThinkingTiming.kt [1709] ThinkingTiming, ThinkingTokenCount
+- agent/TodoPrompt.kt [1010] TodoPrompt
+- agent/TodoStore.kt [1262] TodoItem, TodoStore
+- agent/ToolFailurePolicy.kt [1637] 
+- agent/ToolPresentation.kt [14689] ToolActivityKind, ToolPresentation
+- agent/VerificationEvidence.kt [5226] CheckStatus, VerificationCheck, VerificationEvidence
+
+## automation (8)
+- automation/AutomationActionReceiver.kt [829] AutomationActionReceiver
+- automation/AutomationAiPlanner.kt [9503] AutomationAiTurn, AutomationAiDraft, AutomationAiReply, AutomationAiPlanner
+- automation/AutomationManager.kt [23617] AutomationManager
+- automation/AutomationNetwork.kt [2019] AutomationConnection, AutomationNetwork, AutomationConnectionLost, AutomationOutcome
+- automation/AutomationRecovery.kt [599] AutomationRecovery
+- automation/AutomationRepository.kt [5299] AutomationSchedule, AutomationStatus, AutomationTask, AutomationRun, AutomationHistoryEntry, AutomationRepository
+- automation/AutomationWorker.kt [3800] AutomationWorker
+- automation/BackgroundTaskQueue.kt [11313] BackgroundTaskQueue, BackgroundTask, BackgroundTaskRun, BackgroundTaskStatus
+
+## data (134)
+- data/AetherCanvasStore.kt [5651] AetherCanvasStore
+- data/AgentSettingsAccess.kt [540] AgentSettingsAccess
+- data/AppRecoveryStore.kt [3216] AppRecoveryState, AppRecoveryStore
+- data/BackupEncryption.kt [2456] BackupEncryption
+- data/BgProcessStore.kt [19323] BgProcessEntry, BgProcessStore
+- data/ChatAgents.kt [7835] AgentMemory, AgentCapability, AgentKnowledge, AgentSkill, ChatAgentProfile, ChatAgentPolicy, AgentKnowledgeSearch
+- data/ChatBackup.kt [8830] ChatBackupException, ChatBackupFile, BackupWorkspace, ImportChat, ChatImportPreview, DuplicatePolicy, BackupProgress, ChatRestoreMapping, BackupSession, BackupU
+- data/ChatBackupArchive.kt [9428] BackupChatInfo, BackupManifest, BackupWorkProject, ChatBackupArchive
+- data/ChatBackupManager.kt [20170] ChatBackupManager
+- data/ChatHistoryPolicy.kt [482] ChatHistoryPolicy
+- data/ChatLayoutStyle.kt [1082] ChatDensity, ChatLayoutStyle
+- data/ChatModelSelection.kt [9465] ChatModelTarget, ChatModelChoice, ChatModelSelection, ChatModelState, ChatModelRepository
+- data/CheckpointStore.kt [5453] CheckpointStore
+- data/CodeActivity.kt [1738] CodeFilePolicy
+- data/ConversationConfig.kt [2909] ConversationKind, ChatTool, ImageFrequency, ConversationConfig
+- data/ConversationStartup.kt [1926] StartScreen, ChatStartMode, CodeStartMode, ConversationStartup
+- data/CustomSettingsSections.kt [6518] CustomSettingsSection, CustomSettingsItem, CustomSettingsSections
+- data/FeatureAvailability.kt [189] FeatureAvailability
+- data/FileManager.kt [10010] FileManager, ManagedFile, ComparisonResult
+- data/ImageStore.kt [9498] StoredImage, ImageStore
+- data/ImageText.kt [4389] ImageText
+- data/LiveModeSettings.kt [1150] LiveModeAccess, LiveModeSettings
+- data/MemoryBackup.kt [8719] BackupMemory, BackupSnippet, MemoryBackupMerge, SnippetBackupMerge
+- data/MemoryGraph.kt [5569] MemoryGraph
+- data/MemoryOrganization.kt [5419] MemoryFolderTarget, MemoryFolders, MemoryFolderAgents, MemoryKeywords, MemoryUse
+- data/MemoryPolicy.kt [5182] MemorySection, MemoryAccess, MemoryMatch, MemoryConsolidation
+- data/MemoryPromotion.kt [4927] MemoryPromotion, MemoryFact, PromotedFact, PromotionEvent
+- data/MemoryRepository.kt [32969] MemoryScope, MemoryCategory, MemoryText, MemoryPrompt, MemoryRepository
+- data/ModelShortcuts.kt [2152] ModelShortcut, ModelShortcutState, ModelShortcuts
+- data/ModelVisibility.kt [2405] ModelVisibilityState, ModelVisibility
+- data/PendingShare.kt [2780] PendingShare
+- data/PersonalTheme.kt [1087] CustomThemePalette, AetherCanvasSettings
+- data/ProjectCheckStore.kt [3596] ProjectCheckStatus, ProjectCheckResult, ProjectCheckStore
+- data/ProviderListPreferences.kt [1645] ProviderListPreferences
+- data/ProviderRepository.kt [21887] ProviderRepository
+- data/Rumble.kt [4170] RumblePattern, RumbleEngine, RumbleCue, RumbleCueConfig
+- data/ScreenshotPolicy.kt [1483] ScreenshotPolicy
+- data/SearchDepth.kt [627] SearchDepth
+- data/SessionRepository.kt [52017] MessageHit, SessionRepository
+- data/SettingsBackup.kt [22936] SettingsBackupFile, BackupProvider, SettingsBackupPolicy, SettingsBackupProblem, SettingsBackupValidationException, SettingsBackupCredentialsException, Settings
+- data/SettingsRepository.kt [100564] ThemeMode, ProgressBarStyle, ModelSelectionMode, BackgroundMode, SelfOptimizationMode, ProviderErrorKind, BackgroundTrigger, SoulPreset, LiveCharacterType, Live
+- data/SnippetRepository.kt [611] SnippetRepository
+- data/SoulManager.kt [8866] SoulManager, SoulState, SoulChangeResult
+- data/SteeringMode.kt [448] SteeringMode
+- data/TerminalManager.kt [19861] TerminalManager
+- data/ThemePalette.kt [327] ThemePalette
+- data/WorkspaceFileHistory.kt [8822] FileVersion, WorkspaceFileHistory
+- data/WorkspaceLayoutMode.kt [1188] WorkspaceLayoutMode
+- data/audio/DeepgramVoiceClient.kt [8077] DeepgramVoiceClient
+- data/audio/EdgeTtsClient.kt [15089] EdgeTtsClient
+- data/audio/EdgeVersionProvider.kt [5886] EdgeVersionProvider
+- data/audio/EdgeVoiceCatalog.kt [9155] EdgeVoice, EdgeVoiceGroup, EdgeVoiceCatalog
+- data/audio/ElevenLabsClient.kt [10262] ElevenLabsClient
+- data/audio/GroqTtsClient.kt [3202] GroqTtsClient
+- data/audio/GroqWhisperClient.kt [2299] GroqWhisperClient
+- data/audio/OpenAiAudioClient.kt [18853] OpenAiAudioClient
+- data/audio/ProviderVoiceClients.kt [13177] CartesiaClient, AssemblyAiClient
+- data/audio/SpeechText.kt [7863] SpeechText
+- data/audio/TtsController.kt [21764] TtsPhase, TtsState, TtsVoiceOption, TtsError, TtsController
+- data/audio/TtsTextChunker.kt [2814] TtsTextChunker
+- data/audio/VoiceGateway.kt [6312] VoiceGateway
+- data/audio/VoiceProviderConfig.kt [8797] VoiceProtocol, VoiceProviderConfig, VoicePresets
+- data/audio/VoiceProviderRepository.kt [5290] VoiceProviderRepository
+- data/db/ChatSearch.kt [4134] ChatSearch
+- data/db/Database.kt [56686] SessionEntity, MessageEntity, ChatAnswerVersionEntity, SavedAnswerEntity, SavedAnswerRow, SessionMessageCount, MessagePosition, MessageFtsEntity, ProjectEntity,
+- data/env/AetherUserService.kt [22087] AetherUserService
+- data/env/AgentDeviceEnvironment.kt [8258] AgentDeviceEnvironment
+- data/env/AndroidBuildToolchain.kt [4828] AndroidBuildToolchain
+- data/env/AndroidBuildToolsSetup.kt [4443] AndroidBuildToolsSetup
+- data/env/AndroidSdk.kt [6551] SdkArchive, AndroidSdkRepository, AndroidSdkInstaller
+- data/env/CancellableServiceCommand.kt [1225] 
+- data/env/CodeGraphManager.kt [50529] CodeGraphCommands, CodeGraphProvision, CodeGraphState, CodeGraphCommandResult, CodeGraphRunState, CodeGraphManager
+- data/env/CodeGraphMcp.kt [4924] CodeGraphMcp
+- data/env/CodeGraphPatches.kt [83921] CodeGraphBundlePatches
+- data/env/CompatProcess.kt [1783] CompatProcess, ShizukuCompatProcess, AdbCompatProcess
+- data/env/DeviceAccessManager.kt [25546] AccessRequest, VerifiedDeviceAccess, DeviceAccessManager
+- data/env/DeviceAccessPolicy.kt [7386] AccessMode, RootUse, DeviceBackend, ExecutionReceipt, AccessPreferences, AccessDecision, DeviceAccessPolicy, RootLease, TemporaryRootAllowance
+- data/env/DeviceAccessStore.kt [2747] DeviceAccessStore
+- data/env/DhizukuManager.kt [7598] DhizukuStatus, DhizukuConnection, DeviceOwnerApi, AndroidDeviceOwnerApi, DhizukuManager
+- data/env/GitHubProvision.kt [4835] GitHubProvision
+- data/env/LinuxEnvironment.kt [105278] PkgMeta, PackageIndex, TermuxLinkRewrite, TermuxShebangs, TermuxShellPath, EnvState, LinuxEnvironmentManager, ShellShims, FastGzipOutputStream
+- data/env/LinuxPerformancePolicy.kt [1684] LinuxPerformancePolicy
+- data/env/LocaleCommand.kt [2382] LocaleCommand
+- data/env/PackageInstallStatus.kt [578] PackageInstallStatus, PackageInstallPhase
+- data/env/PackageMirrors.kt [4143] PackageMirrors
+- data/env/PhoneCommandRisk.kt [7525] PhoneCommandRisk
+- data/env/PhoneControlGate.kt [4765] PhoneControlGate, PhoneControlPreview
+- data/env/RootAetherService.kt [516] RootAetherService
+- data/env/RootFileOperations.kt [4369] RootFileEntry, RootDirectory, RootText, RootFileClient, RootFileOperations
+- data/env/RootManager.kt [14170] RootStatus, RootState, RootManager
+- data/env/RootProviders.kt [3507] RootProvider, RootDetection, RootProviderDetector
+- data/env/ShellAccessProvider.kt [309] ShellAccessProvider
+- data/env/ShellTierRouter.kt [17102] PathClassifier, ExecutionTier, ShellRunResult, ShellTierRouter
+- data/env/ShizukuCompatClient.kt [7179] ShizukuCompatClient
+- data/env/ShizukuCompatMain.kt [3935] ShizukuCompatMain
+- data/env/ShizukuCompatProtocol.kt [1365] CompatRequest, CompatResponse, ShizukuCompatProtocol
+- data/env/ShizukuConnectionFailure.kt [1696] ShizukuFailureReason, ShizukuConnectionFailure
+- data/env/ShizukuManager.kt [34671] ShizukuState, UserServiceState, PrivilegedResult, ShizukuManager
+- data/env/ShizukuServiceBinding.kt [4653] ShizukuServiceBinding
+- data/env/ShizukuStartupLog.kt [2351] ShizukuStartupReport
+- data/env/ShizukuStartupLogCollector.kt [3574] 
+- data/env/ShizukuWarningController.kt [1250] ShizukuWarningController
+- data/env/ShizukuWarningPreferences.kt [628] 
+- data/env/StorageAccess.kt [3037] StorageAccess
+- data/env/StorageGate.kt [6613] SharedStorage, StorageAccessRequest, StorageGate
+- data/env/TermuxSsh.kt [3833] TermuxSshConfig, FingerprintRepository, LimitedSshOutput
+- data/env/adb/AdbClient.kt [9698] AdbClient, AdbShell
+- data/env/adb/AdbExceptions.kt [320] AdbException, AdbInvalidPairingCodeException, AdbKeyException
+- data/env/adb/AdbKey.kt [11887] AdbKey, AdbKeyStore, PreferenceAdbKeyStore
+- data/env/adb/AdbMdns.kt [4026] AdbMdns
+- data/env/adb/AdbMessage.kt [1793] AdbMessage
+- data/env/adb/AdbPairingClient.kt [7700] AdbPairingClient
+- data/env/adb/AdbPairingService.kt [11279] AdbPairingService
+- data/env/adb/AdbProtocol.kt [628] AdbProtocol
+- data/env/adb/PairingContext.kt [1333] PairingContext
+- data/env/adb/WirelessAdbManager.kt [10263] WirelessAdbManager
+- data/env/adb/WirelessAdbService.kt [4867] WirelessAdbService, WirelessAdbReconnectReceiver
+- data/storage/SharedToolStore.kt [9555] ManagedTool, PackageBlock, PackageProtection, SharedToolStore
+- data/storage/StorageCleanupPlan.kt [8609] CleanupKind, KeepReason, CleanupEntry, KeptEntry, CleanupPlan, CleanupPlanner, StorageGuard
+- data/storage/StorageFiles.kt [12455] StorageMeasure, StorageCounter, StorageStamp, StorageCandidate, StorageCleanupResult, StorageFiles
+- data/storage/StorageManager.kt [16666] StorageInventory, CleanupFailure, CleanupOutcome, StorageManager, StorageDelete
+- data/storage/StorageReport.kt [7444] StorageCategory, StorageRole, StorageGap, StorageItem, StorageGroup, StorageProgress, StorageReport
+- data/storage/StorageScanner.kt [22648] StoragePlugin, StorageWorkspaceEntry, StorageLinuxLayout, StorageLayout, ModelFiles, StorageInventoryRules, StorageScanner
+- data/transfer/FtpShareManager.kt [4266] FtpShareState, FtpShareManager
+- data/transfer/FtpShareServer.kt [14201] FtpShareServer
+- data/transfer/FtpShareService.kt [2143] FtpShareService
+- data/transfer/SyncConnections.kt [11766] SyncProfiles, RemoteTransferFiles, FtpTransferFiles, SftpTransferFiles
+- data/transfer/SyncManager.kt [4631] SyncState, SyncManager
+- data/transfer/TransferFiles.kt [10513] TransferEntry, TransferPaths, TransferFiles, LocalTransferFiles, LimitedTransferInput, SyncDirection, SyncChange, SyncPlan, SyncResult, SyncEngine
+- data/transfer/TransferSockets.kt [1717] TransferSockets
+- data/update/ForegroundUpdateChecks.kt [846] ForegroundUpdateChecks
+- data/update/UpdateInstallPolicy.kt [1834] UpdateInstallMethod, UpdateInstallPolicy
+- data/update/UpdateIntents.kt [1511] UpdateIntents
+- data/update/UpdateManager.kt [21202] UpdateManager
+
+## docs (17)
+- docs/0.2-state.md [13443] 
+- docs/build-checklist.md [1525] 
+- docs/configuration/README.md [11637] 
+- docs/configuration/plugin-manager.md [7764] 
+- docs/integration-status-48.md [6527] 
+- docs/memory/active_days.md [2135] 
+- docs/memory/lessons.md [1452] 
+- docs/memory/pins.md [4146] 
+- docs/memory/plan-0.4.md [2529] 
+- docs/memory/topics.md [619] 
+- docs/wishbridge-v0.1/AGENT_PROTOCOL.md [31332] 
+- docs/wishbridge-v0.1/ARCHITECTURE.md [18263] 
+- docs/wishbridge-v0.1/DATA_MODEL.md [21465] 
+- docs/wishbridge-v0.1/EVENT_LOG.md [38310] 
+- docs/wishbridge-v0.1/README.md [5628] 
+- docs/wishbridge-v0.1/ROADMAP.md [11021] 
+- docs/wishbridge-v0.1/SECURITY.md [12474] 
+
+## llm (41)
+- llm/AetherFreeLimit.kt [3580] AetherFreeLimit
+- llm/AetherProvider.kt [14450] AetherProvider
+- llm/AnthropicProvider.kt [22059] AnthropicProvider
+- llm/CompatHistory.kt [2261] CompatHistory
+- llm/ConstrainedDecoding.kt [11669] ConstrainedDecoding
+- llm/FallbackPolicy.kt [2100] FallbackTarget, FallbackPolicy, FallbackMode, FallbackRun
+- llm/FallbackProvider.kt [11940] FallbackFailureKind, FallbackProvider
+- llm/GeminiProvider.kt [13074] GeminiProvider
+- llm/KaminetProvider.kt [459] KaminetProvider
+- llm/Llm.kt [16236] ProviderType, ProviderConfig, ToolSchema, RequestOptions, StreamEvent, ApiException, LlmProvider, ProviderFactory
+- llm/ModelCapabilities.kt [2466] ModelCapabilities
+- llm/ModelCatalog.kt [13993] ModelEntry, ModelCatalog
+- llm/ModelPrices.kt [8731] ModelPrices
+- llm/ModelReasoning.kt [810] ModelReasoning
+- llm/ModelsDev.kt [19094] ModelsDev
+- llm/OpenAiCompatProvider.kt [31802] OpenAiCompatProvider
+- llm/OpenAiResponsesProvider.kt [16288] OpenAiResponsesProvider
+- llm/PromptCachePolicy.kt [699] PromptCachePolicy
+- llm/ProviderAutoSwitch.kt [8921] ProviderAutoSwitch, ProviderSwitchEvent, TaskStateSnapshot
+- llm/ProviderControls.kt [3458] ProviderApiKey, ProviderKeyPool, ProviderProxy
+- llm/ProviderErrorText.kt [2660] ProviderErrorText
+- llm/ProviderHeaders.kt [3396] ProviderHeader, ProviderHeaders
+- llm/ProviderKeyCheck.kt [6546] ProviderKeyCheck
+- llm/ProviderModelSearch.kt [2602] ProviderModelResult, ProviderModelSearch
+- llm/ProviderNetwork.kt [1772] ProviderNetwork
+- llm/ProviderRetryAfter.kt [1360] 
+- llm/ReasoningDefaults.kt [5035] ReasoningDefaults
+- llm/ReasoningMapping.kt [4285] ReasoningMapping
+- llm/RotatingKeyProvider.kt [5167] RotatingKeyProvider
+- llm/ServerContext.kt [5444] ServerContext
+- llm/SpeculativeDecoding.kt [6225] SpeculativeDecoding, ProviderMessage
+- llm/debug/DebugBodies.kt [4230] DebugBodies
+- llm/debug/DebugCrypto.kt [2602] DebugCrypto
+- llm/debug/DebugInterceptor.kt [6902] DebugInterceptor
+- llm/debug/DebugJson.kt [5842] DebugJson
+- llm/debug/DebugLogDatabase.kt [3491] DebugTraceEntity, DebugTraceDao, DebugLogDatabase
+- llm/debug/DebugLogRepository.kt [5642] DebugLogRepository
+- llm/debug/DebugRedact.kt [4622] DebugRedact
+- llm/debug/DebugTrace.kt [8346] DebugTag, DebugStreamKey, DebugTrace
+- llm/debug/DebugTraceStore.kt [6006] DebugTraceStore, DebugCapture, DebugStreamTap
+- llm/debug/DebugTurns.kt [2056] DebugTurns
+
+## local (22)
+- local/CustomModelRegistry.kt [2748] CustomModelRegistry
+- local/CustomModelResolver.kt [11340] CustomModelResolver
+- local/DeviceTelemetry.kt [8888] DeviceHardware, NeuralDriver, HardwareSnapshot, CoreSnapshot, TelemetrySnapshot, DeviceTelemetry
+- local/GgufMetadata.kt [4194] GgufMetadata
+- local/GpuRuntimePackage.kt [1624] GpuRuntimePackage
+- local/GpuSupport.kt [2534] GpuInstallPhase, GpuInstallState, GpuDelivery, GpuSupport
+- local/HuggingFaceSearch.kt [6285] HubSort, HubModel, HuggingFaceSearch
+- local/LocalAccelerationPolicy.kt [742] LocalBackend, LocalAccelerationPolicy
+- local/LocalBenchmark.kt [2300] LocalBenchmarkMode, LocalBenchmarkPhase, LocalBenchmarkAnswer, LocalBenchmarkSample, LocalBenchmarkRecommendation, LocalBenchmarkProgress
+- local/LocalChatCodec.kt [4644] LocalChatCodec
+- local/LocalModelCatalog.kt [6733] LocalModelFormat, LocalModelAsset, LocalModelSpec, LocalModelCatalog, LocalSpeculativeMode, LocalThinkingMode, LocalModelLimits, LocalDeviceProfile
+- local/LocalModelConsent.kt [1360] LocalModelWarning, LocalModelConsent
+- local/LocalModelDocuments.kt [5806] LocalModelDocument, LocalModelDocuments, LocalModelImportFiles
+- local/LocalModelDownloadWorker.kt [4070] LocalModelDownloadWorker
+- local/LocalModelManager.kt [49045] LocalModelManager
+- local/LocalModelProvider.kt [3765] LocalModelProvider, Utf8TokenDecoder
+- local/LocalModelRecommendations.kt [37068] LocalModelRecommendations
+- local/LocalModelStore.kt [12414] ContentRange, LocalModelStore, LocalModelUsage, LocalStorageReport
+- local/LocalModelSuggestions.kt [6285] ChipTier, ChipInfo, LocalDeviceCapability, SuggestionKind, ModelSuggestion, ChipClassifier, LocalModelSuggestions
+- local/LocalNative.kt [2046] LocalNative
+- local/LocalReasoningStream.kt [2703] LocalReasoningStream
+- local/ModelManager.kt [9078] ModelManager, TaskType, ModelSwitchResult, ModelSwitchState, ModelSwitchEvent, TaskStateSnapshot
+
+## ui (89)
+- ui/settings/AetherCanvasSection.kt [7979] 
+- ui/settings/AetherGlassSection.kt [6465] 
+- ui/settings/AgentBehaviorSection.kt [31887] BehaviorPicker, BehaviorChoice
+- ui/settings/AgentSettingsCatalog.kt [49249] SettingKind, RangeUnit, AgentSetting, AgentSettingsCatalog
+- ui/settings/AppLanguage.kt [1033] 
+- ui/settings/AssistantSetupSection.kt [11848] 
+- ui/settings/BackgroundSettingsSection.kt [4037] 
+- ui/settings/BackupRestoreSheet.kt [38959] BackupSheetMode, Phase, ResultChip
+- ui/settings/CavemanSection.kt [9342] 
+- ui/settings/ChatGptAccountsPanel.kt [8153] 
+- ui/settings/ChatLayoutSection.kt [6819] 
+- ui/settings/ChatOptionsSection.kt [15648] 
+- ui/settings/ChatRemindersSection.kt [6286] 
+- ui/settings/ChatRestoreDialog.kt [4345] 
+- ui/settings/ConfigurationSection.kt [27428] 
+- ui/settings/ConnectedAccountsSection.kt [4173] 
+- ui/settings/CustomPaletteSection.kt [12117] 
+- ui/settings/CustomSections.kt [43112] SettingLinks, PickerFilter, PickerEntry
+- ui/settings/DeviceSupport.kt [3226] SettingsAvailability
+- ui/settings/DhizukuCard.kt [2500] 
+- ui/settings/DiagnosticReport.kt [2748] DiagnosticState, DiagnosticArea, CatalogCheck
+- ui/settings/EdgeVoicePickerDialog.kt [8818] 
+- ui/settings/FallbackEditorSheet.kt [18083] 
+- ui/settings/GitHubIntegrationSection.kt [9093] 
+- ui/settings/LanguageSection.kt [5872] 
+- ui/settings/LiveModeSection.kt [16565] 
+- ui/settings/LiveUpdateSettings.kt [5229] LiveUpdateVendor, LiveUpdateState
+- ui/settings/LocalAccelerationPanel.kt [2185] 
+- ui/settings/LocalBenchmarkScreen.kt [26978] 
+- ui/settings/LocalGpuSupportCard.kt [5625] 
+- ui/settings/LocalModelExperimentalUi.kt [3349] 
+- ui/settings/LocalModelManagementUi.kt [12220] 
+- ui/settings/LocalModelSettingsSheet.kt [17171] 
+- ui/settings/LocalModelWarningDialog.kt [1355] 
+- ui/settings/LocalModelsSection.kt [45310] 
+- ui/settings/LocalPerformanceSection.kt [16067] PerformanceDashboardState
+- ui/settings/MemoryMap.kt [30984] MapLayout
+- ui/settings/MemoryOrganize.kt [13037] 
+- ui/settings/MemorySection.kt [57145] MemoryDraft
+- ui/settings/ModelVisibilitySheet.kt [9280] 
+- ui/settings/MotionBlurSection.kt [3746] 
+- ui/settings/NineRouterSection.kt [12288] 
+- ui/settings/PackageManagerSheet.kt [21982] 
+- ui/settings/PluginDiscover.kt [20101] 
+- ui/settings/PluginManagerSection.kt [60896] 
+- ui/settings/PluginMcpServersSection.kt [5764] 
+- ui/settings/ProgressBarStyleSection.kt [4067] 
+- ui/settings/ProjectorDialog.kt [2742] 
+- ui/settings/ProviderBulkActions.kt [7426] ProviderSelectionState
+- ui/settings/ProviderControlsSheet.kt [9091] 
+- ui/settings/ProviderDebugDetail.kt [34235] DetailTab, RenderedBody, StreamKind, StreamLine
+- ui/settings/ProviderDebugSection.kt [35265] OutcomeFilter, ExportFormat
+- ui/settings/ProviderHeadersEditor.kt [7173] ProviderHeaderDraft
+- ui/settings/ProviderKeysEditor.kt [9780] 
+- ui/settings/ProviderListCard.kt [7931] 
+- ui/settings/ProviderManagerSheet.kt [11117] 
+- ui/settings/ProviderSheet.kt [42933] ProviderBrand, AddStep
+- ui/settings/ProvidersScreen.kt [15564] 
+- ui/settings/RememberedPermissionsSection.kt [2622] 
+- ui/settings/RootAccessSection.kt [20721] 
+- ui/settings/RootBrowserDialog.kt [9735] 
+- ui/settings/RumbleSection.kt [21549] 
+- ui/settings/SettingsAnchor.kt [8163] SettingsScroller
+- ui/settings/SettingsBackupSection.kt [16373] 
+- ui/settings/SettingsExperience.kt [4587] 
+- ui/settings/SettingsExpressive.kt [26456] SettingsGroupScope, SettingsTone
+- ui/settings/SettingsHome.kt [21211] 
+- ui/settings/SettingsNavigation.kt [21600] SettingsPage, SettingsSearchEntry, SettingsSearchIndex
+- ui/settings/SettingsScreen.kt [167021] SettingsDestination, Credit
+- ui/settings/SettingsSearch.kt [4365] SettingsSearch
+- ui/settings/SettingsSearchCatalog.kt [31642] 
+- ui/settings/ShizukuFailureDetails.kt [3836] 
+- ui/settings/SkillsScreen.kt [35648] SkillEditRequest
+- ui/settings/StallTimeoutSheet.kt [6499] 
+- ui/settings/StorageCleanupReview.kt [16943] 
+- ui/settings/StorageLabels.kt [7504] 
+- ui/settings/StorageSection.kt [32730] StorageView
+- ui/settings/SubagentModelSection.kt [7544] 
+- ui/settings/SubagentSettingsSection.kt [4199] 
+- ui/settings/TelegramSection.kt [31478] 
+- ui/settings/ThemeColorSection.kt [7722] 
+- ui/settings/TroubleshootingSection.kt [17488] 
+- ui/settings/UpdateInstallationChoice.kt [1945] 
+- ui/settings/VoiceEngineCard.kt [24726] VoiceReadiness, VoiceEngineState, VoiceActions
+- ui/settings/VoiceProviderSheets.kt [47928] VoiceSample, VoiceChoice
+- ui/settings/VoiceSpeechSectionContent.kt [25546] VoicePicker, HeroText
+- ui/settings/WebSearchSettings.kt [22239] Readiness
+- ui/settings/WorkspaceLayoutSection.kt [2503] 
+- ui/settings/WorkspaceTrustPanel.kt [6671] 
