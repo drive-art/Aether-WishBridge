@@ -26,7 +26,7 @@
 | 15 | SpeculativeDecoding | ⚪ написано, не подключено | SpeculativeDecoding.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 16 | ProviderAutoSwitch integration | ⚪ написано, не подключено | ProviderAutoSwitch.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 17 | Background task triggers (Battery Unrestricted) | ⚪ написано, не подключено | BackgroundTaskQueue.kt:36 определение, использование и триггеры NOT FOUND grep 2026-12-29 |
-| 18 | Death-loop protection (ModelManager) | 🟡 подключено, не проверено | ModelManager.kt:38-45 (3 attempts/session) |
+| 18 | Death-loop protection (ModelManager) | ⚪ написано, не подключено | ModelManager.kt:38-45 защита, класс не используется, в LocalModelManager NOT FOUND grep 2026-12-29 |
 | 19 | ModelManager integration | ⚪ написано, не подключено | ModelManager.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 20 | BackgroundTaskQueue integration | ⚪ написано, не подключено | BackgroundTaskQueue.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 21 | MemoryPromotion threshold (5+) | ⚪ написано, не подключено | SettingsRepository.kt:579, MemoryPromotion.kt:29; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
@@ -42,11 +42,11 @@
 | 31 | GBNF grammar for all tools | ⚪ написано, не подключено | ConstrainedDecoding.kt:19-35 (35 схем); вызовов нет, проверено 2026-12-29, AetherApp.kt:208 только lazy |
 | 32 | ConstrainedDecoding fallback | ⚪ написано, не подключено | ConstrainedDecoding.kt:48-65 (ValidationResult); вызовов нет, проверено 2026-12-29, AetherApp.kt:208 только lazy |
 | 33 | SpeculativeDecoding Gemma 4 E2B MTP | 🔴 заглушка | SpeculativeDecoding.kt:41-46 (draftModel/mainModel) |
-| 34 | OfflineSpeech integration | 🟡 подключено, не проверено | AetherApp.kt:704, OfflineSpeech.kt |
+| 34 | OfflineSpeech integration | 🟡 подключено, не проверено | OfflineSpeech.kt |
 | 35 | Sherpa-onnx model download | 🔴 заглушка | OfflineSpeech.kt:130-175 (downloadModel) |
 | 36 | OfflineSpeech JNI binding | 🔴 заглушка | OfflineSpeech.kt:210-214 (external fun) |
 | 37 | FileManager integration | ⚪ написано, не подключено | FileManager.kt:39 определение, использование NOT FOUND grep 2026-12-29 |
-| 38 | ContextEconomy integration | ⚪ написано, не подключено к агенту (лёгкий режим локальной модели AgentEngine.kt:413-414); к полному агенту не подключать — теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29. Проверено 2026-12-29 | AetherApp.kt:706, ContextEconomy.kt; проверено 2026-12-29, лёгкий режим локальной модели AgentEngine.kt:413-414, к полному агенту не подключать, теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29 |
+| 38 | ContextEconomy integration | ⚪ написано, не подключено к агенту (лёгкий режим локальной модели AgentEngine.kt:413-414); к полному агенту не подключать — теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29. Проверено 2026-12-29 | ContextEconomy.kt; лёгкий режим AgentEngine.kt:413-414, oc.history подключён 2026-12-29 |
 | 39 | Live character (CPU/temp) | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | LiveCharacterSection.kt, LiveCharacterEngine.kt |
 | 40 | Provider limit fix | ✅ подключено и проверено | ProviderRepository.kt, FallbackPolicy |
 | 41 | Localization (RU/EN/…) | ✅ подключено и проверено | strings.xml + 25 локалей в assets/learn/ |
@@ -61,4 +61,4 @@
 | 49 | CI signing with persistent key | ✅ подключено и проверено: секрет DEBUG_KEYSTORE_BASE64, лог run 52259548932 sha256 3147f2b4, 2636 байт | 0.2-build-ci.yml:29-36 |
 | 50 | Bulgarian localization complete | 🟡 подключено, не проверено: values-bg 36 файлов, missing 0, check 0, живой прогон русизмов впереди | values-bg, i18n-translate.yml |
 
-**Итог:** ✅ 13 | 🟡 14 | ⚪ 16 | 🔴 4 | ⚫ 3 = **50** (пункты 1-48: ✅12 🟡13 ⚪16 🔴4 ⚫3)
+**Итог:** ✅ 13 | 🟡 13 | ⚪ 17 | 🔴 4 | ⚫ 3 = **50** (пункты 1-48: ✅12 🟡13 ⚪17 🔴4 ⚫3)
