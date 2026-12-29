@@ -257,6 +257,7 @@ private fun ChatScreenContent(
             ?: kotlinx.coroutines.flow.flowOf(emptyMap())
     }.collectAsStateWithLifecycle(initialValue = emptyMap())
     val globalSettings by viewModel.container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+    val advancedMode = globalSettings.advancedModeEnabled
     val savedAnswerIds by remember(state.sessionId) {
         state.sessionId?.let { viewModel.container.sessions.savedAnswerIds(it) } ?: kotlinx.coroutines.flow.flowOf(emptySet())
     }.collectAsStateWithLifecycle(initialValue = emptySet())
@@ -3313,7 +3314,13 @@ private fun ChatScreenContent(
                     },
                     onToggleAutoSend = { viewModel.toggleVoiceAutoSend() },
                 )
-                if (!desktopLayout && WindowInsets.ime.getBottom(density) == 0 && !suggestionsOpen) {
+                TextButton(onClick = { scope.launch { viewModel.container.settings.setAdvancedModeEnabled(!advancedMode) } }) {
+                    Text(if (advancedMode) uiContext.getString(R.string.advanced_mode_off) else uiContext.getString(R.string.advanced_mode_on))
+                }
+                if (!advancedMode) {
+                    Text(uiContext.getString(R.string.advanced_mode_hint))
+                }
+                if (advancedMode && !desktopLayout && WindowInsets.ime.getBottom(density) == 0 && !suggestionsOpen) {
                     com.aether.app.ui.chat.components.LiquidNavigationDock(
                         isChat = state.conversation.isChat,
                         isDot = isDot,

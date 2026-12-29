@@ -1389,4 +1389,7 @@
     <string name="aether_voice_unavailable">Speech recognition is unavailable on this device.</string>
     <string name="aether_voice_failed">Voice input failed. Check microphone access or speech settings and try again.</string>
     <string name="aether_search_agents">Search agents</string>
+    <string name="advanced_mode_on">Advanced mode</string>
+    <string name="advanced_mode_off">Simple mode</string>
+    <string name="advanced_mode_hint">For experienced users. Please be careful</string>
 </resources>

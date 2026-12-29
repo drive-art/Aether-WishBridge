@@ -1389,4 +1389,7 @@
     <string name="aether_voice_unavailable">Распознавание речи недоступно на этом устройстве.</string>
     <string name="aether_voice_failed">Ошибка голосового ввода. Проверьте доступ к микрофону или настройки речи и повторите попытку.</string>
     <string name="aether_search_agents">Поиск агентов</string>
+    <string name="advanced_mode_on">Расширенный режим</string>
+    <string name="advanced_mode_off">Простой режим</string>
+    <string name="advanced_mode_hint">Для опытных пользователей. Будьте внимательны</string>
 </resources>
