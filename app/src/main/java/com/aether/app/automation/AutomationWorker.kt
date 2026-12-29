@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.delay
 
 class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -26,6 +27,24 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         if (!manager.connection.value.allows(task)) return Result.retry()
         try {
             setForeground(getForegroundInfo())
+            if (scheduled && task.activeRun == null) {
+                val nm = getSystemService(NotificationManager::class.java)
+                for (seconds in 60 downTo 1) {
+                    nm.notify(id.hashCode(), Notification.Builder(applicationContext, "automations")
+                        .setSmallIcon(android.R.drawable.ic_popup_sync)
+                        .setContentTitle("Starting in $seconds s")
+                        .setContentText(task.title)
+                        .setOngoing(true)
+                        .addAction(Notification.Action.Builder(null, "Cancel", PendingIntent.getBroadcast(applicationContext,
+                            id.hashCode(), Intent(applicationContext, AutomationActionReceiver::class.java)
+                                .setAction("pause-$id").putExtra(KEY_TASK_ID, taskId),
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build())
+                        .build())
+                    delay(1000)
+                    if (manager.repository.task(taskId)?.enabled != true) return Result.success()
+                }
+                setForeground(getForegroundInfo())
+            }
             val outcome = app.container.runtimePolicy.whileAllowed { coroutineScope {
                 val connectionGuard = launch {
                     manager.connection.first { !it.allows(task) }
