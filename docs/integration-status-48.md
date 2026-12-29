@@ -1,4 +1,4 @@
-# Статус интеграций 1-50 (Aletheia 0.3, обновлено 2026-12-28)
+# Статус интеграций 1-50 (Aletheia 0.3, обновлено 2026-12-29)
 
 Градации:
 - ✅ **подключено и проверено** — есть сценарий на минуту, который владелец повторит сам после сборки
@@ -46,7 +46,7 @@
 | 35 | Sherpa-onnx model download | 🔴 заглушка | OfflineSpeech.kt:130-175 (downloadModel) |
 | 36 | OfflineSpeech JNI binding | 🔴 заглушка | OfflineSpeech.kt:210-214 (external fun) |
 | 37 | FileManager integration | ⚪ написано, не подключено | AetherApp.kt:705, FileManager.kt |
-| 38 | ContextEconomy integration | 🟡 подключено частично, условие !agentContextEnabled && localChat, AgentEngine.kt:414, для агента не работает, проверено поиском 2026-12-29 | AetherApp.kt:706, ContextEconomy.kt |
+| 38 | ContextEconomy integration | ⚪ написано, не подключено к агенту (лёгкий режим локальной модели AgentEngine.kt:413-414); к полному агенту не подключать — теряет AGENTS.md, pinnedInstructions, инструменты. Дефект: oc.history не используется. Проверено 2026-12-29 | AetherApp.kt:706, ContextEconomy.kt; проверено 2026-12-29, лёгкий режим локальной модели AgentEngine.kt:413-414, к полному агенту не подключать, теряет AGENTS.md, pinnedInstructions, инструменты. Дефект: oc.history не используется |
 | 39 | Live character (CPU/temp) | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | LiveCharacterSection.kt, LiveCharacterEngine.kt |
 | 40 | Provider limit fix | ✅ подключено и проверено | ProviderRepository.kt, FallbackPolicy |
 | 41 | Localization (RU/EN/…) | ✅ подключено и проверено | strings.xml + 25 локалей в assets/learn/ |
