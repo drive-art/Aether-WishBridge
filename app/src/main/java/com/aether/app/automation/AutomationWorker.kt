@@ -28,7 +28,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         try {
             setForeground(getForegroundInfo())
             if (scheduled && task.activeRun == null) {
-                val nm = getSystemService(NotificationManager::class.java)
+                val nm = applicationContext.getSystemService(NotificationManager::class.java)
                 for (seconds in 60 downTo 1) {
                     nm.notify(id.hashCode(), Notification.Builder(applicationContext, "automations")
                         .setSmallIcon(android.R.drawable.ic_popup_sync)
