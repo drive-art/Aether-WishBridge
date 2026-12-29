@@ -36,7 +36,7 @@
 | 25 | SpeculativeDecoding integration | ⚪ написано, не подключено | SpeculativeDecoding.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 26 | SoulManager integration | ⚪ написано, не подключено | SoulManager.kt:21 internal class SoulManager, SoulManager integration NOT FOUND grep 2026-12-29 |
 | 27 | Soul presets doc | 🟡 код пресетов работает, документа нет | — (документация) |
-| 28 | Soul sliders persistence | 🟡 подключено, не проверено | SettingsRepository.kt:1835-1840, SoulManager.kt:192-193 |
+| 28 | Soul sliders persistence | 🟡 подключено, не проверено | SettingsRepository.kt:103-105 (soulHumor: Int, soulWarmth: Int свойства с доступом чтения/записи) |
 | 29 | Soul owner approval flow | 🔴 отключено в Separation 1, долг в 0.3 | SoulManager.kt:170-194 (PendingApproval) |
 | 30 | ConstrainedDecoding integration | ⚪ написано, не подключено | AetherApp.kt:703, ConstrainedDecoding.kt; вызовов нет, проверено 2026-12-29, AetherApp.kt:208 только lazy |
 | 31 | GBNF grammar for all tools | ⚪ написано, не подключено | ConstrainedDecoding.kt:19-35 (35 схем); вызовов нет, проверено 2026-12-29, AetherApp.kt:208 только lazy |
@@ -61,4 +61,4 @@
 | 49 | CI signing with persistent key | ✅ подключено и проверено: секрет DEBUG_KEYSTORE_BASE64, лог run 52259548932 sha256 3147f2b4, 2636 байт | 0.2-build-ci.yml:29-36 |
 | 50 | Bulgarian localization complete | 🟡 подключено, не проверено: values-bg 36 файлов, missing 0, check 0, живой прогон русизмов впереди | values-bg, i18n-translate.yml |
 
-**Итог:** ✅ 12 | 🟡 13 | ⚪ 18 | 🔴 4 | ⚫ 3 = **50** (пункты 1-48: ✅12 🟡13 ⚪18 🔴4 ⚫3)
+**Итог:** ✅13 🟡12 ⚪18 🔴4 ⚫3 = 50
