@@ -401,6 +401,7 @@ class AgentEngine(
             replySettings.learnedContextLimits[TextFileWrites.modelKey(config.id, config.model)], localChat))
         val agentContextEnabled = !localChat || replySettings.localModelAgentContext
         var lightToolNames: Set<String> = emptySet()
+        var lightHistory: List<com.aether.app.core.ChatMessage>? = null
         var suppliedMemories = emptyList<com.aether.app.core.SuppliedMemory>()
         var memoryQuery = recentMemoryQuery(history)
         // Memory gets a share of this model's window; it shrinks with the window when a server rejects a request as too long.
@@ -413,6 +414,7 @@ class AgentEngine(
             if (!agentContextEnabled && localChat && contextEconomy != null) {
                 val oc = contextEconomy.buildContext(ContextEconomy.TaskType.LOCAL_FIRST, history, budget.limit, registry.names(), sessionId ?: "")
                 lightToolNames = oc.relevantTools.toSet()
+                lightHistory = oc.history
                 oc.systemPrompt
             } else if (!agentContextEnabled) "" else if (conversation.isChat) chatSystemPrompt(sessionId, searchDepth, conversation, chatImageFrequency, chatInstructions, memoryQuery,
                 memoryChars = memoryChars(), countMemoryUse = countMemoryUse()) { memories ->
@@ -443,7 +445,7 @@ class AgentEngine(
         } else null
         val imageCapable = (if (conversation.isChat) options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput else null)
             ?: com.aether.app.llm.visionCapable(config.model)
-        val chatHistory = if (agentContextEnabled) history else com.aether.app.local.LocalChatCodec.plainChatMessages(history)
+        val chatHistory = if (agentContextEnabled) history else (lightHistory?.let { lh -> lh.filter { it.role == com.aether.app.core.Role.SYSTEM } + com.aether.app.local.LocalChatCodec.plainChatMessages(lh) } ?: com.aether.app.local.LocalChatCodec.plainChatMessages(history))
         // Resolve first; delivery status is reconciled with the actual request bytes below.
         val resolvedHistory = chatHistory.map { it.withImagesResolved() }
             .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(it) }

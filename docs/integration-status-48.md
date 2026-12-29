@@ -22,7 +22,7 @@
 | 11 | ProviderAutoSwitch | 🟡 подключено, не проверено | AetherApp.kt:697, ProviderAutoSwitch.kt |
 | 12 | MemoryPromotion | 🟡 подключено, не проверено | AetherApp.kt:698, MemoryPromotion.kt |
 | 13 | DangerousActionConfirmation | 🟡 подключено, не проверено | AetherApp.kt:699, DangerousActionConfirmation.kt |
-| 14 | SecurityHardening | 🟡 подключено, не проверено | AetherApp.kt:700, SecurityHardening.kt |
+| 14 | SecurityHardening | ⚫ не сделано | NOT FOUND проверено 2026-12-29 |
 | 15 | SpeculativeDecoding | 🟡 подключено, не проверено | AetherApp.kt:701, SpeculativeDecoding.kt |
 | 16 | ProviderAutoSwitch integration | 🟡 подключено, не проверено | AetherApp.kt:697 → ProviderAutoSwitch.kt |
 | 17 | Background task triggers (Battery Unrestricted) | ⚪ написано, не подключено | BackgroundTaskQueue.kt:155-175 (требует настройки батареи) |
@@ -31,22 +31,22 @@
 | 20 | BackgroundTaskQueue integration | 🟡 подключено, не проверено | AetherApp.kt:696, BackgroundTaskQueue.kt |
 | 21 | MemoryPromotion threshold (5+) | 🟡 подключено, не проверено | SettingsRepository.kt:579, MemoryPromotion.kt:29 |
 | 22 | DangerousActionConfirmation integration | 🟡 подключено, не проверено | AetherApp.kt:699, DangerousActionConfirmation.kt |
-| 23 | SecurityHardening cert pinning | 🟡 написано, в контейнер подключено, вызовов нет | SecurityHardening.kt:105-129 (computeOwnFingerprint) |
-| 24 | SecurityHardening log sanitization | 🟡 подключено, не проверено | SecurityHardening.kt:45-70 (sanitizeLog) |
+| 23 | SecurityHardening cert pinning | ⚫ не сделано | NOT FOUND проверено 2026-12-29 |
+| 24 | SecurityHardening log sanitization | ⚫ не сделано | NOT FOUND проверено 2026-12-29 |
 | 25 | SpeculativeDecoding integration | 🟡 подключено, не проверено | AetherApp.kt:701, SpeculativeDecoding.kt |
 | 26 | SoulManager integration | 🟡 подключено, не проверено | AetherApp.kt:702, SoulManager.kt |
 | 27 | Soul presets doc | 🟡 код пресетов работает, документа нет | — (документация) |
 | 28 | Soul sliders persistence | 🟡 подключено, не проверено | SettingsRepository.kt:1835-1840, SoulManager.kt:192-193 |
 | 29 | Soul owner approval flow | 🔴 отключено в Separation 1, долг в 0.3 | SoulManager.kt:170-194 (PendingApproval) |
-| 30 | ConstrainedDecoding integration | 🟡 подключено, не проверено | AetherApp.kt:703, ConstrainedDecoding.kt |
-| 31 | GBNF grammar for all tools | 🟡 подключено, не проверено | ConstrainedDecoding.kt:19-35 (35 схем) |
-| 32 | ConstrainedDecoding fallback | 🟡 подключено, не проверено | ConstrainedDecoding.kt:48-65 (ValidationResult) |
+| 30 | ConstrainedDecoding integration | ⚪ написано, не подключено | AetherApp.kt:703, ConstrainedDecoding.kt; вызовов нет, проверено 2026-12-29, AetherApp.kt:208 только lazy |
+| 31 | GBNF grammar for all tools | ⚪ написано, не подключено | ConstrainedDecoding.kt:19-35 (35 схем); вызовов нет, проверено 2026-12-29, AetherApp.kt:208 только lazy |
+| 32 | ConstrainedDecoding fallback | ⚪ написано, не подключено | ConstrainedDecoding.kt:48-65 (ValidationResult); вызовов нет, проверено 2026-12-29, AetherApp.kt:208 только lazy |
 | 33 | SpeculativeDecoding Gemma 4 E2B MTP | 🔴 заглушка | SpeculativeDecoding.kt:41-46 (draftModel/mainModel) |
 | 34 | OfflineSpeech integration | 🟡 подключено, не проверено | AetherApp.kt:704, OfflineSpeech.kt |
 | 35 | Sherpa-onnx model download | 🔴 заглушка | OfflineSpeech.kt:130-175 (downloadModel) |
 | 36 | OfflineSpeech JNI binding | 🔴 заглушка | OfflineSpeech.kt:210-214 (external fun) |
 | 37 | FileManager integration | ⚪ написано, не подключено | AetherApp.kt:705, FileManager.kt |
-| 38 | ContextEconomy integration | ⚪ написано, не подключено к агенту (лёгкий режим локальной модели AgentEngine.kt:413-414); к полному агенту не подключать — теряет AGENTS.md, pinnedInstructions, инструменты. Дефект: oc.history не используется. Проверено 2026-12-29 | AetherApp.kt:706, ContextEconomy.kt; проверено 2026-12-29, лёгкий режим локальной модели AgentEngine.kt:413-414, к полному агенту не подключать, теряет AGENTS.md, pinnedInstructions, инструменты. Дефект: oc.history не используется |
+| 38 | ContextEconomy integration | ⚪ написано, не подключено к агенту (лёгкий режим локальной модели AgentEngine.kt:413-414); к полному агенту не подключать — теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29. Проверено 2026-12-29 | AetherApp.kt:706, ContextEconomy.kt; проверено 2026-12-29, лёгкий режим локальной модели AgentEngine.kt:413-414, к полному агенту не подключать, теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29 |
 | 39 | Live character (CPU/temp) | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | LiveCharacterSection.kt, LiveCharacterEngine.kt |
 | 40 | Provider limit fix | ✅ подключено и проверено | ProviderRepository.kt, FallbackPolicy |
 | 41 | Localization (RU/EN/…) | ✅ подключено и проверено | strings.xml + 25 локалей в assets/learn/ |
@@ -61,4 +61,4 @@
 | 49 | CI signing with persistent key | ✅ подключено и проверено: секрет DEBUG_KEYSTORE_BASE64, лог run 52259548932 sha256 3147f2b4, 2636 байт | 0.2-build-ci.yml:29-36 |
 | 50 | Bulgarian localization complete | 🟡 подключено, не проверено: values-bg 36 файлов, missing 0, check 0, живой прогон русизмов впереди | values-bg, i18n-translate.yml |
 
-**Итог:** ✅ 13 | 🟡 31 | ⚪ 2 | 🔴 4 | ⚫ 0 = **50** (пункты 1-48: ✅12 🟡30 ⚪2 🔴4; старый итог ⚪5 был ошибкой после перевода 23 и 27 из ⚪ в 🟡)
+**Итог:** ✅ 13 | 🟡 25 | ⚪ 5 | 🔴 4 | ⚫ 3 = **50** (пункты 1-48: ✅12 🟡24 ⚪5 🔴4 ⚫3)
