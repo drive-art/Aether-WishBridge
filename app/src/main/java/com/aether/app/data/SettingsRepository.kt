@@ -286,6 +286,8 @@ data class AppSettings(
     val steeringMode: SteeringMode = SteeringMode.AH_AUTO,
     /** Occasional tips about features and settings while the agent works. */
     val runTipsEnabled: Boolean = false,
+    /** Seconds to auto-hide a hint. 0 disables hints. */
+    val hintAutoHideSeconds: Int = 10,
     /** What the agent may do when asked to change a setting from a conversation. */
     val agentSettingsAccess: AgentSettingsAccess = AgentSettingsAccess.ALLOWED,
     /** Position in the tip rotation, so tips do not repeat until all were shown. */
@@ -539,6 +541,7 @@ class SettingsRepository(private val context: Context) {
         val SEARCH_DEPTH = stringPreferencesKey("search_depth")
         val STEERING_MODE = stringPreferencesKey("steering_mode")
         val RUN_TIPS_ENABLED = booleanPreferencesKey("run_tips_enabled")
+        val HINT_AUTO_HIDE_SECONDS = intPreferencesKey("hint_auto_hide_seconds")
         val ADVANCED_MODE_ENABLED = booleanPreferencesKey("advanced_mode_enabled")
         val AGENT_SETTINGS_ACCESS = stringPreferencesKey("agent_settings_access")
         val RUN_TIP_CURSOR = intPreferencesKey("run_tip_cursor")
@@ -729,6 +732,7 @@ class SettingsRepository(private val context: Context) {
             searchDepth = SearchDepth.fromStored(prefs[Keys.SEARCH_DEPTH]),
             steeringMode = SteeringMode.fromStored(prefs[Keys.STEERING_MODE]),
             runTipsEnabled = prefs[Keys.RUN_TIPS_ENABLED] ?: false,
+            hintAutoHideSeconds = prefs[Keys.HINT_AUTO_HIDE_SECONDS] ?: 10,
             agentSettingsAccess = AgentSettingsAccess.fromStored(prefs[Keys.AGENT_SETTINGS_ACCESS]),
             runTipCursor = prefs[Keys.RUN_TIP_CURSOR] ?: 0,
             chatMemoryEnabled = prefs[Keys.CHAT_MEMORY_ENABLED] ?: true,
@@ -874,6 +878,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.SEARCH_DEPTH] = s.searchDepth.name
             p[Keys.STEERING_MODE] = s.steeringMode.name
             p[Keys.RUN_TIPS_ENABLED] = s.runTipsEnabled
+            p[Keys.HINT_AUTO_HIDE_SECONDS] = s.hintAutoHideSeconds
             p[Keys.AGENT_SETTINGS_ACCESS] = s.agentSettingsAccess.name
             p[Keys.CHAT_MEMORY_ENABLED] = s.chatMemoryEnabled
             p[Keys.CODE_MEMORY_ENABLED] = s.codeMemoryEnabled
@@ -1734,6 +1739,11 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setRunTipsEnabled(enabled: Boolean) {
         context.settingsStore.edit { it[Keys.RUN_TIPS_ENABLED] = enabled }
+    }
+
+    suspend fun setHintAutoHideSeconds(seconds: Int) {
+        if (seconds !in setOf(0, 10, 20, 60)) return
+        context.settingsStore.edit { it[Keys.HINT_AUTO_HIDE_SECONDS] = seconds }
     }
 
     suspend fun setAgentSettingsAccess(access: AgentSettingsAccess) {

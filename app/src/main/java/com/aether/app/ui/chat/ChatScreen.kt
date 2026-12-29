@@ -3318,7 +3318,11 @@ private fun ChatScreenContent(
                     Text(if (advancedMode) uiContext.getString(R.string.advanced_mode_off) else uiContext.getString(R.string.advanced_mode_on))
                 }
                 if (!advancedMode) {
-                    Text(uiContext.getString(R.string.advanced_mode_hint))
+                    com.aether.app.ui.common.HintText(
+                        text = uiContext.getString(R.string.advanced_mode_hint),
+                        autoHideSeconds = globalSettings.hintAutoHideSeconds,
+                        key = advancedMode
+                    )
                 }
                 if (advancedMode && !desktopLayout && WindowInsets.ime.getBottom(density) == 0 && !suggestionsOpen) {
                     com.aether.app.ui.chat.components.LiquidNavigationDock(
