@@ -216,7 +216,7 @@ internal fun CodeStartOptionsSection(settings: AppSettings, onSearchChatChats: (
 }
 
 @Composable
-private fun <T> ChoicePanel(
+internal fun <T> ChoicePanel(
     @StringRes title: Int,
     options: List<T>,
     selected: T,

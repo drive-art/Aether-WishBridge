@@ -2236,6 +2236,33 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
             SettingsAnchor(R.string.chat_layout_title) {
                 ChatLayoutSection(settings.chatLayout, container.settings)
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            SettingsAnchor(R.string.hint_auto_hide_title) {
+                ChoicePanel(
+                    title = R.string.hint_auto_hide_title,
+                    options = listOf(0, 10, 20, 60),
+                    selected = settings.hintAutoHideSeconds,
+                    onSelect = { scope.launch { container.settings.setHintAutoHideSeconds(it) } },
+                    label = {
+                        when (it) {
+                            0 -> R.string.hint_auto_hide_off
+                            10 -> R.string.hint_auto_hide_10
+                            20 -> R.string.hint_auto_hide_20
+                            60 -> R.string.hint_auto_hide_60
+                            else -> R.string.hint_auto_hide_off
+                        }
+                    },
+                    description = {
+                        when (it) {
+                            0 -> R.string.hint_auto_hide_off
+                            10 -> R.string.hint_auto_hide_10
+                            20 -> R.string.hint_auto_hide_20
+                            60 -> R.string.hint_auto_hide_60
+                            else -> R.string.hint_auto_hide_off
+                        }
+                    },
+                )
+            }
         }
     }
     SettingsAnchor(R.string.theme_canvas_title) {

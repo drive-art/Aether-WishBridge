@@ -885,6 +885,11 @@
     <string name="settings_page_chat_options_title">Chat settings</string>
     <string name="settings_page_chat_options_desc">Chat instructions, images and startup</string>
     <string name="settings_start_screen">Start screen</string>
+    <string name="hint_auto_hide_title">Hint auto-hide</string>
+    <string name="hint_auto_hide_off">Off</string>
+    <string name="hint_auto_hide_10">10 seconds</string>
+    <string name="hint_auto_hide_20">20 seconds</string>
+    <string name="hint_auto_hide_60">60 seconds</string>
     <string name="settings_start_code_desc">Open Code when the app starts.</string>
     <string name="settings_start_chat_desc">Open Chat when the app starts.</string>
     <string name="settings_start_last_selected">Last selected</string>

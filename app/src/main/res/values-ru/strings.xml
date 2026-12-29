@@ -806,6 +806,11 @@
     <string name="settings_page_chat_options_title">Настройки чата</string>
     <string name="settings_page_chat_options_desc">Инструкции чата, изображения и запуск</string>
     <string name="settings_start_screen">"Стартовый экран"</string>
+    <string name="hint_auto_hide_title">Автоскрытие подсказок</string>
+    <string name="hint_auto_hide_off">Выключено</string>
+    <string name="hint_auto_hide_10">10 секунд</string>
+    <string name="hint_auto_hide_20">20 секунд</string>
+    <string name="hint_auto_hide_60">60 секунд</string>
     <string name="settings_start_code_desc">"Открывать раздел «Код» при запуске приложения."</string>
     <string name="settings_start_chat_desc">"Открывать раздел «Чат» при запуске приложения."</string>
     <string name="settings_start_last_selected">"Последний выбранный"</string>
