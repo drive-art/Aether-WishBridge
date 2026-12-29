@@ -17,23 +17,23 @@
 | 6 | Rename Aether → Aletheia (UI) | ✅ подключено и проверено | Strings.xml, ChatWorkspaceScreen.kt, Sidebar |
 | 7 | Time estimation (elapsed + remaining) | ✅ подключено и проверено | TaskControls.kt: LimitMeters |
 | 8 | Deep link to Chat settings | ✅ подключено и проверено | ChatOptionsSection.kt, CHAT_OPTIONS deep link |
-| 9 | ModelManager | 🟡 подключено, не проверено | AetherApp.kt:695, ModelManager.kt |
-| 10 | BackgroundTaskQueue | 🟡 подключено, не проверено | AetherApp.kt:696, BackgroundTaskQueue.kt |
-| 11 | ProviderAutoSwitch | 🟡 подключено, не проверено | AetherApp.kt:697, ProviderAutoSwitch.kt |
-| 12 | MemoryPromotion | 🟡 подключено, не проверено | AetherApp.kt:698, MemoryPromotion.kt |
+| 9 | ModelManager | ⚪ написано, не подключено | AetherApp.kt:695, ModelManager.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
+| 10 | BackgroundTaskQueue | ⚪ написано, не подключено | AetherApp.kt:696, BackgroundTaskQueue.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
+| 11 | ProviderAutoSwitch | ⚪ написано, не подключено | AetherApp.kt:697, ProviderAutoSwitch.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
+| 12 | MemoryPromotion | ⚪ написано, не подключено | AetherApp.kt:698, MemoryPromotion.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 13 | DangerousActionConfirmation | 🟡 подключено, не проверено | AetherApp.kt:699, DangerousActionConfirmation.kt |
 | 14 | SecurityHardening | ⚫ не сделано | NOT FOUND проверено 2026-12-29 |
-| 15 | SpeculativeDecoding | 🟡 подключено, не проверено | AetherApp.kt:701, SpeculativeDecoding.kt |
-| 16 | ProviderAutoSwitch integration | 🟡 подключено, не проверено | AetherApp.kt:697 → ProviderAutoSwitch.kt |
+| 15 | SpeculativeDecoding | ⚪ написано, не подключено | AetherApp.kt:701, SpeculativeDecoding.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
+| 16 | ProviderAutoSwitch integration | ⚪ написано, не подключено | AetherApp.kt:697 → ProviderAutoSwitch.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 17 | Background task triggers (Battery Unrestricted) | ⚪ написано, не подключено | BackgroundTaskQueue.kt:155-175 (требует настройки батареи) |
 | 18 | Death-loop protection (ModelManager) | 🟡 подключено, не проверено | ModelManager.kt:38-45 (3 attempts/session) |
-| 19 | ModelManager integration | 🟡 подключено, не проверено | AetherApp.kt:695, ModelManager.kt |
-| 20 | BackgroundTaskQueue integration | 🟡 подключено, не проверено | AetherApp.kt:696, BackgroundTaskQueue.kt |
-| 21 | MemoryPromotion threshold (5+) | 🟡 подключено, не проверено | SettingsRepository.kt:579, MemoryPromotion.kt:29 |
+| 19 | ModelManager integration | ⚪ написано, не подключено | AetherApp.kt:695, ModelManager.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
+| 20 | BackgroundTaskQueue integration | ⚪ написано, не подключено | AetherApp.kt:696, BackgroundTaskQueue.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
+| 21 | MemoryPromotion threshold (5+) | ⚪ написано, не подключено | SettingsRepository.kt:579, MemoryPromotion.kt:29 | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 22 | DangerousActionConfirmation integration | 🟡 подключено, не проверено | AetherApp.kt:699, DangerousActionConfirmation.kt |
 | 23 | SecurityHardening cert pinning | ⚫ не сделано | NOT FOUND проверено 2026-12-29 |
 | 24 | SecurityHardening log sanitization | ⚫ не сделано | NOT FOUND проверено 2026-12-29 |
-| 25 | SpeculativeDecoding integration | 🟡 подключено, не проверено | AetherApp.kt:701, SpeculativeDecoding.kt |
+| 25 | SpeculativeDecoding integration | ⚪ написано, не подключено | AetherApp.kt:701, SpeculativeDecoding.kt | 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 26 | SoulManager integration | 🟡 подключено, не проверено | AetherApp.kt:702, SoulManager.kt |
 | 27 | Soul presets doc | 🟡 код пресетов работает, документа нет | — (документация) |
 | 28 | Soul sliders persistence | 🟡 подключено, не проверено | SettingsRepository.kt:1835-1840, SoulManager.kt:192-193 |
@@ -61,4 +61,4 @@
 | 49 | CI signing with persistent key | ✅ подключено и проверено: секрет DEBUG_KEYSTORE_BASE64, лог run 52259548932 sha256 3147f2b4, 2636 байт | 0.2-build-ci.yml:29-36 |
 | 50 | Bulgarian localization complete | 🟡 подключено, не проверено: values-bg 36 файлов, missing 0, check 0, живой прогон русизмов впереди | values-bg, i18n-translate.yml |
 
-**Итог:** ✅ 13 | 🟡 25 | ⚪ 5 | 🔴 4 | ⚫ 3 = **50** (пункты 1-48: ✅12 🟡24 ⚪5 🔴4 ⚫3)
+**Итог:** ✅ 13 | 🟡 15 | ⚪ 15 | 🔴 4 | ⚫ 3 = **50** (пункты 1-48: ✅12 🟡14 ⚪15 🔴4 ⚫3)
