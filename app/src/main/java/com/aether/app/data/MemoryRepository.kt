@@ -468,6 +468,14 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
 
     suspend fun setPinned(id: String, pinned: Boolean) = dao.setMemoryPinned(id, pinned, System.currentTimeMillis())
 
+    /** Facts used at least [threshold] times become pinned so they survive pruning. */
+    suspend fun promoteFrequent(threshold: Int): Int {
+        if (threshold <= 0) return 0
+        val due = dao.enabledMemories().filter { !it.pinned && it.consolidatedInto == null && it.useCount >= threshold }
+        due.forEach { setPinned(it.id, true) }
+        return due.size
+    }
+
     /**
      * Adds memories from a backup without touching entries already present.
      * [remapProject] lets a chat restore point a project memory at its mapped
@@ -527,7 +535,10 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
                 .thenByDescending { MemoryMatch.relevance(it.text, query) }
                 .thenByDescending { it.pinned }.thenByDescending { MemoryUse.score(it, now) }.thenByDescending { it.updatedAt })
             .take(if (query.isBlank()) 20 else 40)
-        if (query.isNotBlank() && results.isNotEmpty()) dao.markMemoriesUsed(results.map { it.id }, now)
+        if (query.isNotBlank() && results.isNotEmpty()) {
+            dao.markMemoriesUsed(results.map { it.id }, now)
+            promoteFrequent(prefs.memoryPromotionThreshold)
+        }
         return results
     }
 
