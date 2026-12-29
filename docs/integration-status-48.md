@@ -25,7 +25,7 @@
 | 14 | SecurityHardening | ⚫ не сделано | NOT FOUND проверено 2026-12-29 |
 | 15 | SpeculativeDecoding | ⚪ написано, не подключено | SpeculativeDecoding.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 16 | ProviderAutoSwitch integration | ⚪ написано, не подключено | ProviderAutoSwitch.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
-| 17 | Background task triggers (Battery Unrestricted) | ⚪ написано, не подключено | BackgroundTaskQueue.kt:155-175 (требует настройки батареи) |
+| 17 | Background task triggers (Battery Unrestricted) | ⚪ написано, не подключено | BackgroundTaskQueue.kt:36 определение, использование и триггеры NOT FOUND grep 2026-12-29 |
 | 18 | Death-loop protection (ModelManager) | 🟡 подключено, не проверено | ModelManager.kt:38-45 (3 attempts/session) |
 | 19 | ModelManager integration | ⚪ написано, не подключено | ModelManager.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
 | 20 | BackgroundTaskQueue integration | ⚪ написано, не подключено | BackgroundTaskQueue.kt; 2026-12-29 grep: использования вне определения NOT FOUND, написано, не подключено. |
@@ -45,7 +45,7 @@
 | 34 | OfflineSpeech integration | 🟡 подключено, не проверено | AetherApp.kt:704, OfflineSpeech.kt |
 | 35 | Sherpa-onnx model download | 🔴 заглушка | OfflineSpeech.kt:130-175 (downloadModel) |
 | 36 | OfflineSpeech JNI binding | 🔴 заглушка | OfflineSpeech.kt:210-214 (external fun) |
-| 37 | FileManager integration | ⚪ написано, не подключено | AetherApp.kt:705, FileManager.kt |
+| 37 | FileManager integration | ⚪ написано, не подключено | FileManager.kt:39 определение, использование NOT FOUND grep 2026-12-29 |
 | 38 | ContextEconomy integration | ⚪ написано, не подключено к агенту (лёгкий режим локальной модели AgentEngine.kt:413-414); к полному агенту не подключать — теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29. Проверено 2026-12-29 | AetherApp.kt:706, ContextEconomy.kt; проверено 2026-12-29, лёгкий режим локальной модели AgentEngine.kt:413-414, к полному агенту не подключать, теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29 |
 | 39 | Live character (CPU/temp) | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | LiveCharacterSection.kt, LiveCharacterEngine.kt |
 | 40 | Provider limit fix | ✅ подключено и проверено | ProviderRepository.kt, FallbackPolicy |
