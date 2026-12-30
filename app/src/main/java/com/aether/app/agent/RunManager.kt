@@ -637,6 +637,7 @@ class RunManager(
             var completed = false
             var finishedNormally = false
             var recoverableInterruption = false
+            var lockHandle: WorkspaceExecutionLock.Handle? = null
             try {
                 startSignal.await()
                 check(canRun()) { context.getString(com.aether.app.R.string.background_run_blocked) }
@@ -684,6 +685,13 @@ class RunManager(
                 val projectConfiguration = if (conversation.isChat || mcp == null) loadedConfiguration else
                     kotlinx.coroutines.withContext(Dispatchers.IO) { mcp.approvedConfiguration(runWorkspace, loadedConfiguration) }
                 val projectToolsApproved = conversation.isChat || mcp != null
+                val lockPaths = runWorkspace.workspacePaths()
+                lockHandle = workspaceExecutionLock.tryLock(lockPaths)
+                if (lockHandle == null) {
+                    controls.update(sid) { it.copy(status = "waiting", reason = "Waiting for workspace: ${runWorkspace.displayPath}") }
+                    lockHandle = workspaceExecutionLock.acquire(lockPaths)
+                    controls.update(sid) { it.copy(status = "running") }
+                }
                 engine.run(
                     sessionId = sid,
                     turnId = turnId,
@@ -753,6 +761,7 @@ class RunManager(
                 live.update { it.copy(error = e.message ?: "Unexpected error") }
             } finally {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                lockHandle?.let { workspaceExecutionLock.release(it) }
                 mcp?.releaseWorkspaceTools("$sid:$turnId")
                 compactionSnapshots.remove(sid)
                 flushJob?.cancel()
@@ -882,6 +891,8 @@ class RunManager(
         }
         return sid
     }
+
+    private val workspaceExecutionLock = WorkspaceExecutionLock()
 
     private val compactionSnapshots = java.util.concurrent.ConcurrentHashMap<String, SessionRepository.CompactionSnapshot>()
 

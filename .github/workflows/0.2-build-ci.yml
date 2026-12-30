@@ -52,6 +52,9 @@ jobs:
       - name: Install Vulkan shader compiler
         run: command -v glslc >/dev/null || (sudo apt-get update && sudo apt-get install -y glslc)
 
+      - name: Compile unit tests
+        run: ./gradlew :app:compileDebugUnitTestKotlin
+
       - name: Assemble debug APK
         run: ./gradlew :app:assembleDebug --build-cache --parallel --profile --stacktrace
 
