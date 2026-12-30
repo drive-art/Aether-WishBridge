@@ -173,7 +173,8 @@ class AetherFreeLimitTest {
         val text = "Key limit exceeded (daily limit). $250.10 of $250.00 used; resets 2026-12-31T00:00:00.000Z."
         val reset = AetherFreeLimit.resetAtLocal(text)
         assertNotNull(reset)
-        assertTrue(reset!!.contains("31 Dec 2026") || reset!!.contains("Dec 31 2026"), reset)
+        assertTrue("Unexpected reset text: $reset",
+            reset.orEmpty().contains("31 Dec 2026") || reset.orEmpty().contains("Dec 31 2026"))
         assertNull(AetherFreeLimit.resetAtLocal("no date here"))
     }
 }

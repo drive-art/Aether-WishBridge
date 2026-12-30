@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -26,7 +27,7 @@ class CloudRequestCounterTest {
 
     @Before fun setUp() {
         ProviderFactory.chatGptProvider = ChatGptProvider({ _, _ -> "" })
-        ProviderFactory.localProvider = com.aether.app.local.LocalModelProvider(emptyList()) { false }
+        ProviderFactory.localProvider = FakeLlmProvider(emptyList())
     }
 
     @Test
@@ -160,4 +161,5 @@ private class FakeLlmProvider(private val events: List<StreamEvent>) : LlmProvid
     assertEquals(1, recorder.calls.size)
     assertEquals("model-late", recorder.calls.single().second)
     assertEquals(1, events.size)
+}
 }
