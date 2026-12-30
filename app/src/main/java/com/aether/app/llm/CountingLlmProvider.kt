@@ -1,5 +1,6 @@
 package com.aether.app.llm
 
+import com.aether.app.core.ChatMessage
 import com.aether.app.data.db.AetherDao
 import com.aether.app.data.db.CloudRequestEventEntity
 import kotlinx.coroutines.CancellationException
@@ -12,7 +13,7 @@ interface LlmRequestRecorder {
     suspend fun record(providerId: String, model: String)
 }
 
-class NoopLlmRequestRecorder : LlmRequestRecorder {
+object NoopLlmRequestRecorder : LlmRequestRecorder {
     override suspend fun record(providerId: String, model: String) = Unit
 }
 

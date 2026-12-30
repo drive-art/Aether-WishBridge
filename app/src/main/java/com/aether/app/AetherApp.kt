@@ -233,7 +233,9 @@ class AppContainer(val appContext: Context) {
     /** On-device text reading for models that cannot see images. */
     val imageText = com.aether.app.data.ImageText(images)
     val sessions = SessionRepository(db, images)
-    com.aether.app.llm.ProviderFactory.recorder = com.aether.app.llm.DatabaseLlmRequestRecorder(db.dao())
+    init {
+        com.aether.app.llm.ProviderFactory.recorder = com.aether.app.llm.DatabaseLlmRequestRecorder(db.dao())
+    }
     val memory = com.aether.app.data.MemoryRepository(db, settings)
     val chatModels = com.aether.app.data.ChatModelRepository(settings, providers, sessions)
     suspend fun startChatAgent(profile: com.aether.app.data.ChatAgentProfile): String {
