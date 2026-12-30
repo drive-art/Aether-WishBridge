@@ -13,7 +13,7 @@ class MemoryPinSourceTest {
     @Test
     fun `manual above legacy above auto above unpinned`() {
         val sorted = listOf(e("u", "LEGACY_UNKNOWN"), e("a", "AUTO"), e("l", "LEGACY_UNKNOWN", pinned = true), e("m", "MANUAL"))
-            .sortedWith(MemoryRepository.ranking("", 1L))
+            .sortedWith(MemoryText.ranking("", 1L))
         assertEquals(listOf("m", "l", "a", "u"), sorted.map { it.id })
     }
 
