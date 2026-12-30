@@ -102,7 +102,7 @@ internal object MemoryPrompt {
             else (tokens * 0.06).toInt().coerceIn(MAX_CHARS, LARGE_MAX_CHARS)
     }
 
-    private fun pinRank(memory: MemoryEntity): Int = when {
+    internal fun pinRank(memory: MemoryEntity): Int = when {
         memory.pinSource == "MANUAL" -> 3
         memory.pinSource == "LEGACY_UNKNOWN" && memory.pinned -> 2
         memory.pinSource == "AUTO" -> 1
