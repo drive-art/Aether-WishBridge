@@ -102,10 +102,15 @@ internal object AetherFreeLimit {
      * Returns epoch millis, or null when no ISO instant is present. Never invents a time.
      */
     fun resetAtLocal(text: String?): String? {
-        if (text == null) return null
-        val instant = java.time.Instant.parse(text)
-            .atZone(java.time.ZoneId.systemDefault())
+        val source = text ?: return null
+        val resetText = Regex(
+            """\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"""
+        ).find(source)?.value ?: return null
+        val instant = runCatching {
+            java.time.Instant.parse(resetText)
+        }.getOrNull() ?: return null
+        val local = instant.atZone(java.time.ZoneId.systemDefault())
             .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM uuuu, HH:mm", java.util.Locale.ENGLISH))
-        return "The daily free quota resets at $instant local time."
+        return "The daily free quota resets at $local local time."
     }
 }

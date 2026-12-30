@@ -5,6 +5,7 @@ import com.aether.app.data.db.AetherDao
 import com.aether.app.data.db.CloudRequestEventEntity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
@@ -42,9 +43,12 @@ class CountingLlmProvider(
         // (including ApiException outside the delegate flow) reports the same
         // quota/rate kind instead of a generic error.
         if (failure is CancellationException) throw failure
-        val event = if (failure is StreamEvent.Failure) failure
-        else StreamEvent.Failure(failure.message.orEmpty(), (failure as? ApiException)?.code,
-            (failure as? ApiException)?.errorCode, (failure as? ApiException)?.retryAfterSeconds)
+        val event = StreamEvent.Failure(
+            failure.message.orEmpty(),
+            (failure as? ApiException)?.code,
+            (failure as? ApiException)?.errorCode,
+            retryAfterSeconds = (failure as? ApiException)?.retryAfterSeconds
+        )
         emit(AetherFreeLimit.normalize(event))
     }
 }

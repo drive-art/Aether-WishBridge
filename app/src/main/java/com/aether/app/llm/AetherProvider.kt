@@ -254,9 +254,12 @@ object AetherProvider {
                     if (failure is CancellationException) throw failure
                     // ApiException is thrown by the shared HTTP layer; normalize it too
                     // so the daily/quota kind is decided by AetherFreeLimit, not the caller.
-                    val event = if (failure is StreamEvent.Failure) failure
-                    else StreamEvent.Failure(failure.message.orEmpty(), (failure as? ApiException)?.code,
-                        (failure as? ApiException)?.errorCode, (failure as? ApiException)?.retryAfterSeconds)
+                    val event = StreamEvent.Failure(
+                        failure.message.orEmpty(),
+                        (failure as? ApiException)?.code,
+                        (failure as? ApiException)?.errorCode,
+                        retryAfterSeconds = (failure as? ApiException)?.retryAfterSeconds
+                    )
                     emit(AetherFreeLimit.normalize(event))
                 }
             }
