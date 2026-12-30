@@ -7,6 +7,7 @@ import com.aether.app.core.Role
 import com.aether.app.core.ToolCallData
 import com.aether.app.data.db.AppDatabase
 import com.aether.app.data.db.ChatSearch
+import com.aether.app.data.db.CloudRequestCountPojo
 import com.aether.app.data.db.MessageEntity
 import com.aether.app.data.db.MessagePosition
 import com.aether.app.data.db.SavedAnswerEntity
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.Json
+import java.util.Calendar
 import java.util.UUID
 
 /** One message search hit from the drawer, grouped under its session. */
@@ -37,6 +39,14 @@ data class MessageHit(
 )
 
 internal const val MAX_PERSISTED_FIELD_CHARS = 250_000
+
+/** Today's cloud requests by provider, counted from cloud_request_events. */
+data class CloudRequestsToday(
+    val total: Long,
+    val byProvider: List<CloudRequestCountPojo>,
+) {
+    val rows: List<CloudRequestCountPojo> get() = byProvider.sortedByDescending { it.count }
+}
 
 /** Greeting the agent posts as the first message when Chat continues in Code. */
 internal const val CONTINUED_IN_CODE_PREFIX = "Continuing in Code."
@@ -818,6 +828,25 @@ class SessionRepository(
     /** Stats windows use each request's date, independently of chat activity. */
     fun statsUsageBetween(since: Long, until: Long): Flow<List<com.aether.app.data.db.StatsUsagePojo>> =
         db.dao().statsUsageBetween(since, until)
+
+    /** Today's cloud requests, using the phone's local date. */
+    fun cloudRequestsToday(now: Long = System.currentTimeMillis()): Flow<CloudRequestsToday> {
+        val range = localDayRange(now)
+        return db.dao().cloudRequestsBetween(range.first, range.second)
+            .map { rows -> CloudRequestsToday(rows.sumOf { it.count }, rows) }
+    }
+
+    private fun localDayRange(now: Long): Pair<Long, Long> {
+        val calendar = Calendar.getInstance()
+        calendar.timeInMillis = now
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val start = calendar.timeInMillis
+        calendar.add(Calendar.DAY_OF_MONTH, 1)
+        return start to calendar.timeInMillis
+    }
 
     suspend fun setCompaction(sessionId: String, summary: String, before: Long) {
         db.dao().setCompaction(sessionId, summary, before)

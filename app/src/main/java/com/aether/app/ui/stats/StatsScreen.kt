@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.aether.app.AppContainer
+import com.aether.app.data.CloudRequestsToday
 import com.aether.app.data.SessionRepository
 import com.aether.app.data.db.CodeActivityTotals
 import com.aether.app.ui.common.AppHeader
@@ -57,6 +58,9 @@ internal fun StatsScreen(repository: SessionRepository, onBack: () -> Unit) {
         }
     }
     val window = range.window(now)
+    val today by remember(repository, now) {
+        repository.cloudRequestsToday(now)
+    }.collectAsStateWithLifecycle(initialValue = CloudRequestsToday(0L, emptyList()))
     val flow = remember(repository, window, range) {
         combine(repository.sessions, repository.statsUsageBetween(window.since, window.until), repository.codeActivityBetween(window.since, window.until)) { sessions, usage, code ->
             UsageView(statsSnapshot(usage, sessions.takeIf { range == StatsRange.LIFETIME }), code)
@@ -110,6 +114,22 @@ internal fun StatsScreen(repository: SessionRepository, onBack: () -> Unit) {
                         UsageMetric("Cache hit rate", if (bundle.input > 0) "${"%.1f".format(bundle.cached.toDouble() / bundle.input * 100)}%" else "—", Modifier.weight(1f))
                     }
                     if (knownPrices.size < models.size) Text(uiContext.getString(R.string.ui_cost_includes_models_with_known_list_prices), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            UsageCard {
+                Text(uiContext.getString(R.string.ui_cloud_requests_today), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(uiContext.getString(R.string.ui_cloud_requests_today_total, today.total.toString()),
+                    style = MaterialTheme.typography.headlineSmall, fontFamily = AetherMono)
+                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = .5f))
+                if (today.rows.isEmpty()) {
+                    Text(uiContext.getString(R.string.ui_cloud_requests_none), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                } else {
+                    today.rows.forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(row.providerId, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = true))
+                            Text(row.count.toString(), style = MaterialTheme.typography.bodyMedium, fontFamily = AetherMono)
+                        }
+                    }
                 }
             }
             UsageCard {

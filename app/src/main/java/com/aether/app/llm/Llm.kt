@@ -233,6 +233,7 @@ object ProviderFactory {
 
     @Volatile var localProvider: LlmProvider? = null
     @Volatile var chatGptProvider: LlmProvider? = null
+    @Volatile var recorder: LlmRequestRecorder = NoopLlmRequestRecorder
 
     fun create(config: ProviderConfig): LlmProvider = when {
         com.aether.app.chatgpt.ChatGptProtocol.isProvider(config.id) ->
@@ -240,7 +241,7 @@ object ProviderFactory {
         com.aether.app.local.LocalModelCatalog.isLocal(config.id) || config.baseUrl.startsWith("local://") ->
             checkNotNull(localProvider) { "Local inference is not initialized." }
         config.id == AetherProvider.ID -> AetherProvider.create()
-        else -> RotatingKeyProvider.wrap(config, create(config.type))
+        else -> RotatingKeyProvider.wrap(config, CountingLlmProvider(recorder, create(config.type)))
     }
 
     fun create(type: ProviderType): LlmProvider = when (type) {

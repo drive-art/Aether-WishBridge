@@ -74,6 +74,9 @@
     <string name="settings_page_backup_title">Backups</string>
     <string name="settings_page_backup_desc">Encrypted settings and chat backups</string>
     <string name="settings_page_usage_title">Usage</string>
+    <string name="ui_cloud_requests_today">Cloud requests today</string>
+    <string name="ui_cloud_requests_today_total">%1$d requests today</string>
+    <string name="ui_cloud_requests_none">No cloud requests today</string>
     <string name="settings_page_usage_desc">Token usage, costs and activity over time</string>
     <string name="settings_page_updates_title">Updates</string>
     <string name="settings_page_updates_desc">Check GitHub Releases for a newer build</string>

@@ -212,6 +212,18 @@ data class UsageEventEntity(
     val cacheWritePrice: Double? = null,
 )
 
+/** One cloud generation request, written once per provider subscription. */
+@Entity(tableName = "cloud_request_events", indices = [Index("providerId", "createdAt")])
+data class CloudRequestEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val providerId: String,
+    val model: String,
+    val createdAt: Long,
+)
+
+/** Per-provider request counts for one window. */
+data class CloudRequestCountPojo(val providerId: String, val count: Long)
+
 /** Per-file line-change stats from one editing tool call, "+N −M" chips in chat. */
 @Entity(tableName = "file_edits", indices = [Index("sessionId"), Index("turnId")])
 data class FileEditEntity(
@@ -748,6 +760,15 @@ interface AetherDao {
     )
     fun statsUsageBetween(since: Long, until: Long): Flow<List<StatsUsagePojo>>
 
+    @Insert
+    suspend fun insertCloudRequest(event: CloudRequestEventEntity): Long
+
+    @Query(
+        "SELECT providerId, COUNT(*) AS count FROM cloud_request_events " +
+            "WHERE createdAt >= :since AND createdAt < :until GROUP BY providerId"
+    )
+    fun cloudRequestsBetween(since: Long, until: Long): Flow<List<CloudRequestCountPojo>>
+
     @Query(
         "SELECT providerName, model, SUM(inputTokens) AS inputTokens, " +
             "SUM(outputTokens) AS outputTokens, SUM(cachedTokens) AS cachedTokens, " +
@@ -902,8 +923,9 @@ interface AetherDao {
         MemoryFolderEntity::class,
         ChatAnswerVersionEntity::class,
         SavedAnswerEntity::class,
+        CloudRequestEventEntity::class,
     ],
-    version = 30,
+    version = 31,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -919,6 +941,12 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_29_30 = object : androidx.room.migration.Migration(29, 30) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE memories ADD COLUMN pinSource TEXT NOT NULL DEFAULT 'LEGACY_UNKNOWN'")
+            }
+        }
+        val MIGRATION_30_31 = object : androidx.room.migration.Migration(30, 31) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS cloud_request_events (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, providerId TEXT NOT NULL, model TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_cloud_request_events_providerId_createdAt ON cloud_request_events(providerId, createdAt)")
             }
         }
         val MIGRATION_27_28 = object : androidx.room.migration.Migration(27, 28) {

@@ -53,6 +53,9 @@
     <string name="settings_page_backup_title">"Резервные копии"</string>
     <string name="settings_page_backup_desc">"Зашифрованные копии настроек и чатов"</string>
     <string name="settings_page_usage_title">"Использование"</string>
+    <string name="ui_cloud_requests_today">Запросы в облако сегодня</string>
+    <string name="ui_cloud_requests_today_total">%1$d запросов сегодня</string>
+    <string name="ui_cloud_requests_none">Сегодня запросов в облако нет</string>
     <string name="settings_page_usage_desc">"Расход токенов, стоимость и история активности"</string>
     <string name="settings_page_updates_title">"Обновления"</string>
     <string name="settings_page_updates_desc">"Проверка новых сборок в GitHub Releases"</string>
