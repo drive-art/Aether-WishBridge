@@ -114,7 +114,7 @@ object SecretRedactor {
     )
 
     /** `pwd` is excluded on purpose: PWD= in env output is a directory. */
-    private val PASSWORD_WORDS = setOf("password", "passwd", "passphrase", "passcode", "token")
+    private val PASSWORD_WORDS = CREDENTIAL_WORDS
 
     private fun segments(name: String) = name.lowercase().split('_', '-', '.')
 

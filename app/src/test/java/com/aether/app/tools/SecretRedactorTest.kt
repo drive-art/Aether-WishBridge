@@ -214,6 +214,40 @@ class SecretRedactorTest {
     }
 
     @Test
+    fun `short credential values are fully masked`() {
+        val examples = listOf(
+            "API_KEY=abc123",
+            "SECRET=abc123",
+            "\"api_key\": \"abc123\"",
+        )
+        for (raw in examples) {
+            val out = SecretRedactor.redact(raw)
+            assertFalse("leaked: $raw", out.contains("abc123"))
+            assertTrue(out.contains("[redacted]"))
+        }
+    }
+
+    @Test
+    fun `password with spaces is fully masked`() {
+        val unquoted = SecretRedactor.redact("password: my secret phrase")
+        assertEquals("password: [redacted]", unquoted)
+        val quoted = SecretRedactor.redact("password=\"my secret phrase\"")
+        assertEquals("password=\"[redacted]\"", quoted)
+    }
+
+    @Test
+    fun `dates paths and hashes survive credential expansion`() {
+        val raw = """
+            commit 6f1b2c9a4d8e7f0a1b2c3d4e5f6a7b8c9d0e1f2a
+            sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            release_date=2026-12-31
+            /data/data/com.aether.app/files/workspace/Main.kt
+            PWD=/home/user/project
+        """.trimIndent()
+        assertEquals(raw, SecretRedactor.redact(raw))
+    }
+
+    @Test
     fun `ordinary text is untouched`() {
         val raw = "The quick brown fox jumps over the lazy dog.\nval timeout = 30\nhttps://example.com/a?b=1"
         assertEquals(raw, SecretRedactor.redact(raw))
