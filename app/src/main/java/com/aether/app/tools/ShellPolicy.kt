@@ -616,6 +616,36 @@ object ShellPolicy {
         return tokens
     }
 
+    /**
+     * True when a shell command needs explicit owner confirmation.
+     * Separate from denyReason(): confirmation does not override hard blocks.
+     * Pattern matcher, not a shell parser.
+     */
+    fun requiresDangerousConfirmation(command: String): Boolean {
+        if (command.isBlank()) return false
+        val start =
+            """(?:^|[;&|]{1,2})\s*(?:env(?:\s+(?:-[A-Za-z0-9-]+|[A-Za-z_][A-Za-z0-9_]*=[^\s;&|]+))*)?\s*"""
+        val dangerousCommands = listOf(
+            Regex("$start(?:rm|rmdir)\\b"),
+            Regex("$start(?:chmod|chown|dd|mkfs(?:\\.\\w+)?|shutdown|reboot|killall|sudo|su)\\b"),
+            Regex("$startkill\\b[^;&|]*\\s-9(?:\\s|$)"),
+            Regex("$startgit\\s+push\\b[^;&|]*\\s--force(?:-with-lease)?(?:\\s|$)"),
+            Regex("$startgit\\s+reset\\b[^;&|]*\\s--hard(?:\\s|$)"),
+            Regex("$startgit\\s+clean\\b[^;&|]*\\s-[A-Za-z]*f[A-Za-z]*(?:\\s|$)"),
+            Regex("$startfind\\b[^;&|]*\\s-delete(?:\\s|$)"),
+        )
+        if (dangerousCommands.any { it.containsMatchIn(command) }) return true
+        val deviceWrite = Regex(
+            """(?:^|[\s;&|])(?:\d+\s*)?>{1,2}\s*['"]?/dev/(?!null(?:['"]|\s|$))[^;&|'\s]+"""
+        )
+        if (deviceWrite.containsMatchIn(command)) return true
+        val downloadToShell = Regex(
+            """\b(?:curl|wget)\b[^;&|]*\|\s*(?:ba)?sh\b"""
+        )
+        if (downloadToShell.containsMatchIn(command)) return true
+        return false
+    }
+
     /** First two tokens, or the only token. */
     fun signature(command: String): String {
         val tokens = command.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }

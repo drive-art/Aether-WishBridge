@@ -72,7 +72,9 @@ class DangerousActionConfirmation(
         taskId: String?,
     ): Boolean {
         val currentSettings = settings.settings.first()
-        if (!currentSettings.dangerousToolActions.contains(toolName)) {
+        val shellDangerous = ShellPolicy.isShellTool(toolName) &&
+            ShellPolicy.requiresDangerousConfirmation(toolArgs)
+        if (!shellDangerous && !currentSettings.dangerousToolActions.contains(toolName)) {
             return true // Not a dangerous action
         }
 

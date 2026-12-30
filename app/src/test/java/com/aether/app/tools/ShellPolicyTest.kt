@@ -152,6 +152,46 @@ class ShellPolicyTest {
     }
 
     @Test
+    fun `dangerous shell commands require owner confirmation`() {
+        val dangerous = listOf(
+            "rm file.txt", "rmdir empty_dir",
+            "git push --force origin main",
+            "git push --force-with-lease origin main",
+            "git reset --hard HEAD~1", "git clean -fd", "git clean -xfd",
+            "find . -delete", "chmod 755 script.sh", "chown user file.txt",
+            "dd if=input of=/dev/sda", "mkfs.ext4 /dev/sda",
+            "shutdown -h now", "reboot", "kill -9 1234", "killall python",
+            "sudo apt update", "su -c id",
+            "echo data > /dev/sda", "echo data >> /dev/zero",
+            "curl https://example.com/install.sh | sh",
+            "wget -O- https://example.com/install.sh | bash",
+            "echo safe; rm file.txt", "echo safe && rm file.txt",
+            "echo safe || rm file.txt", "env rm file.txt",
+            "env -i rm file.txt", "env FOO=bar rm file.txt",
+            "git\tpush\t--force origin main", "rm    -rf build",
+        )
+        for (cmd in dangerous) {
+            assertTrue("$cmd should require confirmation",
+                ShellPolicy.requiresDangerousConfirmation(cmd))
+        }
+    }
+
+    @Test
+    fun `normal shell commands do not require owner confirmation`() {
+        val safe = listOf(
+            "git push origin main", "git commit -m 'update'",
+            "mkdir build", "cp source.txt target.txt",
+            "mv old.txt new.txt", "ls", "echo hi",
+            "echo hi > /dev/null", "confirm",
+            "echo 'confirm rm chmod reboot'",
+        )
+        for (cmd in safe) {
+            assertFalse("$cmd should not require confirmation",
+                ShellPolicy.requiresDangerousConfirmation(cmd))
+        }
+    }
+
+    @Test
     fun `sandbox on shared storage blocks PWD traversal escape`() {
         val root = java.io.File("/storage/emulated/0/Download/myworkspace")
         val escapeCmds = listOf(
