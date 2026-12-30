@@ -7,7 +7,7 @@ internal object AetherFreeLimit {
     const val QUOTA_DAILY_CODE = "free-models-per-day"
     const val OPENROUTER_FREE_TIER_DAILY = "openrouter_free_tier_daily"
     private val DAILY_CODES = setOf(QUOTA_DAILY_CODE, OPENROUTER_FREE_TIER_DAILY)
-    private val DAILY_TEXT = Regex("free[- ]models[- ]per[- ]day|openrouter[- ]free[- ]tier[- ]daily|daily free quota", RegexOption.IGNORE_CASE)
+    private val DAILY_TEXT = Regex("free[- ]models[- ]per[- ]day|openrouter[- ]free[- ]tier[- ]daily|daily free quota|daily limit|key limit exceeded|key[- ]limit (?:reached|exceeded)", RegexOption.IGNORE_CASE)
     private const val QUOTA_DAILY_TITLE = "Daily free quota limit has been exhausted."
     private const val QUOTA_TITLE = "Aether free quota limit has been exhausted."
     private const val RATE_TITLE = "Aether free models are temporarily rate limited."
@@ -15,17 +15,17 @@ internal object AetherFreeLimit {
         "rate limit exceeded for free models|free[- ]model.{0,40}quota.{0,20}(?:exhausted|exceeded)", RegexOption.IGNORE_CASE)
     private val waitText = Regex("(?:^|\\n)Try again in ([0-9]+) seconds\\.")
     enum class Kind { QUOTA, QUOTA_DAILY, TEMPORARY }
-    data class Notice(val kind: Kind, val retryAfterSeconds: Long? = null)
+    data class Notice(val kind: Kind, val retryAfterSeconds: Long? = null, val resetText: String? = null)
 
     fun normalize(failure: StreamEvent.Failure): StreamEvent.Failure {
-        if (failure.code != null && failure.code != 429) return failure
         val dailyCode = failure.errorCode?.lowercase() in DAILY_CODES
         val daily = dailyCode || DAILY_TEXT.containsMatchIn(failure.message)
         val quota = failure.errorCode.equals("PROMOTION_MODEL_LIMIT_REACHED", ignoreCase = true) ||
             failure.errorCode == QUOTA_CODE || quotaText.containsMatchIn(failure.message) || daily
-        if (!quota && failure.code != 429) return failure
+        if (!quota && failure.code != null && failure.code != 429) return failure
         val kind = if (daily) Kind.QUOTA_DAILY else if (quota) Kind.QUOTA else Kind.TEMPORARY
-        val notice = Notice(kind, failure.retryAfterSeconds)
+        val resetText = failure.message?.let { resetAtLocal(it) }
+        val notice = Notice(kind, failure.retryAfterSeconds, resetText)
         val errorCode = when {
             daily -> failure.errorCode?.lowercase()?.takeIf { it in DAILY_CODES } ?: QUOTA_DAILY_CODE
             quota -> QUOTA_CODE
@@ -47,11 +47,12 @@ internal object AetherFreeLimit {
             else append("\nTry again in ")
             append(it).append(" seconds.")
         }
+        notice.resetText?.let { append("\n$it") }
         append(if (notice.kind == Kind.QUOTA_DAILY)
             "\nThe daily free allowance is shared by every free model on the account. Please switch providers to continue."
             else if (notice.kind == Kind.QUOTA)
                 "\nThe free allowance renews over an hourly window. Please wait for it to reset, or switch providers to continue."
-            else "\nPlease try again shortly, or switch providers to continue.")
+                else "\nPlease try again shortly, or switch providers to continue.")
     }
 
     /**
@@ -93,5 +94,17 @@ internal object AetherFreeLimit {
             ?.value?.trim()?.toLongOrNull() ?: return null
         val remaining = raw - System.currentTimeMillis() / 1_000
         return remaining.takeIf { it > 0 }
+    }
+
+    /**
+     * Parses an ISO-8601 reset instant from free-form text (e.g. "resets 2026-12-31T00:00:00Z").
+     * Returns epoch millis, or null when no ISO instant is present. Never invents a time.
+     */
+    fun resetAtLocal(text: String?): String? {
+        if (text == null) return null
+        val instant = java.time.Instant.parse(text)
+            .atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM uuuu, HH:mm", java.util.Locale.ENGLISH))
+        return "The daily free quota resets at $instant local time."
     }
 }

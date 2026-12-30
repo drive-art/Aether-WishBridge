@@ -153,4 +153,27 @@ class AetherFreeLimitTest {
     @Test fun `daily quota suppresses recovery like hourly quota`() {
         assertTrue(AetherFreeLimit.suppressRecovery(AetherFreeLimit.message(AetherFreeLimit.Notice(AetherFreeLimit.Kind.QUOTA_DAILY, 30))))
     }
+
+    @Test fun `key limit exceeded daily text at non-429 status is daily quota`() {
+        val body = "{\"error\":{\"message\":\"Key limit exceeded (daily limit).\\n$250.10 of $250.00 used; resets 2026-12-31T00:00:00.000Z.\\nLimit: Per-API key limit.\",\"code\":\"insufficient_quota\"}}"
+        val failure = AetherFreeLimit.normalize(StreamEvent.Failure(body, 422))
+        assertEquals(AetherFreeLimit.QUOTA_DAILY_CODE, failure.errorCode)
+        assertEquals(AetherFreeLimit.Kind.QUOTA_DAILY, AetherFreeLimit.notice(failure.message)?.kind)
+        assertFalse(failure.retryable!!)
+        assertTrue(failure.message.contains("Daily free quota limit has been exhausted."))
+    }
+
+    @Test fun `plain 422 without daily text is not a quota`() {
+        val failure = AetherFreeLimit.normalize(StreamEvent.Failure("bad request", 422))
+        assertNotEquals(AetherFreeLimit.QUOTA_DAILY_CODE, failure.errorCode)
+        assertEquals(422, failure.code!!)
+    }
+
+    @Test fun `reset ISO text is parsed to local time`() {
+        val text = "Key limit exceeded (daily limit). $250.10 of $250.00 used; resets 2026-12-31T00:00:00.000Z."
+        val reset = AetherFreeLimit.resetAtLocal(text)
+        assertNotNull(reset)
+        assertTrue(reset!!.contains("31 Dec 2026") || reset!!.contains("Dec 31 2026"), reset)
+        assertNull(AetherFreeLimit.resetAtLocal("no date here"))
+    }
 }

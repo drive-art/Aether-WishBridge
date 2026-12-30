@@ -1,12 +1,19 @@
 package com.aether.app.llm
 
+import com.aether.app.chatgpt.ChatGptProtocol
+import com.aether.app.chatgpt.ChatGptProvider
 import com.aether.app.core.ChatMessage
+import com.aether.app.local.LocalModelCatalog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.Before
 
 class CloudRequestCounterTest {
     private val config = ProviderConfig(
@@ -16,6 +23,11 @@ class CloudRequestCounterTest {
         baseUrl = "https://example.test",
         model = "model-1",
     )
+
+    @Before fun setUp() {
+        ProviderFactory.chatGptProvider = ChatGptProvider({ _, _ -> "" })
+        ProviderFactory.localProvider = com.aether.app.local.LocalModelProvider(emptyList()) { false }
+    }
 
     @Test
     fun `one subscription records one request`() = runBlocking {
@@ -79,4 +91,17 @@ private class FakeLlmProvider(private val events: List<StreamEvent>) : LlmProvid
     ): Flow<StreamEvent> = flow {
         events.forEach { emit(it) }
     }
+}
+
+@Test fun `chatgpt and aether branches are wrapped in counting, local is not`() {
+    val recorder = RecordingRecorder()
+    ProviderFactory.recorder = recorder
+
+    val chatGpt = ProviderFactory.create(ProviderConfig("chatgpt-1", "ChatGPT", ProviderType.OPENAI_COMPAT, "https://chatgpt.test", "gpt-4"))
+    val aether = ProviderFactory.create(ProviderConfig(AetherProvider.ID, "Aether", ProviderType.OPENAI_COMPAT, AetherProvider.BASE_URL, AetherProvider.DEFAULT_MODEL))
+    val local = ProviderFactory.create(ProviderConfig("local-1", "Local", ProviderType.OPENAI_COMPAT, "local://x", "local-model"))
+
+    assertTrue(chatGpt is CountingLlmProvider)
+    assertTrue(aether is CountingLlmProvider)
+    assertTrue(local !is CountingLlmProvider)
 }

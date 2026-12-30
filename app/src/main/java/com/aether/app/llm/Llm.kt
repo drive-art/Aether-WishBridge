@@ -237,10 +237,10 @@ object ProviderFactory {
 
     fun create(config: ProviderConfig): LlmProvider = when {
         com.aether.app.chatgpt.ChatGptProtocol.isProvider(config.id) ->
-            checkNotNull(chatGptProvider) { "ChatGPT connection is not initialized." }
+            CountingLlmProvider(recorder, checkNotNull(chatGptProvider) { "ChatGPT connection is not initialized." })
         com.aether.app.local.LocalModelCatalog.isLocal(config.id) || config.baseUrl.startsWith("local://") ->
             checkNotNull(localProvider) { "Local inference is not initialized." }
-        config.id == AetherProvider.ID -> AetherProvider.create()
+        config.id == AetherProvider.ID -> CountingLlmProvider(recorder, AetherProvider.create())
         else -> RotatingKeyProvider.wrap(config, CountingLlmProvider(recorder, create(config.type)))
     }
 
