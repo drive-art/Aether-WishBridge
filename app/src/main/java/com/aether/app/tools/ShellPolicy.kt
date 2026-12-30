@@ -628,11 +628,11 @@ object ShellPolicy {
         val dangerousCommands = listOf(
             Regex("$start(?:rm|rmdir)\\b"),
             Regex("$start(?:chmod|chown|dd|mkfs(?:\\.\\w+)?|shutdown|reboot|killall|sudo|su)\\b"),
-            Regex("$startkill\\b[^;&|]*\\s-9(?:\\s|$)"),
-            Regex("$startgit\\s+push\\b[^;&|]*\\s--force(?:-with-lease)?(?:\\s|$)"),
-            Regex("$startgit\\s+reset\\b[^;&|]*\\s--hard(?:\\s|$)"),
-            Regex("$startgit\\s+clean\\b[^;&|]*\\s-[A-Za-z]*f[A-Za-z]*(?:\\s|$)"),
-            Regex("$startfind\\b[^;&|]*\\s-delete(?:\\s|$)"),
+            Regex("${start}kill\\b[^;&|]*\\s-9(?:\\s|$)"),
+            Regex("${start}git\\s+push\\b[^;&|]*\\s--force(?:-with-lease)?(?:\\s|$)"),
+            Regex("${start}git\\s+reset\\b[^;&|]*\\s--hard(?:\\s|$)"),
+            Regex("${start}git\\s+clean\\b[^;&|]*\\s-[A-Za-z]*f[A-Za-z]*(?:\\s|$)"),
+            Regex("${start}find\\b[^;&|]*\\s-delete(?:\\s|$)"),
         )
         if (dangerousCommands.any { it.containsMatchIn(command) }) return true
         val deviceWrite = Regex(
