@@ -32,7 +32,7 @@ class CloudRequestCounterTest {
     @Test
     fun `one subscription records one request`() = runBlocking {
         val recorder = RecordingRecorder()
-        val provider = CountingLlmProvider(recorder, FakeLlmProvider(listOf(StreamEvent.TextDelta("hi"))))
+        val provider = CountingLlmProvider({ recorder }, FakeLlmProvider(listOf(StreamEvent.TextDelta("hi"))))
 
         val events = provider.streamChat(config, "key", "system", emptyList(), emptyList(), RequestOptions()).toList()
 
@@ -46,7 +46,7 @@ class CloudRequestCounterTest {
     @Test
     fun `two subscriptions record two requests`() = runBlocking {
         val recorder = RecordingRecorder()
-        val provider = CountingLlmProvider(recorder, FakeLlmProvider(listOf(StreamEvent.TextDelta("hi"))))
+        val provider = CountingLlmProvider({ recorder }, FakeLlmProvider(listOf(StreamEvent.TextDelta("hi"))))
 
         val first = provider.streamChat(config, "key", "system", emptyList(), emptyList(), RequestOptions()).toList()
         val second = provider.streamChat(config, "key", "system", emptyList(), emptyList(), RequestOptions()).toList()
@@ -58,7 +58,7 @@ class CloudRequestCounterTest {
 
     @Test
     fun `recorder failure does not break the stream`() = runBlocking {
-        val provider = CountingLlmProvider(FailingRecorder(), FakeLlmProvider(listOf(StreamEvent.TextDelta("hi"))))
+        val provider = CountingLlmProvider({ FailingRecorder() }, FakeLlmProvider(listOf(StreamEvent.TextDelta("hi"))))
 
         val events = provider.streamChat(config, "key", "system", emptyList(), emptyList(), RequestOptions()).toList()
 
@@ -91,6 +91,47 @@ private class FakeLlmProvider(private val events: List<StreamEvent>) : LlmProvid
     ): Flow<StreamEvent> = flow {
         events.forEach { emit(it) }
     }
+}
+
+@Test fun `recorder is read at call time so a late attach counts`() = runBlocking {
+    val late = RecordingRecorder()
+    val provider = ProviderFactory.create(ProviderConfig("provider-late2", "Late2", ProviderType.OPENAI_COMPAT, "https://example.test", "model-late2"))
+    ProviderFactory.recorder = late
+
+    val events = provider.streamChat(
+        ProviderConfig("provider-late2", "Late2", ProviderType.OPENAI_COMPAT, "https://example.test", "model-late2"),
+        "key", "system", emptyList(), emptyList(), RequestOptions(),
+    ).toList()
+
+    assertEquals(1, late.calls.size)
+    assertEquals("model-late2", late.calls.single().second)
+    assertTrue(events.isNotEmpty())
+}
+
+@Test fun `failure key limit exceeded becomes a daily quota`() = runBlocking {
+    val body = "{\"error\":{\"message\":\"Key limit exceeded (daily limit). $1 of $2 used; resets 2026-12-31T00:00:00.000Z.\\nLimit: Per-API key limit.\",\"code\":\"insufficient_quota\"}}"
+    val provider = CountingLlmProvider({ RecordingRecorder() },
+        FakeLlmProvider(listOf(StreamEvent.Failure(body, 422))))
+
+    val events = provider.streamChat(config, "key", "system", emptyList(), emptyList(), RequestOptions()).toList()
+
+    assertEquals(1, events.size)
+    val failure = events.single() as StreamEvent.Failure
+    assertEquals(AetherFreeLimit.QUOTA_DAILY_CODE, failure.errorCode)
+    assertFalse(failure.retryable!!)
+}
+
+@Test fun `recorder replaced after the provider was built counts the new one`() = runBlocking {
+    val first = RecordingRecorder()
+    val second = RecordingRecorder()
+    val provider = CountingLlmProvider({ ProviderFactory.recorder }, FakeLlmProvider(listOf(StreamEvent.TextDelta("hi"))))
+    ProviderFactory.recorder = first
+    provider.streamChat(config, "key", "system", emptyList(), emptyList(), RequestOptions()).toList()
+    ProviderFactory.recorder = second
+    provider.streamChat(config, "key", "system", emptyList(), emptyList(), RequestOptions()).toList()
+
+    assertEquals(1, first.calls.size)
+    assertEquals(1, second.calls.size)
 }
 
 @Test fun `chatgpt and aether branches are wrapped in counting, local is not`() {

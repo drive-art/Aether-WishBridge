@@ -235,13 +235,20 @@ object ProviderFactory {
     @Volatile var chatGptProvider: LlmProvider? = null
     @Volatile var recorder: LlmRequestRecorder = NoopLlmRequestRecorder
 
+    /**
+     * Resolves the recorder when a provider is built, so a provider created before
+     * the database recorder was attached still counts with the current one. The
+     * capture is checked per request, not only at construction.
+     */
+    fun currentRecorder(): LlmRequestRecorder = recorder
+
     fun create(config: ProviderConfig): LlmProvider = when {
         com.aether.app.chatgpt.ChatGptProtocol.isProvider(config.id) ->
-            CountingLlmProvider(recorder, checkNotNull(chatGptProvider) { "ChatGPT connection is not initialized." })
+            CountingLlmProvider({ recorder }, checkNotNull(chatGptProvider) { "ChatGPT connection is not initialized." })
         com.aether.app.local.LocalModelCatalog.isLocal(config.id) || config.baseUrl.startsWith("local://") ->
             checkNotNull(localProvider) { "Local inference is not initialized." }
-        config.id == AetherProvider.ID -> CountingLlmProvider(recorder, AetherProvider.create())
-        else -> RotatingKeyProvider.wrap(config, CountingLlmProvider(recorder, create(config.type)))
+        config.id == AetherProvider.ID -> CountingLlmProvider({ recorder }, AetherProvider.create())
+        else -> RotatingKeyProvider.wrap(config, CountingLlmProvider({ recorder }, create(config.type)))
     }
 
     fun create(type: ProviderType): LlmProvider = when (type) {

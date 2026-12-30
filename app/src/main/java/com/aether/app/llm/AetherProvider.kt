@@ -1,6 +1,7 @@
 package com.aether.app.llm
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -250,10 +251,13 @@ object AetherProvider {
                 return stream.map { event ->
                     if (event is StreamEvent.Failure) AetherFreeLimit.normalize(event) else event
                 }.catch { failure ->
-                    if (failure is ApiException) emit(AetherFreeLimit.normalize(StreamEvent.Failure(
-                        failure.message.orEmpty(), failure.code, failure.errorCode,
-                        retryAfterSeconds = failure.retryAfterSeconds)))
-                    else throw failure
+                    if (failure is CancellationException) throw failure
+                    // ApiException is thrown by the shared HTTP layer; normalize it too
+                    // so the daily/quota kind is decided by AetherFreeLimit, not the caller.
+                    val event = if (failure is StreamEvent.Failure) failure
+                    else StreamEvent.Failure(failure.message.orEmpty(), (failure as? ApiException)?.code,
+                        (failure as? ApiException)?.errorCode, (failure as? ApiException)?.retryAfterSeconds)
+                    emit(AetherFreeLimit.normalize(event))
                 }
             }
             if (config.model !in customModelIds) return flowOf(StreamEvent.Failure(

@@ -19,7 +19,8 @@ internal object AetherFreeLimit {
 
     fun normalize(failure: StreamEvent.Failure): StreamEvent.Failure {
         val dailyCode = failure.errorCode?.lowercase() in DAILY_CODES
-        val daily = dailyCode || DAILY_TEXT.containsMatchIn(failure.message)
+        val daily = dailyCode || DAILY_TEXT.containsMatchIn(failure.message) ||
+            isDailyQuota(failure.errorCode, failure.message)
         val quota = failure.errorCode.equals("PROMOTION_MODEL_LIMIT_REACHED", ignoreCase = true) ||
             failure.errorCode == QUOTA_CODE || quotaText.containsMatchIn(failure.message) || daily
         if (!quota && failure.code != null && failure.code != 429) return failure

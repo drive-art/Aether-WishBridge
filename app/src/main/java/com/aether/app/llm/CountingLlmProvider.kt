@@ -18,7 +18,7 @@ object NoopLlmRequestRecorder : LlmRequestRecorder {
 }
 
 class CountingLlmProvider(
-    private val recorder: LlmRequestRecorder,
+    private val recorderProvider: () -> LlmRequestRecorder,
     private val delegate: LlmProvider,
 ) : LlmProvider {
     override fun streamChat(
@@ -30,13 +30,22 @@ class CountingLlmProvider(
         options: RequestOptions,
     ): Flow<StreamEvent> = flow {
         try {
-            recorder.record(config.id, config.model)
+            recorderProvider().record(config.id, config.model)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Throwable) {
             // Counting must never break generation.
         }
         emitAll(delegate.streamChat(config, apiKey, systemPrompt, messages, tools, options))
+    }.catch { failure ->
+        // ApiException is the raw transport failure; normalize it so every path
+        // (including ApiException outside the delegate flow) reports the same
+        // quota/rate kind instead of a generic error.
+        if (failure is CancellationException) throw failure
+        val event = if (failure is StreamEvent.Failure) failure
+        else StreamEvent.Failure(failure.message.orEmpty(), (failure as? ApiException)?.code,
+            (failure as? ApiException)?.errorCode, (failure as? ApiException)?.retryAfterSeconds)
+        emit(AetherFreeLimit.normalize(event))
     }
 }
 

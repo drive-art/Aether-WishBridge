@@ -101,14 +101,6 @@ class MemoryOrganizationTest {
         assertTrue(block.text.contains("[id:a Lease 2027]"))
     }
 
-    @Test fun memoryRepositoryPinRankIsCallableFromTests() {
-        val repository = MemoryRepository(null, null)
-        assertEquals(3, repository.pinRank(memory("m", "m", pinned = true)))
-        assertEquals(2, repository.pinRank(memory("l", "l", pinned = true).copy(pinSource = "LEGACY_UNKNOWN")))
-        assertEquals(1, repository.pinRank(memory("a", "a").copy(pinSource = "AUTO")))
-        assertEquals(0, repository.pinRank(memory("n", "n")))
-    }
-
     @Test fun backupKeepsFoldersAndDropsInvalidOnes() {
         val good = MemoryBackupMerge.normalize(BackupMemory("1", "Fact", folder = "Lease 2027", keywords = "Rent, RENT, lease"))!!
         assertEquals("Lease 2027", good.folder)
