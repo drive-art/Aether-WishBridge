@@ -40,4 +40,18 @@ class MemoryPinSourceTest {
     @Ignore("Requires an instrumented Room database; not run in unit CI")
     @Test
     fun `trim preserves manual and legacy`() = Unit
+
+    @Test
+    fun `consolidation keeps strongest pin source`() {
+        val strongest = strongestPinSource(listOf(
+            e("a", "AUTO", pinned = true),
+            e("l", "LEGACY_UNKNOWN", pinned = true),
+            e("m", "MANUAL", pinned = true),
+        ))
+        assertEquals(true to "MANUAL", strongest)
+        assertEquals(true to "AUTO", strongestPinSource(listOf(
+            e("a", "AUTO", pinned = true),
+            e("u", "LEGACY_UNKNOWN", pinned = false),
+        )))
+    }
 }

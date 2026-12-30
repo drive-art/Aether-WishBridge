@@ -8,6 +8,15 @@ import kotlinx.coroutines.flow.first
 import java.util.UUID
 import androidx.room.withTransaction
 
+internal fun strongestPinSource(pinned: List<MemoryEntity>): Pair<Boolean, String> =
+    when {
+        pinned.none() -> false to "LEGACY_UNKNOWN"
+        pinned.any { it.pinSource == "MANUAL" } -> true to "MANUAL"
+        pinned.any { it.pinSource == "LEGACY_UNKNOWN" } -> true to "LEGACY_UNKNOWN"
+        pinned.any { it.pinSource == "AUTO" } -> true to "AUTO"
+        else -> false to "LEGACY_UNKNOWN"
+    }
+
 enum class MemoryScope {
     GLOBAL, PROJECT;
 
@@ -414,13 +423,7 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
         // A digest of one folder stays in that folder; a mixed digest goes to Facts.
         val place = current.map { MemoryFolderTarget.of(it) }.distinct().singleOrNull() ?: MemoryFolderTarget(MemoryCategory.FACT, null)
         val pinnedEntries = current.filter { it.pinned }
-        val strongest = when {
-            pinnedEntries.none() -> false to "LEGACY_UNKNOWN"
-            pinnedEntries.any { it.pinSource == "MANUAL" } -> true to "MANUAL"
-            pinnedEntries.any { it.pinSource == "LEGACY_UNKNOWN" } -> true to "LEGACY_UNKNOWN"
-            pinnedEntries.any { it.pinSource == "AUTO" } -> true to "AUTO"
-            else -> false to "LEGACY_UNKNOWN"
-        }
+        val strongest = strongestPinSource(pinnedEntries)
         val summary = MemoryEntity(UUID.randomUUID().toString(), text, category = place.category.name, scope = plan.scope.name, projectId = plan.projectId,
             createdAt = now, updatedAt = now, pinned = strongest.first, pinSource = strongest.second, section = plan.section.name, isSummary = true, agentId = plan.agentId,
             folder = place.folder, keywords = MemoryKeywords.parse(current.joinToString(",") { it.keywords }).take(MemoryKeywords.MAX_KEYWORDS).joinToString(", "),
@@ -487,8 +490,8 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
     )
 
     /** Facts used at least [threshold] times become pinned so they survive pruning. */
-    suspend fun promoteFrequent(threshold: Int): Int {
-        if (threshold <= 0 || !prefs.autoMemoryPinEnabled) return 0
+    suspend fun promoteFrequent(threshold: Int, autoEnabled: Boolean): Int {
+        if (threshold <= 0 || !autoEnabled) return 0
         val due = dao.enabledMemories().filter { !it.pinned && it.consolidatedInto == null && it.useCount >= threshold }
         val now = System.currentTimeMillis()
         due.forEach { dao.setMemoryPinned(it.id, true, "AUTO", now) }
@@ -556,7 +559,7 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
             .take(if (query.isBlank()) 20 else 40)
         if (query.isNotBlank() && results.isNotEmpty()) {
             dao.markMemoriesUsed(results.map { it.id }, now)
-            promoteFrequent(prefs.memoryPromotionThreshold)
+            promoteFrequent(prefs.memoryPromotionThreshold, prefs.autoMemoryPinEnabled)
         }
         return results
     }
