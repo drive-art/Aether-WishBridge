@@ -158,8 +158,25 @@ class FallbackProvider(
                 continue
             }
             val currentIndex = if (managedChanged) policy.targets.indexOf(FallbackTarget(current.id, current.model)) else -1
+            val preferredLocal = if (kind == FallbackFailureKind.QUOTA && policy.allowLocalQuotaFallback)
+                policy.targets.firstOrNull {
+                    it.providerId == policy.preferredLocalProviderId &&
+                        com.aether.app.local.LocalModelCatalog.isLocal(it.providerId)
+                } else null
+            val preferredAvailable = preferredLocal != null &&
+                resolve(preferredLocal)?.let { keyFor(it).isNotBlank() } == true
+            if (kind == FallbackFailureKind.QUOTA && policy.allowLocalQuotaFallback && !preferredAvailable) {
+                val stop = if (preferredLocal == null)
+                    "Preferred local model is not set or not in the fallback chain. Stopping instead of switching to another local model."
+                else "Preferred local model is disabled or unavailable. Stopping instead of switching to another local model."
+                emit(failed.copy(message = "${current.name}: ${failed.message}\n$stop", retryable = false))
+                return@flow
+            }
+            val quotaChain = if (preferredLocal != null && preferredLocal != current)
+                listOf(preferredLocal) + policy.targets.filterNot { it == preferredLocal || it == current }
+            else null
             var next: ProviderConfig? = null
-            for (target in policy.targets.drop(currentIndex + 1)) {
+            for (target in (quotaChain ?: policy.targets.drop(currentIndex + 1))) {
                 if (target in tried) continue
                 // A daily account quota is shared by every model on that provider.
                 if (kind == FallbackFailureKind.QUOTA && target.providerId == current.id) continue

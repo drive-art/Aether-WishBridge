@@ -15,6 +15,7 @@ data class FallbackPolicy(
     val retries: Int = 3,
     val sameProviderOnly: Boolean = false,
     val allowLocalQuotaFallback: Boolean = false,
+    val preferredLocalProviderId: String? = null,
 ) {
     fun valid(): Boolean = retries in 0..5 && targets.size <= MAX_TARGETS &&
         targets.distinct().size == targets.size && targets.all {
@@ -32,6 +33,25 @@ data class FallbackPolicy(
         }
     }
 }
+
+enum class LocalQuotaFallbackChoice { USE, STOP_NOT_SET, STOP_DISABLED, STOP_NOT_CONFIGURED }
+
+/** The preferred local provider must be in the chain and enabled; otherwise stop, never substitute another local. */
+fun FallbackPolicy.localQuotaFallback(availableLocalProviderIds: Set<String>): LocalQuotaFallbackChoice {
+    if (!allowLocalQuotaFallback) return LocalQuotaFallbackChoice.USE
+    val preferred = preferredLocalProviderId ?: return LocalQuotaFallbackChoice.STOP_NOT_SET
+    val target = targets.firstOrNull {
+        it.providerId == preferred && com.aether.app.local.LocalModelCatalog.isLocal(it.providerId)
+    } ?: return LocalQuotaFallbackChoice.STOP_NOT_CONFIGURED
+    return if (preferred in availableLocalProviderIds) LocalQuotaFallbackChoice.USE else LocalQuotaFallbackChoice.STOP_DISABLED
+}
+
+fun FallbackPolicy.preferredLocalTarget(availableLocalProviderIds: Set<String>): FallbackTarget? =
+    if (localQuotaFallback(availableLocalProviderIds) == LocalQuotaFallbackChoice.USE)
+        targets.firstOrNull {
+            it.providerId == preferredLocalProviderId && com.aether.app.local.LocalModelCatalog.isLocal(it.providerId)
+        }
+    else null
 
 @Serializable
 enum class FallbackMode { DEFAULT, CUSTOM, OFF }

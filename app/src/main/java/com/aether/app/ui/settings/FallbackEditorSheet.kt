@@ -79,17 +79,27 @@ fun FallbackEditorSheet(
     var privacy by rememberSaveable { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var preferredMenu by remember { mutableStateOf(false) }
     val editable = chatMode == null || mode == FallbackMode.CUSTOM
     val shown = if (editable) draft else if (mode == FallbackMode.DEFAULT) defaultPolicy else FallbackPolicy()
+    val availableLocalIds = providers.filter { com.aether.app.local.LocalModelCatalog.isLocal(it.id) && it.enabled }.map { it.id }.toSet()
     fun update(policy: FallbackPolicy) {
-        val local = providers.firstOrNull { com.aether.app.local.LocalModelCatalog.isLocal(it.id) && it.enabled }
+        val preferred = providers.firstOrNull { it.id == policy.preferredLocalProviderId }
+        val preferredUsable = preferred != null && preferred.enabled &&
+            com.aether.app.local.LocalModelCatalog.isLocal(preferred.id)
+        val local = when {
+            preferredUsable -> preferred
+            policy.preferredLocalProviderId == null && !policy.allowLocalQuotaFallback ->
+                providers.firstOrNull { com.aether.app.local.LocalModelCatalog.isLocal(it.id) && it.enabled }
+            else -> null
+        }
         val target = local?.let { FallbackTarget(it.id, it.model) }
         val targets = when {
             target == null -> policy.targets
             policy.allowLocalQuotaFallback -> if (target in policy.targets) policy.targets else policy.targets + target
-            else -> policy.targets.filterNot { it.providerId == local.id }
+            else -> policy.targets.filterNot { it.providerId == local?.id }
         }
-        draftJson = FallbackPolicy.encode(policy.copy(targets = targets)); error = null
+        draftJson = FallbackPolicy.encode(policy.copy(targets = targets, preferredLocalProviderId = policy.preferredLocalProviderId)); error = null
     }
 
     if (managing) {
@@ -174,6 +184,37 @@ fun FallbackEditorSheet(
                     onValueChange = { update(draft.copy(allowLocalQuotaFallback = it)) }), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.settings_fallback_local_quota), Modifier.weight(1f))
                     Switch(checked = draft.allowLocalQuotaFallback, onCheckedChange = null, enabled = !saving)
+                }
+            }
+            if (editable) item {
+                val choice = com.aether.app.llm.localQuotaFallback(draft, availableLocalIds)
+                val preferredName = providers.firstOrNull { it.id == draft.preferredLocalProviderId }?.name
+                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_fallback_preferred_local))
+                        Text(preferredName ?: stringResource(R.string.settings_fallback_preferred_local_not_set),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (choice == com.aether.app.llm.LocalQuotaFallbackChoice.USE) MaterialTheme.colorScheme.onSurfaceVariant
+                                else MaterialTheme.colorScheme.error)
+                    }
+                    Box {
+                        TextButton(onClick = { preferredMenu = true }, enabled = !saving) {
+                            Text(stringResource(R.string.settings_fallback_preferred_local_change))
+                        }
+                        DropdownMenu(expanded = preferredMenu, onDismissRequest = { preferredMenu = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.settings_fallback_preferred_local_not_set)) },
+                                onClick = { preferredMenu = false; update(draft.copy(preferredLocalProviderId = null)) })
+                            providers.filter { com.aether.app.local.LocalModelCatalog.isLocal(it.id) && it.enabled }.forEach { provider ->
+                                DropdownMenuItem(text = { Text(provider.name) },
+                                    onClick = { preferredMenu = false; update(draft.copy(preferredLocalProviderId = provider.id)) })
+                            }
+                        }
+                    }
+                }
+                if (choice != com.aether.app.llm.LocalQuotaFallbackChoice.USE) {
+                    Text(stringResource(R.string.settings_fallback_local_quota_stop),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }
             item { Text(stringResource(R.string.settings_fallback_order_note),

@@ -1398,4 +1398,8 @@
     <string name="advanced_mode_off">Simple mode</string>
     <string name="advanced_mode_hint">For experienced users. Please be careful</string>
     <string name="settings_fallback_local_quota">Use the local model when the daily quota is exhausted and no other provider is available</string>
+    <string name="settings_fallback_preferred_local">Preferred local model</string>
+    <string name="settings_fallback_preferred_local_not_set">Not set</string>
+    <string name="settings_fallback_preferred_local_change">Change</string>
+    <string name="settings_fallback_local_quota_stop">Preferred local model is not set or disabled. Stopping instead of switching to another local model.</string>
 </resources>

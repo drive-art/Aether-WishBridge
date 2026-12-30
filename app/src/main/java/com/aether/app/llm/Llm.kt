@@ -165,8 +165,21 @@ sealed interface StreamEvent {
     data class Done(val finishReason: String? = null) : StreamEvent
 }
 
+private fun apiExceptionResetSuffix(raw: Long?): String {
+    if (raw == null) return ""
+    // X-RateLimit-Reset is epoch seconds; some gateways and callers pass epoch millis.
+    // Values above 10^12 are millis, smaller values are seconds.
+    val millis = if (raw > 10_000_000_000L) raw else raw * 1_000
+    val instant = java.time.Instant.ofEpochMilli(millis)
+    val local = instant.atZone(java.time.ZoneId.systemDefault())
+        .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM uuuu, HH:mm", java.util.Locale.ENGLISH))
+    return if (instant.isAfter(java.time.Instant.now()))
+        " Rate limit resets at $local."
+    else " Rate limit reset time $local has already passed."
+}
+
 class ApiException(val code: Int, message: String, retryAfterSecondsHeader: Long? = null, resetAtMillis: Long? = null) :
-    IOException("HTTP $code: ${ServerContext.overflowMessage(message) ?: ProviderErrorText.missingModel(code, message, namesModel = true) ?: message}${resetAtMillis?.let { if (it > System.currentTimeMillis()) " Rate limit resets at epoch ms $it." else " Rate limit reset time (epoch ms $it) has already passed." } ?: ""}") {
+    IOException("HTTP $code: ${ServerContext.overflowMessage(message) ?: ProviderErrorText.missingModel(code, message, namesModel = true) ?: message}${apiExceptionResetSuffix(resetAtMillis)}") {
     val retryAfterSeconds: Long? = retryAfterSecondsHeader ?: runCatching {
         providerRetryAfterSeconds(Json.parseToJsonElement(message))
     }.getOrNull()

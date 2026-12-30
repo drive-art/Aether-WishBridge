@@ -36,6 +36,10 @@ internal object AetherFreeLimit {
             retryable = if (quota || daily) false else failure.retryable)
     }
 
+    /** True for the account-wide daily free quota: another model on the same provider cannot help. */
+    fun isDailyQuota(errorCode: String?, message: String?): Boolean =
+        errorCode?.lowercase() in DAILY_CODES || DAILY_TEXT.containsMatchIn(message ?: "")
+
     fun message(notice: Notice): String = buildString {
         append(if (notice.kind == Kind.QUOTA_DAILY) QUOTA_DAILY_TITLE else if (notice.kind == Kind.QUOTA) QUOTA_TITLE else RATE_TITLE)
         notice.retryAfterSeconds?.let {

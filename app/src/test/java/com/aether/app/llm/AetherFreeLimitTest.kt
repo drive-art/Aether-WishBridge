@@ -135,6 +135,13 @@ class AetherFreeLimitTest {
         assertFalse(failure.retryable!!)
     }
 
+    @Test fun `isDailyQuota recognizes daily codes and text`() {
+        assertTrue(AetherFreeLimit.isDailyQuota("free-models-per-day", null))
+        assertTrue(AetherFreeLimit.isDailyQuota("openrouter_free_tier_daily", ""))
+        assertTrue(AetherFreeLimit.isDailyQuota(null, "OpenRouter free tier daily limit reached"))
+        assertFalse(AetherFreeLimit.isDailyQuota("insufficient_quota", "quota exhausted"))
+    }
+
     @Test fun `x-ratelimit-reset is read and missing header stays null`() {
         val now = System.currentTimeMillis() / 1_000
         val reset = AetherFreeLimit.resetSecondsFromHeaders(mapOf("X-RateLimit-Reset" to (now + 3_600).toString()))
