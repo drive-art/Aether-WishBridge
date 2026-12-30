@@ -22,7 +22,7 @@ class UpdateManagerTest {
           {"tag_name":"v8.0","assets":[{"name":"app-x86_64.apk","browser_download_url":"https://github.com/app.apk"}]},
           {"tag_name":"v7.0","assets":[]}
         ]""").jsonArray
-        assertEquals("3.2", UpdateManager.selectRelease(entries, listOf("arm64-v8a"))?.tag)
+        assertEquals("3.2", UpdateManager.selectRelease(entries, listOf("arm64-v8a"), includePreviews = true)?.tag)
     }
 
     @Test
