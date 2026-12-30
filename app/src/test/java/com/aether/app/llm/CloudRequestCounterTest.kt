@@ -105,3 +105,18 @@ private class FakeLlmProvider(private val events: List<StreamEvent>) : LlmProvid
     assertTrue(aether is CountingLlmProvider)
     assertTrue(local !is CountingLlmProvider)
 }
+
+@Test fun `provider built before the database recorder is attached still counts`() = runBlocking {
+    val recorder = RecordingRecorder()
+    val early = ProviderFactory.create(ProviderConfig("provider-late", "Late", ProviderType.OPENAI_COMPAT, "https://example.test", "model-late"))
+    ProviderFactory.recorder = recorder
+
+    val events = early.streamChat(
+        ProviderConfig("provider-late", "Late", ProviderType.OPENAI_COMPAT, "https://example.test", "model-late"),
+        "key", "system", emptyList(), emptyList(), RequestOptions(),
+    ).toList()
+
+    assertEquals(1, recorder.calls.size)
+    assertEquals("model-late", recorder.calls.single().second)
+    assertEquals(1, events.size)
+}
