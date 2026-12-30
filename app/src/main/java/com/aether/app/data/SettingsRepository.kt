@@ -94,6 +94,8 @@ data class AppSettings(
     val providerAutoSwitchEnabled: Boolean = false,
     /** Memory promotion: usage count threshold for permanent memory. */
     val memoryPromotionThreshold: Int = 5,
+    /** Auto-pin memories that reach the promotion threshold. */
+    val autoMemoryPinEnabled: Boolean = true,
     /** Dangerous tool actions requiring confirmation.
      По умолчанию только device_owner_shell. */
     val dangerousToolActions: Set<String> = setOf("device_owner_shell"),
@@ -581,6 +583,7 @@ class SettingsRepository(private val context: Context) {
         val PROVIDER_SWITCH_CHAIN = stringPreferencesKey("provider_switch_chain")
         val PROVIDER_AUTO_SWITCH_ENABLED = booleanPreferencesKey("provider_auto_switch_enabled")
         val MEMORY_PROMOTION_THRESHOLD = intPreferencesKey("memory_promotion_threshold")
+        val AUTO_MEMORY_PIN_ENABLED = booleanPreferencesKey("auto_memory_pin_enabled")
         val DANGEROUS_TOOL_ACTIONS = stringSetPreferencesKey("dangerous_tool_actions")
         val SOUL_PRESET = stringPreferencesKey("soul_preset")
         val SOUL_HUMOR = intPreferencesKey("soul_humor")
@@ -774,6 +777,7 @@ class SettingsRepository(private val context: Context) {
             providerSwitchChain = prefs[Keys.PROVIDER_SWITCH_CHAIN]?.split("|")?.filter { it.isNotBlank() } ?: emptyList(),
             providerAutoSwitchEnabled = prefs[Keys.PROVIDER_AUTO_SWITCH_ENABLED] ?: false,
             memoryPromotionThreshold = (prefs[Keys.MEMORY_PROMOTION_THRESHOLD] ?: 5).coerceIn(1, 20),
+            autoMemoryPinEnabled = prefs[Keys.AUTO_MEMORY_PIN_ENABLED] ?: true,
             dangerousToolActions = prefs[Keys.DANGEROUS_TOOL_ACTIONS]?.toSet() ?: setOf("device_owner_shell"),
             soulPreset = prefs[Keys.SOUL_PRESET]?.let { runCatching { SoulPreset.valueOf(it) }.getOrNull() } ?: SoulPreset.WARM_COMPANION,
             soulHumor = (prefs[Keys.SOUL_HUMOR] ?: 50).coerceIn(0, 100),
@@ -914,6 +918,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.PROVIDER_SWITCH_CHAIN] = s.providerSwitchChain.joinToString("|")
             p[Keys.PROVIDER_AUTO_SWITCH_ENABLED] = s.providerAutoSwitchEnabled
             p[Keys.MEMORY_PROMOTION_THRESHOLD] = s.memoryPromotionThreshold
+            p[Keys.AUTO_MEMORY_PIN_ENABLED] = s.autoMemoryPinEnabled
             p[Keys.DANGEROUS_TOOL_ACTIONS] = s.dangerousToolActions
             p[Keys.SOUL_PRESET] = s.soulPreset.name
             p[Keys.SOUL_HUMOR] = s.soulHumor
@@ -1815,6 +1820,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setMemoryPromotionThreshold(threshold: Int) {
         context.settingsStore.edit { it[Keys.MEMORY_PROMOTION_THRESHOLD] = threshold.coerceIn(1, 20) }
+    }
+
+    suspend fun setAutoMemoryPinEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.AUTO_MEMORY_PIN_ENABLED] = enabled }
     }
 
     suspend fun setDangerousToolActions(actions: Set<String>) {

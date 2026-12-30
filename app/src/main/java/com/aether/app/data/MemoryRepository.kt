@@ -93,8 +93,16 @@ internal object MemoryPrompt {
             else (tokens * 0.06).toInt().coerceIn(MAX_CHARS, LARGE_MAX_CHARS)
     }
 
+    private fun pinRank(memory: MemoryEntity): Int = when {
+        memory.pinSource == "MANUAL" -> 3
+        memory.pinSource == "LEGACY_UNKNOWN" && memory.pinned -> 2
+        memory.pinSource == "AUTO" -> 1
+        else -> 0
+    }
+
     fun ranking(query: String, now: Long): Comparator<MemoryEntity> =
-        compareByDescending<MemoryEntity> { it.pinned }
+        compareByDescending<MemoryEntity> { pinRank(it) }
+            .thenByDescending { it.pinned }
             .thenByDescending { MemoryKeywords.hit(it.keywords, query) }
             .thenByDescending { MemoryMatch.relevance(it.text, query) }
             .thenByDescending { it.category in setOf("PROFILE", "PREFERENCE") }
@@ -405,8 +413,16 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
         val now = System.currentTimeMillis()
         // A digest of one folder stays in that folder; a mixed digest goes to Facts.
         val place = current.map { MemoryFolderTarget.of(it) }.distinct().singleOrNull() ?: MemoryFolderTarget(MemoryCategory.FACT, null)
+        val pinnedEntries = current.filter { it.pinned }
+        val strongest = when {
+            pinnedEntries.none() -> false to "LEGACY_UNKNOWN"
+            pinnedEntries.any { it.pinSource == "MANUAL" } -> true to "MANUAL"
+            pinnedEntries.any { it.pinSource == "LEGACY_UNKNOWN" } -> true to "LEGACY_UNKNOWN"
+            pinnedEntries.any { it.pinSource == "AUTO" } -> true to "AUTO"
+            else -> false to "LEGACY_UNKNOWN"
+        }
         val summary = MemoryEntity(UUID.randomUUID().toString(), text, category = place.category.name, scope = plan.scope.name, projectId = plan.projectId,
-            createdAt = now, updatedAt = now, pinned = current.any { it.pinned }, section = plan.section.name, isSummary = true, agentId = plan.agentId,
+            createdAt = now, updatedAt = now, pinned = strongest.first, pinSource = strongest.second, section = plan.section.name, isSummary = true, agentId = plan.agentId,
             folder = place.folder, keywords = MemoryKeywords.parse(current.joinToString(",") { it.keywords }).take(MemoryKeywords.MAX_KEYWORDS).joinToString(", "),
             triggerOnly = current.all { it.triggerOnly && it.keywords.isNotBlank() })
         dao.upsertMemory(summary)
@@ -466,13 +482,16 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
         if (enabled) trim()
     }
 
-    suspend fun setPinned(id: String, pinned: Boolean) = dao.setMemoryPinned(id, pinned, System.currentTimeMillis())
+    suspend fun setPinned(id: String, pinned: Boolean) = dao.setMemoryPinned(
+        id, pinned, if (pinned) "MANUAL" else "LEGACY_UNKNOWN", System.currentTimeMillis(),
+    )
 
     /** Facts used at least [threshold] times become pinned so they survive pruning. */
     suspend fun promoteFrequent(threshold: Int): Int {
-        if (threshold <= 0) return 0
+        if (threshold <= 0 || !prefs.autoMemoryPinEnabled) return 0
         val due = dao.enabledMemories().filter { !it.pinned && it.consolidatedInto == null && it.useCount >= threshold }
-        due.forEach { setPinned(it.id, true) }
+        val now = System.currentTimeMillis()
+        due.forEach { dao.setMemoryPinned(it.id, true, "AUTO", now) }
         return due.size
     }
 
@@ -547,10 +566,15 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
         val enabled = dao.enabledMemories()
         if (enabled.size <= MAX_ENABLED) return
         val now = System.currentTimeMillis()
-        enabled.filterNot { it.pinned }
-            .sortedWith(compareBy<MemoryEntity> { MemoryUse.score(it, now) }.thenBy { it.updatedAt })
-            .take(enabled.size - MAX_ENABLED)
-            .forEach { dao.setMemoryEnabled(it.id, false, now) }
+        val protectedSources = setOf("MANUAL", "LEGACY_UNKNOWN")
+        val candidates = enabled.filterNot { it.pinSource in protectedSources }
+        val weak = compareBy<MemoryEntity> { MemoryUse.score(it, now) }.thenBy { it.updatedAt }
+        val ordered = buildList {
+            addAll(candidates.filterNot { it.pinned }.sortedWith(weak))
+            addAll(candidates.filter { it.pinSource == "AUTO" }.sortedWith(weak))
+            addAll(candidates.filterNot { it.pinSource == "AUTO" }.filterNot { it.pinned }.sortedWith(weak))
+        }
+        ordered.take(enabled.size - MAX_ENABLED).forEach { dao.setMemoryEnabled(it.id, false, now) }
     }
 
     companion object {

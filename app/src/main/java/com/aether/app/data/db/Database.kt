@@ -161,6 +161,8 @@ data class MemoryEntity(
     @ColumnInfo(defaultValue = "''") val keywords: String = "",
     /** When true the memory enters the prompt only if one of its [keywords] comes up. Recall still finds it. */
     @ColumnInfo(defaultValue = "0") val triggerOnly: Boolean = false,
+    /** Where the pin came from: MANUAL, AUTO or LEGACY_UNKNOWN for rows from older versions. */
+    val pinSource: String = "LEGACY_UNKNOWN",
 )
 
 /** Folders exist on their own so an empty one survives until the user deletes it. */
@@ -833,8 +835,8 @@ interface AetherDao {
     @Query("UPDATE memories SET enabled = :enabled, updatedAt = :now WHERE id = :id")
     suspend fun setMemoryEnabled(id: String, enabled: Boolean, now: Long)
 
-    @Query("UPDATE memories SET pinned = :pinned, updatedAt = :now WHERE id = :id")
-    suspend fun setMemoryPinned(id: String, pinned: Boolean, now: Long)
+    @Query("UPDATE memories SET pinned = :pinned, pinSource = :pinSource, updatedAt = :now WHERE id = :id")
+    suspend fun setMemoryPinned(id: String, pinned: Boolean, pinSource: String, now: Long)
 
     @Query("UPDATE memories SET lastUsedAt = :now, useCount = useCount + 1 WHERE id IN (:ids)")
     suspend fun markMemoriesUsed(ids: List<String>, now: Long)
@@ -901,7 +903,7 @@ interface AetherDao {
         ChatAnswerVersionEntity::class,
         SavedAnswerEntity::class,
     ],
-    version = 29,
+    version = 30,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -912,6 +914,11 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE memories ADD COLUMN triggerOnly INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE memory_folders ADD COLUMN agentIds TEXT NOT NULL DEFAULT ''")
+            }
+        }
+        val MIGRATION_29_30 = object : androidx.room.migration.Migration(29, 30) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE memories ADD COLUMN pinSource TEXT NOT NULL DEFAULT 'LEGACY_UNKNOWN'")
             }
         }
         val MIGRATION_27_28 = object : androidx.room.migration.Migration(27, 28) {

@@ -991,6 +991,11 @@
     <string name="settings_memory_global">Global</string>
     <string name="settings_memory_project">Project</string>
     <string name="settings_memory_pin">Pin memory</string>
+    <string name="settings_memory_auto_pin">Auto-pin memories</string>
+    <string name="settings_memory_auto_pin_desc">Pin memories that reach the usage threshold automatically. Manual pins stay manual.</string>
+    <string name="memory_pin_manual">pinned manually</string>
+    <string name="memory_pin_auto">pinned automatically</string>
+    <string name="memory_pin_unknown">pin source unknown</string>
     <string name="settings_memory_count">%1$d active of %2$d saved</string>
     <string name="settings_memory_add_title">Add memory</string>
     <string name="settings_memory_edit_title">Edit memory</string>

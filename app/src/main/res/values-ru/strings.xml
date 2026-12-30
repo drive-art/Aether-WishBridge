@@ -842,6 +842,11 @@
     <string name="settings_memory_global">"Общее"</string>
     <string name="settings_memory_project">"Проект"</string>
     <string name="settings_memory_pin">"Закрепить запись"</string>
+    <string name="settings_memory_auto_pin">Автоматически закреплять записи</string>
+    <string name="settings_memory_auto_pin_desc">Закреплять записи, достигшие порога использования. Ручные закрепления остаются ручными.</string>
+    <string name="memory_pin_manual">закреплено вручную</string>
+    <string name="memory_pin_auto">закреплено автоматически</string>
+    <string name="memory_pin_unknown">источник закрепления неизвестен</string>
     <string name="settings_memory_count">"Активно %1$d из %2$d сохранённых"</string>
     <string name="settings_memory_add_title">"Добавить запись"</string>
     <string name="settings_memory_edit_title">"Изменить запись"</string>

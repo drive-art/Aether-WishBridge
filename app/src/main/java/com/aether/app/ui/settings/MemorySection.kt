@@ -103,6 +103,17 @@ internal fun MemoryOptionsSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(stringResource(R.string.settings_memory_auto_pin), style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.settings_memory_auto_pin_desc), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = settings.autoMemoryPinEnabled, onCheckedChange = { value -> work.launch { container.settings.setAutoMemoryPinEnabled(value) } })
+                }
                 Text(stringResource(R.string.memory_shared_explanation), modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (showManage) {
@@ -592,6 +603,11 @@ private fun MemoryRow(
             )
             Text(
                 listOfNotNull(
+                    when (memory.pinSource) {
+                        "MANUAL" -> stringResource(R.string.memory_pin_manual)
+                        "AUTO" -> stringResource(R.string.memory_pin_auto)
+                        else -> stringResource(R.string.memory_pin_unknown)
+                    },
                     if (memory.agentId == null) stringResource(sectionLabel(MemorySection.fromStored(memory.section))) else
                         stringResource(R.string.chat_agents_private_memory_label) + " · " + (agentName ?: memory.agentId.take(8)),
                     if (memory.isSummary) stringResource(R.string.memory_consolidated) + " · " + folderLabel else folderLabel,
