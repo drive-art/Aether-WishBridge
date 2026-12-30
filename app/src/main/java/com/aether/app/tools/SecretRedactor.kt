@@ -97,7 +97,7 @@ object SecretRedactor {
     private val PASSWORD = Regex(
         "(?m)(?<![A-Za-z0-9])([A-Za-z0-9_.\\-]{1,64})" +
             "([\"']?[^\\S\\r\\n]{0,8}[=:][^\\S\\r\\n]{0,8}[\"']?)" +
-            "([^\\s\"']{3,})",
+            "([^\\r\\n\"']{3,})",
     )
 
     /**
@@ -114,7 +114,7 @@ object SecretRedactor {
     )
 
     /** `pwd` is excluded on purpose: PWD= in env output is a directory. */
-    private val PASSWORD_WORDS = setOf("password", "passwd", "passphrase", "passcode")
+    private val PASSWORD_WORDS = setOf("password", "passwd", "passphrase", "passcode", "token")
 
     private fun segments(name: String) = name.lowercase().split('_', '-', '.')
 

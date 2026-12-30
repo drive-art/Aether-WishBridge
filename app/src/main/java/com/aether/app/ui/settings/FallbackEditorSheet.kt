@@ -187,7 +187,7 @@ fun FallbackEditorSheet(
                 }
             }
             if (editable) item {
-                val choice = com.aether.app.llm.localQuotaFallback(draft, availableLocalIds)
+                val choice = draft.localQuotaFallback(availableLocalIds)
                 val preferredName = providers.firstOrNull { it.id == draft.preferredLocalProviderId }?.name
                 Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {

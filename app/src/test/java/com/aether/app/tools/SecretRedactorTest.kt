@@ -198,4 +198,24 @@ class SecretRedactorTest {
         val once = SecretRedactor.redact(raw)
         assertEquals(once, SecretRedactor.redact(once))
     }
+
+    @Test
+    fun `short token is masked`() {
+        val out = SecretRedactor.redact("API_TOKEN=abc123")
+        assertFalse(out.contains("abc123"))
+        assertTrue(out.contains("[redacted]"))
+    }
+
+    @Test
+    fun `password with a space is masked`() {
+        val out = SecretRedactor.redact("password=my secret123")
+        assertFalse(out.contains("secret123"))
+        assertTrue(out.contains("[redacted]"))
+    }
+
+    @Test
+    fun `ordinary text is untouched`() {
+        val raw = "The quick brown fox jumps over the lazy dog.\nval timeout = 30\nhttps://example.com/a?b=1"
+        assertEquals(raw, SecretRedactor.redact(raw))
+    }
 }
