@@ -1397,4 +1397,5 @@
     <string name="advanced_mode_on">Advanced mode</string>
     <string name="advanced_mode_off">Simple mode</string>
     <string name="advanced_mode_hint">For experienced users. Please be careful</string>
+    <string name="settings_fallback_local_quota">Use the local model when the daily quota is exhausted and no other provider is available</string>
 </resources>

@@ -165,8 +165,8 @@ sealed interface StreamEvent {
     data class Done(val finishReason: String? = null) : StreamEvent
 }
 
-class ApiException(val code: Int, message: String, retryAfterSecondsHeader: Long? = null) :
-    IOException("HTTP $code: ${ServerContext.overflowMessage(message) ?: ProviderErrorText.missingModel(code, message, namesModel = true) ?: message}") {
+class ApiException(val code: Int, message: String, retryAfterSecondsHeader: Long? = null, resetAtMillis: Long? = null) :
+    IOException("HTTP $code: ${ServerContext.overflowMessage(message) ?: ProviderErrorText.missingModel(code, message, namesModel = true) ?: message}${resetAtMillis?.let { if (it > System.currentTimeMillis()) " Rate limit resets at epoch ms $it." else " Rate limit reset time (epoch ms $it) has already passed." } ?: ""}") {
     val retryAfterSeconds: Long? = retryAfterSecondsHeader ?: runCatching {
         providerRetryAfterSeconds(Json.parseToJsonElement(message))
     }.getOrNull()
@@ -263,7 +263,8 @@ object ProviderFactory {
                 response.use {
                     if (!it.isSuccessful) {
                         val errBody = try { it.body?.string()?.take(2000) } catch (_: Exception) { null }
-                        throw ApiException(it.code, errBody ?: it.message, retryAfterHeaderSeconds(it.header("Retry-After")))
+                        val resetAtMillis = it.header("X-RateLimit-Reset")?.trim()?.toLongOrNull()
+                        throw ApiException(it.code, errBody ?: it.message, retryAfterHeaderSeconds(it.header("Retry-After")), resetAtMillis)
                     }
                     val source = it.body!!.source()
                     // Debug console tap. Reads the same lines the parser just read, so it

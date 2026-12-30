@@ -81,7 +81,16 @@ fun FallbackEditorSheet(
     var error by remember { mutableStateOf<String?>(null) }
     val editable = chatMode == null || mode == FallbackMode.CUSTOM
     val shown = if (editable) draft else if (mode == FallbackMode.DEFAULT) defaultPolicy else FallbackPolicy()
-    fun update(policy: FallbackPolicy) { draftJson = FallbackPolicy.encode(policy); error = null }
+    fun update(policy: FallbackPolicy) {
+        val local = providers.firstOrNull { com.aether.app.local.LocalModelCatalog.isLocal(it.id) && it.enabled }
+        val target = local?.let { FallbackTarget(it.id, it.model) }
+        val targets = when {
+            target == null -> policy.targets
+            policy.allowLocalQuotaFallback -> if (target in policy.targets) policy.targets else policy.targets + target
+            else -> policy.targets.filterNot { it.providerId == local.id }
+        }
+        draftJson = FallbackPolicy.encode(policy.copy(targets = targets)); error = null
+    }
 
     if (managing) {
         ProviderManagerSheet(providers, browseProviderId, container.providers::apiKeys,
@@ -158,6 +167,13 @@ fun FallbackEditorSheet(
                     onValueChange = { update(draft.copy(enabled = it)) }), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.settings_fallback_automatic), Modifier.weight(1f))
                     Switch(checked = draft.enabled, onCheckedChange = null, enabled = !saving)
+                }
+            }
+            if (editable) item {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(draft.allowLocalQuotaFallback, enabled = !saving, role = Role.Switch,
+                    onValueChange = { update(draft.copy(allowLocalQuotaFallback = it)) }), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.settings_fallback_local_quota), Modifier.weight(1f))
+                    Switch(checked = draft.allowLocalQuotaFallback, onCheckedChange = null, enabled = !saving)
                 }
             }
             item { Text(stringResource(R.string.settings_fallback_order_note),

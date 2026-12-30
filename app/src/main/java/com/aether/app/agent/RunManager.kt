@@ -819,6 +819,7 @@ class RunManager(
                     end = RunFollowUps.End(sid, runId,
                         finishedNotification = completed && (!notifyOnFinish || goalPending || result?.ok == true),
                         recoverableInterruption = !completed && !cancelled && recoverableInterruption,
+                        quotaDaily = com.aether.app.llm.AetherFreeLimit.notice(live.value.error)?.kind == com.aether.app.llm.AetherFreeLimit.Kind.QUOTA_DAILY,
                         checkGoal = goalPending)
 
                 } finally { releaseKeepalive() }

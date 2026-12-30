@@ -14,6 +14,7 @@ data class FallbackPolicy(
     val targets: List<FallbackTarget> = emptyList(),
     val retries: Int = 3,
     val sameProviderOnly: Boolean = false,
+    val allowLocalQuotaFallback: Boolean = false,
 ) {
     fun valid(): Boolean = retries in 0..5 && targets.size <= MAX_TARGETS &&
         targets.distinct().size == targets.size && targets.all {
