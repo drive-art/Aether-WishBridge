@@ -66,7 +66,6 @@ class CloudRequestCounterTest {
         assertEquals(1, events.size)
         assertEquals("hi", (events.single() as StreamEvent.TextDelta).text)
     }
-}
 
 private class RecordingRecorder : LlmRequestRecorder {
     val calls = mutableListOf<Pair<String, String>>()
