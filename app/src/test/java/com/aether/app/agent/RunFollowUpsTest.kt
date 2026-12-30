@@ -194,4 +194,14 @@ class RunFollowUpsTest {
         followUps.stop("a")
         assertNull(followUps.advance("a", event.runId))
     }
+
+    @Test fun `daily quota pauses without spending auto continue attempts`() {
+        store.update("a") { it.copy(status = "paused", autoContinue = true, autoContinueAttempts = 2, autoContinueLimit = 3) }
+        val event = end().copy(quotaDaily = true)
+        assertNull(followUps.next(event))
+        val saved = store.flow("a").value
+        assertEquals("paused", saved.status)
+        assertFalse(saved.autoContinue)
+        assertEquals(2, saved.autoContinueAttempts)
+    }
 }

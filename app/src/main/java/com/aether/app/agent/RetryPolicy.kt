@@ -50,6 +50,13 @@ internal object RetryPolicy {
     private val FREE_RATE_DELAYS_MS = longArrayOf(2_000, 4_000, 8_000, 12_000, 15_000, 20_000)
     private const val MAX_FREE_RATE_DELAY_MS = 30_000L
 
+    private val DAILY_QUOTA_TEXT = Regex("free[- ]models[- ]per[- ]day|openrouter[- ]free[- ]tier[- ]daily|daily free quota", RegexOption.IGNORE_CASE)
+
+    /** True for the account-wide daily free quota: another model on the same provider cannot help. */
+    fun isDailyQuota(errorCode: String?, message: String?): Boolean =
+        errorCode?.lowercase() in setOf("free-models-per-day", "openrouter_free_tier_daily") ||
+            DAILY_QUOTA_TEXT.containsMatchIn(message ?: "")
+
     /** Waits at least as long as the gateway asked, capped so one reply cannot park the run. */
     fun freeRateDelayMs(attempt: Int, retryAfterSeconds: Long?): Long {
         val planned = FREE_RATE_DELAYS_MS[(attempt - 1).coerceIn(0, FREE_RATE_DELAYS_MS.lastIndex)]

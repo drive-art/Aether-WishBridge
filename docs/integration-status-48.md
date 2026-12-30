@@ -48,7 +48,7 @@
 | 37 | FileManager integration | ⚪ написано, не подключено | FileManager.kt:39 определение, использование NOT FOUND grep 2026-12-29 |
 | 38 | ContextEconomy integration | ⚪ написано, не подключено к агенту (лёгкий режим локальной модели AgentEngine.kt:413-414); к полному агенту не подключать — теряет AGENTS.md, pinnedInstructions, инструменты. oc.history подключён 2026-12-29. Проверено 2026-12-29 | ContextEconomy.kt; лёгкий режим AgentEngine.kt:413-414, oc.history подключён 2026-12-29 |
 | 39 | Live character (CPU/temp) | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | LiveCharacterSection.kt, LiveCharacterEngine.kt |
-| 40 | Provider limit fix | ✅ подключено и проверено | ProviderRepository.kt, FallbackPolicy |
+| 40 | Provider limit fix (daily quota 429) | ✅ подключено и проверено 2026-12-30 | ProviderRepository.kt, FallbackPolicy, FallbackProvider.kt:165, AetherFreeLimit.kt:7, RetryPolicy.kt:56, StreamRetrier.kt:285, RunFollowUps.kt:40 |
 | 41 | Localization (RU/EN/…) | ✅ подключено и проверено | strings.xml + 25 локалей в assets/learn/ |
 | 42 | Single «What needs to be done» field | ✅ подключено и проверено: проверено по скриншотам владельца 2026-12-27 | MessageComposer.kt, TaskControls.kt |
 | 43 | Character name | ✅ подключено и проверено | SettingsRepository.kt, SoulManager.kt |

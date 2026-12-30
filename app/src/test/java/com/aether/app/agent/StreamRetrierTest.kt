@@ -474,4 +474,18 @@ class StreamRetrierTest {
         assertEquals("HTTP 500 boom", StreamRetrier.describeStall("HTTP 500 boom"))
         assertTrue(com.aether.app.ui.chat.PausedReason.summary(main)!!.contains("never counts"))
     }
+
+    @Test fun `daily quota does not retry or continue`() = runBlocking {
+        var requests = 0
+        var recoverable: Boolean? = null
+        val result = StreamRetrier.run(
+            streamFor = { requests++; flowOf(StreamEvent.Failure("Daily limit reached", 429, "free-models-per-day", retryable = true)) },
+            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = { error("daily quota must not announce a retry") },
+            onTerminalFailure = { recoverable = it },
+        )
+        assertEquals("Daily limit reached", result)
+        assertEquals(1, requests)
+        assertEquals(false, recoverable)
+    }
 }

@@ -247,4 +247,30 @@ class FallbackProviderTest {
         events(router({ cfg, _, _ -> requested += cfg.id; if (cfg.id == a.id) listOf(quota) else listOf(StreamEvent.Done()) }))
         assertEquals(listOf("a", "b"), requested)
     }
+
+    @Test fun `quota never switches to another model of the same provider and stops when none other`() = runBlocking {
+        val daily = StreamEvent.Failure("Daily limit reached", 429, "free-models-per-day", false)
+        val requested = mutableListOf<String>()
+        val dailyPolicy = policy.copy(targets = listOf(
+            FallbackTarget(b.id, b.model),
+            FallbackTarget(a.id, "model-a2"),
+            FallbackTarget(c.id, c.model),
+        ), retries = 0)
+        val result = withContext(FallbackRun(a) { dailyPolicy }) {
+            events(router({ cfg, _, _ -> requested += cfg.id; if (cfg.id == a.id) listOf(daily) else listOf(StreamEvent.Done()) }))
+        }
+        assertEquals(listOf("a", "b"), requested)
+        assertTrue(result.none { it is StreamEvent.ProviderChanged && it.config.id == a.id })
+    }
+
+    @Test fun `quota with only same-provider targets stops without looping`() = runBlocking {
+        val daily = StreamEvent.Failure("Daily limit reached", 429, "free-models-per-day", false)
+        val requested = mutableListOf<String>()
+        val samePolicy = policy.copy(targets = listOf(FallbackTarget(a.id, "model-a2")), retries = 0)
+        val result = withContext(FallbackRun(a) { samePolicy }) {
+            events(router({ cfg, _, _ -> requested += cfg.id; listOf(daily) }))
+        }
+        assertEquals(listOf("a"), requested)
+        assertTrue(result.filterIsInstance<StreamEvent.Failure>().single().message.contains("different providerId"))
+    }
 }

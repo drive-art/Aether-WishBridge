@@ -11,6 +11,8 @@ internal class RunFollowUps(private val controls: TaskControlStore) {
         val recoverableInterruption: Boolean,
         /** The turn finished normally while this chat has a goal to check. */
         val checkGoal: Boolean = false,
+        /** A daily quota exhaustion: never auto-continue and never spend the retry counter. */
+        val quotaDaily: Boolean = false,
     )
 
     sealed interface Action {
@@ -35,6 +37,11 @@ internal class RunFollowUps(private val controls: TaskControlStore) {
         val run = runs[end.sessionId] ?: return null
         if (run.id != end.runId || run.handled) return null
         run.handled = true
+        if (end.quotaDaily) {
+            runs.remove(end.sessionId)
+            controls.update(end.sessionId) { it.copy(status = "paused", autoContinue = false) }
+            return null
+        }
         val saved = controls.flow(end.sessionId).value
         if (end.finishedNotification && saved.status == "idle") {
             saved.queue.firstOrNull()?.let { return Action.Send(it) }

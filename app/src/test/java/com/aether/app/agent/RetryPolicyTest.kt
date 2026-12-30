@@ -82,4 +82,10 @@ class RetryPolicyTest {
         assertTrue(d3 in 2800..5200)
         assertEquals(3, RetryPolicy.MAX_RETRIES)
     }
+
+    @Test fun `daily quota is never retryable`() {
+        assertTrue(RetryPolicy.isDailyQuota("free-models-per-day", null))
+        assertTrue(RetryPolicy.isDailyQuota(null, "OpenRouter free tier daily limit reached"))
+        assertFalse(RetryPolicy.isDailyQuota("insufficient_quota", "quota exhausted"))
+    }
 }

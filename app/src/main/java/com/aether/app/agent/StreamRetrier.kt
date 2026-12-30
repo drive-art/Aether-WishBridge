@@ -282,12 +282,14 @@ internal object StreamRetrier {
             }
 
             val freeRate = failureKind == com.aether.app.llm.AetherFreeLimit.RATE_CODE
-            val retryable = allowRetries && retryAllowed && failure != null &&
+            val quotaDaily = failureKind == com.aether.app.llm.AetherFreeLimit.QUOTA_DAILY_CODE ||
+                RetryPolicy.isDailyQuota(failureKind, failure)
+            val retryable = allowRetries && retryAllowed && failure != null && !quotaDaily &&
                 attempt < (if (freeRate) RetryPolicy.FREE_RATE_RETRIES else RetryPolicy.MAX_RETRIES) &&
                 !hasOutput() &&
                 RetryPolicy.isRetryable(cause, failure, failureCode)
             if (!retryable) {
-                if (failure != null) onTerminalFailure(allowRetries && retryAllowed && RetryPolicy.isRetryable(cause, failure, failureCode))
+                if (failure != null) onTerminalFailure(allowRetries && retryAllowed && !quotaDaily && RetryPolicy.isRetryable(cause, failure, failureCode))
                 return failure
             }
 

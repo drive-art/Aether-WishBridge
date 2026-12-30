@@ -19,6 +19,7 @@ internal enum class FallbackFailureKind { QUOTA, TRANSIENT, TERMINAL }
 
 internal fun fallbackFailureKind(failure: StreamEvent.Failure, cause: Throwable? = null): FallbackFailureKind {
     if (failure.code == 401 || failure.code == 403) return FallbackFailureKind.TERMINAL
+    if (AetherFreeLimit.isDailyQuota(failure.errorCode, failure.message)) return FallbackFailureKind.QUOTA
     val quotaCodes = setOf(AetherFreeLimit.QUOTA_CODE, "insufficient_quota", "quota_exceeded", "credit_balance_too_low",
         "subscription_sharing_usage_limit_exceeded", "usage_limit_reached", "billing_hard_limit_reached")
     val quotaText = Regex("insufficient[_ ]quota|quota (?:is )?(?:exceeded|exhausted)|exceeded.{0,30}quota|" +
@@ -160,6 +161,8 @@ class FallbackProvider(
             var next: ProviderConfig? = null
             for (target in policy.targets.drop(currentIndex + 1)) {
                 if (target in tried) continue
+                // A daily account quota is shared by every model on that provider.
+                if (kind == FallbackFailureKind.QUOTA && target.providerId == current.id) continue
                 val livePolicy = consent.policy()?.takeIf { it.enabled && it.valid() } ?: break
                 if (target !in livePolicy.targets) continue
                 val candidate = resolve(target) ?: continue
@@ -171,7 +174,10 @@ class FallbackProvider(
             val livePolicy = consent.policy()?.takeIf { it.enabled && it.valid() }
             if (next == null || livePolicy == null || FallbackTarget(next.id, next.model) !in livePolicy.targets ||
                 !allowed(next, livePolicy)) {
-                emit(failed.copy(message = "${current.name}: ${failed.message}\nNo allowed fallback model could continue. Review Fallbacks in the model picker.", retryable = false))
+                val stop = if (kind == FallbackFailureKind.QUOTA)
+                    "No fallback provider with a different providerId is configured. Stopping instead of retrying the same provider on a daily quota."
+                else "No allowed fallback model could continue. Review Fallbacks in the model picker."
+                emit(failed.copy(message = "${current.name}: ${failed.message}\n$stop", retryable = false))
                 return@flow
             }
             current = next

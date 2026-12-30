@@ -119,4 +119,31 @@ class AetherFreeLimitTest {
         assertNull(providerRetryAfterSeconds(Json.parseToJsonElement("""{"error":{"metadata":{"retry_after_seconds":-1}}}""")))
         assertNull(AetherFreeLimit.notice("A different provider has insufficient quota"))
     }
+
+    @Test fun `free-models-per-day is a daily quota with no retry and a reset time`() {
+        val failure = AetherFreeLimit.normalize(StreamEvent.Failure("Daily limit reached", 429, "free-models-per-day", retryAfterSeconds = 90))
+        assertEquals(AetherFreeLimit.Kind.QUOTA_DAILY, AetherFreeLimit.notice(failure.message)?.kind)
+        assertEquals("free-models-per-day", failure.errorCode)
+        assertFalse(failure.retryable!!)
+        assertTrue(failure.message.contains("Daily free quota limit has been exhausted."))
+        assertTrue(failure.message.contains("resets in 90 seconds"))
+    }
+
+    @Test fun `openrouter free tier daily code is also a daily quota`() {
+        val failure = AetherFreeLimit.normalize(StreamEvent.Failure("quota", 429, "openrouter_free_tier_daily"))
+        assertEquals(AetherFreeLimit.Kind.QUOTA_DAILY, AetherFreeLimit.notice(failure.message)?.kind)
+        assertFalse(failure.retryable!!)
+    }
+
+    @Test fun `x-ratelimit-reset is read and missing header stays null`() {
+        val now = System.currentTimeMillis() / 1_000
+        val reset = AetherFreeLimit.resetSecondsFromHeaders(mapOf("X-RateLimit-Reset" to (now + 3_600).toString()))
+        assertTrue(reset!! in 3_500..3_600)
+        assertNull(AetherFreeLimit.resetSecondsFromHeaders(mapOf("Retry-After" to "5")))
+        assertNull(AetherFreeLimit.resetSecondsFromHeaders(emptyMap()))
+    }
+
+    @Test fun `daily quota suppresses recovery like hourly quota`() {
+        assertTrue(AetherFreeLimit.suppressRecovery(AetherFreeLimit.message(AetherFreeLimit.Notice(AetherFreeLimit.Kind.QUOTA_DAILY, 30))))
+    }
 }
