@@ -20,3 +20,38 @@ app/src/main/java/com/aether/app/agent/ContextEconomy.kt:22:class ContextEconomy
 ContextEconomy.kt первые 60 строк: класс ContextEconomy(settings, providerRepository, memoryRepository), buildContext(TaskType, messages, maxContextTokens, availableTools, sessionId). Подключение: AetherApp.kt:103 lazy-экземпляр; AgentEngine.kt:270 параметр nullable по умолчанию null (не передаётся извне); AgentEngine.kt:415 вызов buildContext только в ветке !agentContextEnabled && localChat && contextEconomy != null (LOCAL_FIRST, локальная модель). Для онлайн-чата и агента контекст не сжимается — точка подключения отсутствует.
 Сбои: нет (все вызовы успешны).
 Конец: 2026-12-30 02:01:19
+
+
+## 2026-12-31 02:00 - Ночь 2 аудит 37 FileManager и 17 триггеры
+Задание: пункты 37 FileManager и 17 триггеры фоновых задач, оба написано не подключено. Код не менять. Бюджет 6 вызовов.
+Начало: 2026-12-31 02:00
+
+Результат grep FileManager по app/src/main/java (дословно):
+app/src/main/java/com/aether/app/AetherApp.kt:101:    val fileManager by lazy { com.aether.app.data.FileManager(appContext, this) }
+app/src/main/java/com/aether/app/data/FileManager.kt:39:class FileManager(
+
+Результат grep fileManager (использования, кроме объявления) по app/src/main/java (дословно):
+(пусто - FileManager создан, но нигде не вызывается)
+
+Результат grep BackgroundTrigger по app/src/main/java (дословно):
+app/src/main/java/com/aether/app/automation/BackgroundTaskQueue.kt:9:import com.aether.app.data.BackgroundTrigger
+app/src/main/java/com/aether/app/automation/BackgroundTaskQueue.kt:173:            timeTrigger = triggers.contains(BackgroundTrigger.TIME),
+app/src/main/java/com/aether/app/automation/BackgroundTaskQueue.kt:196:        triggers: Set<BackgroundTrigger>,
+app/src/main/java/com/aether/app/automation/BackgroundTaskQueue.kt:207:            triggers.contains(BackgroundTrigger.CHARGING) && triggers.contains(BackgroundTrigger.WIFI_UNMETERED) ->
+app/src/main/java/com/aether/app/automation/BackgroundTaskQueue.kt:209:            triggers.contains(BackgroundTrigger.CHARGING) -> isCharging()
+app/src/main/java/com/aether/app/automation/BackgroundTaskQueue.kt:210:            triggers.contains(BackgroundTrigger.WIFI_UNMETERED) -> isOnUnmeteredWifi()
+app/src/main/java/com/aether/app/automation/BackgroundTaskQueue.kt:211:            triggers.contains(BackgroundTrigger.TIME) -> isTimeWindow()
+app/src/main/java/com/aether/app/data/SettingsRepository.kt:43:enum class BackgroundTrigger { TIME, CHARGING, WIFI_UNMETERED }
+app/src/main/java/com/aether/app/data/SettingsRepository.kt:88:    val backgroundTriggers: Set<BackgroundTrigger> = setOf(BackgroundTrigger.CHARGING, BackgroundTrigger.WIFI_UNMETERED),
+app/src/main/java/com/aether/app/data/SettingsRepository.kt:775:            backgroundTriggers = prefs[Keys.BACKGROUND_TRIGGERS] toSet mapNotNull BackgroundTrigger.valueOf getOrNull toSet ?: setOf(BackgroundTrigger.CHARGING, BackgroundTrigger.WIFI_UNMETERED),
+app/src/main/java/com/aether/app/data/SettingsRepository.kt:1805:    suspend fun setBackgroundTriggers(triggers: Set<BackgroundTrigger>) {
+
+Настройка батареи для 17 (дословно из BackgroundTaskQueue.kt):
+- batteryOk = getBatteryLevel() >= settings.backgroundBatteryThreshold (строка 168)
+- unrestricted = isBatteryUnrestricted() (строка 170)
+- evaluateOverall: if (!batteryOk || !tempOk) return false; if (!unrestricted) return false  Battery optimization will kill us
+- battery threshold настраивается через settings.backgroundBatteryThreshold
+
+Вывод: 37 FileManager - создан лениво в AetherApp.kt:101, нигде не вызывается (grep fileManager пустой) - не подключён. 17 триггеры - BackgroundTrigger enum и SettingsRepository wired (по умолчанию CHARGING + WIFI_UNMETERED), BackgroundTaskQueue использует их; батарея проверяется через batteryOk/unrestricted; не подключено означает отсутствие wiring в UI/вызове enqueue с триггерами - grep показал только внутреннее использование в очереди.
+Сбои: нет (все вызовы успешны, путь корректен).
+Конец: 2026-12-31 02:01
