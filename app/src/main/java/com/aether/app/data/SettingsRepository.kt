@@ -154,7 +154,7 @@ data class AppSettings(
     /** Sent when a paused or interrupted task resumes. Blank uses the built-in prompt; a chat can override it. */
     val resumePrompt: String = "",
     val maxOutputTokens: Int = DEFAULT_MAX_OUTPUT,
-    /** Tool-call iterations per run. 0 = unlimited. */
+    /** Model rounds per task. Zero means the safe default, never unlimited. */
     val maxIterations: Int = DEFAULT_MAX_ITERATIONS,
     /** Hold a wakelock while a run is active so runs survive screen-off. */
     val runInBackground: Boolean = true,
@@ -352,7 +352,8 @@ data class AppSettings(
     companion object {
         const val DEFAULT_MAX_CONTEXT = 1_000_000
         const val DEFAULT_MAX_OUTPUT = 32_768
-        const val DEFAULT_MAX_ITERATIONS = 0 // unlimited
+        const val MAX_MODEL_ROUNDS = 30
+        const val DEFAULT_MAX_ITERATIONS = MAX_MODEL_ROUNDS
         const val VOICE_ENGINE_INBUILT = "inbuilt"
         const val VOICE_ENGINE_GROQ = "groq"
         const val GROQ_MODEL_WHISPER_V3 = "whisper-large-v3"
@@ -654,7 +655,10 @@ class SettingsRepository(private val context: Context) {
             autoCompactTokens = prefs[Keys.AUTO_COMPACT] ?: 0,
             resumePrompt = prefs[Keys.RESUME_PROMPT].orEmpty(),
             maxOutputTokens = prefs[Keys.MAX_OUTPUT] ?: AppSettings.DEFAULT_MAX_OUTPUT,
-            maxIterations = prefs[Keys.MAX_ITERATIONS] ?: AppSettings.DEFAULT_MAX_ITERATIONS,
+            maxIterations = (prefs[Keys.MAX_ITERATIONS]
+                ?: AppSettings.DEFAULT_MAX_ITERATIONS)
+            .let { if (it <= 0) AppSettings.DEFAULT_MAX_ITERATIONS
+                   else it.coerceAtMost(AppSettings.MAX_MODEL_ROUNDS) },
             runInBackground = prefs[Keys.RUN_IN_BACKGROUND] ?: true,
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
             keepAlive = prefs[Keys.KEEP_ALIVE] ?: true,
@@ -1439,7 +1443,9 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setMaxIterations(iterations: Int) {
-        context.settingsStore.edit { it[Keys.MAX_ITERATIONS] = iterations }
+        val safe = if (iterations <= 0) AppSettings.DEFAULT_MAX_ITERATIONS
+            else iterations.coerceAtMost(AppSettings.MAX_MODEL_ROUNDS)
+        context.settingsStore.edit { it[Keys.MAX_ITERATIONS] = safe }
     }
 
     suspend fun setRunInBackground(enabled: Boolean) {

@@ -178,8 +178,7 @@ internal fun AgentBehaviorSection(
             SettingsAnchor(R.string.settings_anchor_tool_iterations) {
                 BehaviorValueRow(
                     title = stringResource(R.string.settings_anchor_tool_iterations),
-                    value = if (settings.maxIterations <= 0) stringResource(R.string.settings_agent_unlimited)
-                    else stringResource(R.string.settings_agent_rounds_value, settings.maxIterations),
+                    value = stringResource(R.string.settings_agent_rounds_value, settings.maxIterations),
                     description = stringResource(R.string.settings_agent_tool_rounds_subtitle),
                     onClick = { pickerName = BehaviorPicker.ITERATIONS.name },
                 )
@@ -371,13 +370,12 @@ internal fun AgentBehaviorSection(
             BehaviorPicker.ITERATIONS -> {
                 title = stringResource(R.string.settings_anchor_tool_iterations)
                 description = stringResource(R.string.settings_agent_tool_rounds_detail)
-                selected = settings.maxIterations.coerceAtLeast(0).toString()
-                choices = (listOf(0, 25, 100, 250) + settings.maxIterations.coerceAtLeast(0))
+                selected = settings.maxIterations.coerceIn(1, AppSettings.MAX_MODEL_ROUNDS).toString()
+                choices = (listOf(10, 20, 30) + settings.maxIterations.coerceIn(1, AppSettings.MAX_MODEL_ROUNDS))
                     .distinct().sorted().map {
                         BehaviorChoice(
                             it.toString(),
-                            if (it == 0) stringResource(R.string.settings_agent_unlimited)
-                            else stringResource(R.string.settings_agent_rounds_value, it),
+                            stringResource(R.string.settings_agent_rounds_value, it),
                             "",
                         )
                     }
