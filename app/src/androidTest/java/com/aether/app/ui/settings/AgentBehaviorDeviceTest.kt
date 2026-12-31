@@ -68,7 +68,7 @@ class AgentBehaviorDeviceTest {
 
     @Test
     fun choicesApplyCancelPreservesValuesAndRowsAreAccessible() {
-        val state = mutableStateOf(AppSettings(maxContextTokens = 200_000, maxIterations = 75))
+        val state = mutableStateOf(AppSettings(maxContextTokens = 200_000, maxIterations = 25))
         var instructionsOpened = false
         // Auto-approve the device-owner check only in this test; production prompts.
         launch(state, dark = true, fontScale = 1f, fullAccessApproval = { it() }) { instructionsOpened = true }.use {
@@ -92,9 +92,9 @@ class AgentBehaviorDeviceTest {
             click("400K tokens")
             awaitCondition { state.value.maxContextTokens == 400_000 }
             click("Tool-call iteration limit")
-            awaitNode("75 rounds")
-            click("25 rounds")
-            awaitCondition { state.value.maxIterations == 25 }
+            awaitNode("30 rounds")
+            click("20 rounds")
+            awaitCondition { state.value.maxIterations == 20 }
             click("Project instructions (AGENTS.md)")
             awaitCondition { instructionsOpened }
         }
@@ -137,8 +137,8 @@ class AgentBehaviorDeviceTest {
             awaitNode("Default permission mode")
             screenshot("agent-behavior-large-text.png")
             click("Tool-call iteration limit")
-            click("100 rounds")
-            awaitCondition { state.value.maxIterations == 100 }
+            click("30 rounds")
+            awaitCondition { state.value.maxIterations == 30 }
             click("Default permission mode")
             click("Confirm everything")
             awaitCondition { state.value.permissionMode == PermissionMode.CONFIRM_ALL }

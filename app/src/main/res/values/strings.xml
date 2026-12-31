@@ -289,7 +289,7 @@
     <string name="settings_agent_instructions_subtitle">View or edit the rules for your current workspace.</string>
     <string name="settings_agent_permission_subtitle">Choose when the agent asks for approval. Package installs always ask; remembered approvals skip repeat prompts.</string>
     <string name="settings_agent_context_cap_detail">A larger Code context keeps more history but uses more tokens. The model limit still applies. Chat uses up to 250K tokens.</string>
-    <string name="settings_agent_tool_rounds_detail">A round can include several tool calls. Unlimited keeps going until the task finishes or you stop it.</string>
+    <string name="settings_agent_tool_rounds_detail">A round can include several tool calls. A run is limited to a maximum of 30 rounds.</string>
     <string name="settings_caveman_native_pack">Native skill pack</string>
     <string name="settings_caveman_native_pack_desc">Shorter replies and five focused coding skills. Uses your existing model, with no extra API key, terminal or proxy.</string>
     <string name="settings_caveman_install">Install Caveman</string>

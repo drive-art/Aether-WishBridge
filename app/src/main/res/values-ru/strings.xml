@@ -257,7 +257,7 @@
     <string name="settings_agent_instructions_subtitle">"Просмотр и изменение правил текущей рабочей области."</string>
     <string name="settings_agent_permission_subtitle">"Выберите, когда агент запрашивает подтверждение. Установка пакетов всегда требует подтверждения; сохранённые разрешения избавляют от повторных запросов."</string>
     <string name="settings_agent_context_cap_detail">Больший контекст Код сохраняет больше истории, но расходует больше токенов. Ограничение модели сохраняется. Чат использует до 250 тысяч токенов.</string>
-    <string name="settings_agent_tool_rounds_detail">"Один цикл может включать несколько вызовов инструментов. Без ограничения агент работает до завершения задачи или вашей остановки."</string>
+    <string name="settings_agent_tool_rounds_detail">"Один цикл может включать несколько вызовов инструментов. Максимальное количество циклов за один запуск — 30."</string>
     <string name="settings_caveman_native_pack">"Встроенный набор навыков"</string>
     <string name="settings_caveman_native_pack_desc">"Краткие ответы и пять специальных навыков программирования. Использует вашу текущую модель без дополнительного ключа API, терминала или прокси."</string>
     <string name="settings_caveman_install">"Установить Caveman"</string>
