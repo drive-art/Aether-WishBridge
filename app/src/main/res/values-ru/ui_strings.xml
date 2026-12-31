@@ -1851,4 +1851,7 @@
     <string name="lms_field_prompt_threads">"Скорость чтения"</string>
     <string name="lms_field_prompt_threads_help">"Ядра CPU при чтении вашего сообщения."</string>
     <string name="lms_unit_cores">"ядер"</string>
+    <string name="dangerous_channel_name">"Подтверждение опасных действий"</string>
+    <string name="dangerous_channel_description">"Подтверждение опасных действий перед выполнением"</string>
+    <string name="dangerous_reason_shell">"Выполнить команду оболочки на устройстве"</string>
 </resources>

@@ -1841,4 +1841,7 @@
     <string name="lms_field_prompt_threads">Reading speed</string>
     <string name="lms_field_prompt_threads_help">CPU cores used while reading your message.</string>
     <string name="lms_unit_cores">cores</string>
+    <string name="dangerous_channel_name">"Dangerous action confirmation"</string>
+    <string name="dangerous_channel_description">"Confirm dangerous tool actions before execution"</string>
+    <string name="dangerous_reason_shell">"Run shell command on device"</string>
 </resources>

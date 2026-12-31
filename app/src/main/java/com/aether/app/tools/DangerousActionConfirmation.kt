@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.aether.app.AppContainer
+import com.aether.app.R
 import com.aether.app.data.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,10 +53,10 @@ class DangerousActionConfirmation(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Dangerous Action Confirmation",
+                context.getString(R.string.dangerous_channel_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Confirm dangerous tool actions before execution"
+                description = context.getString(R.string.dangerous_channel_description)
                 enableVibration(true)
                 setShowBadge(true)
             }
@@ -142,19 +143,19 @@ class DangerousActionConfirmation(
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("⚠️ Dangerous Action Requires Confirmation")
-            .setContentText("${request.toolName}: ${request.reason}")
+            .setContentTitle(context.getString(R.string.ui_approval_needed))
+            .setContentText(request.toolArgs.take(120))
             .setStyle(NotificationCompat.BigTextStyle().bigText(
-                "Tool: ${request.toolName}\nArgs: ${request.toolArgs.take(200)}\nReason: ${request.reason}"
+                "${request.toolName}\n${request.toolArgs.take(200)}\n${if (request.reason == "Run shell command on device") context.getString(R.string.dangerous_reason_shell) else request.reason}"
             ))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
             .addAction(NotificationCompat.Action.Builder(
-                android.R.drawable.ic_menu_save, "Approve", approvePending
+                android.R.drawable.ic_menu_save, context.getString(R.string.ui_approve), approvePending
             ).build())
             .addAction(NotificationCompat.Action.Builder(
-                android.R.drawable.ic_delete, "Deny", denyPending
+                android.R.drawable.ic_delete, context.getString(R.string.ui_deny), denyPending
             ).build())
             .build()
 
