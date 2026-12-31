@@ -304,11 +304,13 @@ class AutomationManager(private val c: AppContainer) {
                     saveRun(requireNotNull(run).copy(checking = true))
                 }
                 status(AutomationStatus.RUNNING, "Verifying result · attempt ${active.attempt} of $attempts")
-                val check = c.deviceAccess.traceTool(task.projectId, session) { com.aether.app.tools.ShellTool(c.linuxEnv, c.shellRouter, c.dangerousActionConfirmation).execute(
+                val check = c.runManager.tryWithWorkspaceExecutionLock(fs) {
+    c.deviceAccess.traceTool(task.projectId, session) { com.aether.app.tools.ShellTool(c.linuxEnv, c.shellRouter, c.dangerousActionConfirmation).execute(
                     kotlinx.serialization.json.buildJsonObject {
                         put("command", kotlinx.serialization.json.JsonPrimitive(task.checkCommand))
                         put("timeout_seconds", kotlinx.serialization.json.JsonPrimitive(600))
                     }, com.aether.app.tools.ToolContext(fs, sessionId = session)) }
+} ?: return@withLock waiting("Waiting for workspace to finish")
                 c.sessions.addMessage(session, com.aether.app.core.ChatMessage(role = Role.USER,
                     text = "Automation success check: ${task.checkCommand}\n${check.output}"))
                 if (check.ok) {

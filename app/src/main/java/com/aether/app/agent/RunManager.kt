@@ -893,6 +893,18 @@ class RunManager(
     }
 
     private val workspaceExecutionLock = WorkspaceExecutionLock()
+    internal suspend fun <T> tryWithWorkspaceExecutionLock(
+        workspace: com.aether.app.workspace.WorkspaceFs,
+        block: suspend () -> T
+    ): T? {
+        val handle = workspaceExecutionLock.tryLock(workspace.workspacePaths())
+            ?: return null
+        return try {
+            block()
+        } finally {
+            workspaceExecutionLock.release(handle)
+        }
+    }
 
     private val compactionSnapshots = java.util.concurrent.ConcurrentHashMap<String, SessionRepository.CompactionSnapshot>()
 

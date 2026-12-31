@@ -16,6 +16,19 @@ class WorkspaceExecutionLockTest {
     private val workspaceB = "/workspace/b"
 
     @Test
+    fun `tryLock refuses busy workspace without disturbing owner`() {
+        val lock = WorkspaceExecutionLock()
+        val owner = lock.tryLock(listOf(workspaceA))
+        assertTrue(owner != null)
+        val contender = lock.tryLock(listOf(workspaceA))
+        assertTrue(contender == null)
+        lock.release(requireNotNull(owner))
+        val next = lock.tryLock(listOf(workspaceA))
+        assertTrue(next != null)
+        next?.let(lock::release)
+    }
+
+    @Test
     fun `second run waits for first to release and then runs`() = runBlocking {
         val lock = WorkspaceExecutionLock()
         val events = CopyOnWriteArrayList<String>()
