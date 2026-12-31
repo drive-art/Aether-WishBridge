@@ -60,5 +60,6 @@
 
 | 49 | CI signing with persistent key | ✅ подключено и проверено: секрет DEBUG_KEYSTORE_BASE64, лог run 52259548932 sha256 3147f2b4, 2636 байт | 0.2-build-ci.yml:29-36 |
 | 50 | Bulgarian localization complete | 🟡 подключено, не проверено: values-bg 36 файлов, missing 0, check 0, живой прогон русизмов впереди | values-bg, i18n-translate.yml |
+| 51 | Developer section and night idea queue | ⚪ запланировано: 7 нажатий по номеру сборки; идеи из блокнота копятся в очередь; ночной режим обрабатывает по очереди; отдельный переключатель продолжения после очереди: скорость, узкие места, безопасность | Settings, AutomationManager, notebook queue |
 
-**Итог:** ✅13 🟡9 ⚪21 🔴4 ⚫3 = 50
+**Итог:** ✅13 🟡9 ⚪22 🔴4 ⚫3 = 51
