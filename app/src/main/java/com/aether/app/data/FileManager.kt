@@ -154,11 +154,11 @@ class FileManager(
     /** Copy URI content to local file. */
     private suspend fun copyUriToFile(uri: Uri, dest: File) {
         withContext(Dispatchers.IO) {
-            val input = context.contentResolver.openInputStream(uri) ?: return@withContext
-            val output = FileOutputStream(dest)
-            input.copyTo(output)
-            input.close()
-            output.close()
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(dest).use { output ->
+                    input.copyTo(output)
+                }
+            }
         }
     }
 

@@ -203,14 +203,10 @@ internal class BackgroundTaskQueue(
 
         if (triggers.isEmpty()) return false
 
-        return when {
-            triggers.contains(BackgroundTrigger.CHARGING) && triggers.contains(BackgroundTrigger.WIFI_UNMETERED) ->
-                isCharging() && isOnUnmeteredWifi()
-            triggers.contains(BackgroundTrigger.CHARGING) -> isCharging()
-            triggers.contains(BackgroundTrigger.WIFI_UNMETERED) -> isOnUnmeteredWifi()
-            triggers.contains(BackgroundTrigger.TIME) -> isTimeWindow()
-            else -> false
-        }
+        val chargingOk = BackgroundTrigger.CHARGING !in triggers || isCharging()
+        val wifiOk = BackgroundTrigger.WIFI_UNMETERED !in triggers || isOnUnmeteredWifi()
+        val timeOk = BackgroundTrigger.TIME !in triggers || isTimeWindow()
+        return chargingOk && wifiOk && timeOk
     }
 
     private fun isCharging(): Boolean {
@@ -226,7 +222,7 @@ internal class BackgroundTaskQueue(
         val network = connectivity.activeNetwork ?: return false
         val caps = connectivity.getNetworkCapabilities(network) ?: return false
         return caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) &&
-            !caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_TEMPORARILY_NOT_METERED)
+            caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
 
     private fun isTimeWindow(): Boolean {
