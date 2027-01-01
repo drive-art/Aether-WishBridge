@@ -111,7 +111,7 @@ class TaskPaused(val reasonText: String) : RuntimeException(reasonText)
 object EngineerTaskBudget {
     fun parse(text: String): Int? {
         if (!text.contains("ЗАДАНИЕ ИНЖЕНЕРУ")) return null
-        val n = Regex("(?m)^Бюджет\s+(\d+)\s+вызовов\b").find(text)?.groupValues?.get(1)?.toLongOrNull()
+        val n = Regex("(?m)^Бюджет[ ]+([0-9]+)[ ]+вызовов").find(text)?.groupValues?.get(1)?.toLongOrNull()
         return (n ?: 30L).coerceIn(1L, 30L).toInt()
     }
 }
