@@ -59,6 +59,8 @@ data class TaskRecord(
     val usedTokens: Long = 0,
     val usedCost: Double = 0.0,
     val elapsedMs: Long = 0,
+    val engineerToolCallsLimit: Int? = null,
+    val engineerToolCallsUsed: Int = 0,
     val autoContinue: Boolean = false,
     val autoContinueLimit: Int = 3,
     val autoContinueAttempts: Int = 0,
@@ -106,24 +108,33 @@ class TaskControlStore(private val directory: File) {
 class TaskPaused(val reasonText: String) : RuntimeException(reasonText)
 
 /** Shared by the parent, compaction, and every subagent through coroutine context. */
+object EngineerTaskBudget {
+    fun parse(text: String): Int? {
+        if (!text.contains("ЗАДАНИЕ ИНЖЕНЕРУ")) return null
+        val n = Regex("(?m)^Бюджет\s+(\d+)\s+вызовов\b").find(text)?.groupValues?.get(1)?.toLongOrNull()
+        return (n ?: 30L).coerceIn(1L, 30L).toInt()
+    }
+}
+
 class TaskBudget(
     private val limits: TaskLimits,
     private var tokens: Long,
     private var cost: Double,
     private val priorMs: Long,
-    private val toolCallsLimit: Int = 0,
+    private val toolCallsLimit: Int? = null,
+    initialToolCallsUsed: Int = 0,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<TaskBudget>
-    private val toolCallsUsed = java.util.concurrent.atomic.AtomicInteger(0)
+    private val toolCallsUsed = java.util.concurrent.atomic.AtomicInteger(initialToolCallsUsed.coerceAtLeast(0))
     private val started = clock()
     /** Atomically reserves shared tool-call slots; returns how many were granted. */
     fun reserveToolCalls(requested: Int): Int {
         require(requested >= 0)
-        if (toolCallsLimit <= 0) return requested
+        val limit = toolCallsLimit ?: return requested
         while (true) {
             val current = toolCallsUsed.get()
-            val allowed = minOf(requested, (toolCallsLimit - current).coerceAtLeast(0))
+            val allowed = minOf(requested, (limit - current).coerceAtLeast(0))
             if (allowed == 0) return 0
             if (toolCallsUsed.compareAndSet(current, current + allowed)) return allowed
         }

@@ -167,6 +167,13 @@ class TaskControlTest {
         assertEquals(0, budget.reserveToolCalls(1))
         assertEquals(5, TaskBudget(TaskLimits(), 0, 0.0, 0).reserveToolCalls(5))
     }
+    @Test fun `engineer budget parsed from task text`() {
+        assertNull(EngineerTaskBudget.parse("Бюджет 6 вызовов жёстко."))
+        assertEquals(30, EngineerTaskBudget.parse("ЗАДАНИЕ ИНЖЕНЕРУ"))
+        assertEquals(6, EngineerTaskBudget.parse("ЗАДАНИЕ ИНЖЕНЕРУ\nБюджет 6 вызовов жёстко. Считай каждый инструмент:"))
+        assertEquals(30, EngineerTaskBudget.parse("ЗАДАНИЕ ИНЖЕНЕРУ\nБюджет 45 вызовов жёстко."))
+        assertEquals(30, EngineerTaskBudget.parse("ЗАДАНИЕ ИНЖЕНЕРУ\nМой бюджет составляет 6 вызовов."))
+    }
     @Test fun `invalid limits rejected`() {
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(cost = Double.NaN) }
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(tokens = -1) }
