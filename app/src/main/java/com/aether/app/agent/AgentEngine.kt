@@ -1195,7 +1195,7 @@ class AgentEngine(
         var ordinaryIndex = 0
         while (ordinaryIndex < calls.size) {
             val first = calls[ordinaryIndex]
-            if (first.name == "task") {
+            if (first.name == "task" && !engineerMode) {
                 val subagentCalls = mutableListOf<ToolCallData>()
                 while (ordinaryIndex < calls.size && calls[ordinaryIndex].name == "task") {
                     subagentCalls += calls[ordinaryIndex++]
@@ -1233,7 +1233,7 @@ class AgentEngine(
                     }
                     return
                 }
-            } else if (parallelSafeReadOnly(first, roundRegistry)) {
+            } else if (parallelSafeReadOnly(first, roundRegistry) && !engineerMode) {
                 val group = mutableListOf<ToolCallData>()
                 while (ordinaryIndex < calls.size && calls[ordinaryIndex].name != "task" && parallelSafeReadOnly(calls[ordinaryIndex], roundRegistry)) {
                     group += calls[ordinaryIndex++]
@@ -1262,11 +1262,18 @@ class AgentEngine(
             } else {
                 ordinaryIndex++
                 emit(AgentEvent.ToolStarted(first))
-                results[first.id] = executeWithFailureGuard(
-                    first, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
-                    sessionId, turnId, mode, requestOptions, config, apiKey,
-                    roundRegistry, resolveSubagentModel, emit,
-                )
+                val backgroundTask = first.name == "task" && runCatching {
+                    json.parseToJsonElement(first.argumentsJson).jsonObject["background"]?.jsonPrimitive?.booleanOrNull == true
+                }.getOrDefault(false)
+                results[first.id] = if (engineerMode && backgroundTask) {
+                    ToolResult(false, "Background subagents are disabled in engineer mode; use a foreground task.")
+                } else {
+                    executeWithFailureGuard(
+                        first, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
+                        sessionId, turnId, mode, requestOptions, config, apiKey,
+                        roundRegistry, resolveSubagentModel, emit,
+                    )
+                }
                 publishResults()
                 if (engineerMode && results[first.id]?.ok == false) {
                     calls.drop(ordinaryIndex).forEach {
