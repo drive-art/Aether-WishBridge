@@ -64,4 +64,4 @@ jobs:
         with:
           name: aether-debug-apk-0.4-build
           path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 7

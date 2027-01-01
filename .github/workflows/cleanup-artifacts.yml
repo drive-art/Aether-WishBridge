@@ -1,0 +1,49 @@
+name: Cleanup artifacts
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete artifacts older than 7 days, keep newest 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          from datetime import datetime, timedelta, timezone
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          def api(method, url):
+              req = urllib.request.Request(url, method=method, headers={
+                  "Authorization": "Bearer " + token,
+                  "Accept": "application/vnd.github+json"})
+              with urllib.request.urlopen(req) as r:
+                  body = r.read()
+                  return json.loads(body) if body else None
+          items = []
+          page = 1
+          while True:
+              data = api("GET", f"https://api.github.com/repos/{repo}/actions/artifacts?per_page=100&page={page}")
+              items += data["artifacts"]
+              if len(items) >= data["total_count"]:
+                  break
+              page += 1
+          items.sort(key=lambda a: a["created_at"], reverse=True)
+          cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+          deleted = 0
+          for a in items[5:]:
+              created = datetime.fromisoformat(a["created_at"].replace("Z", "+00:00"))
+              if created < cutoff and not a["expired"]:
+                  api("DELETE", f"https://api.github.com/repos/{repo}/actions/artifacts/{a['id']}")
+                  deleted += 1
+                  print("deleted", a["id"], a["name"], a["created_at"])
+          print("total", len(items), "deleted", deleted)
+          EOF
