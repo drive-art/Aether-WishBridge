@@ -157,6 +157,16 @@ class TaskControlTest {
         } catch (_: TaskPaused) { }
         assertFalse(called)
     }
+    @Test fun `parallel reservations never exceed shared tool limit`() = runBlocking {
+        val budget = TaskBudget(TaskLimits(), 0, 0.0, 0, toolCallsLimit = 30)
+        val reserved = coroutineScope {
+            (1..100).map { async(Dispatchers.Default) { budget.reserveToolCalls(1) } }.awaitAll()
+        }
+        assertEquals(30, reserved.sum())
+        assertEquals(30, budget.toolCallsUsed())
+        assertEquals(0, budget.reserveToolCalls(1))
+        assertEquals(5, TaskBudget(TaskLimits(), 0, 0.0, 0).reserveToolCalls(5))
+    }
     @Test fun `invalid limits rejected`() {
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(cost = Double.NaN) }
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(tokens = -1) }

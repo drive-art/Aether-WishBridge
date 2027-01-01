@@ -111,10 +111,24 @@ class TaskBudget(
     private var tokens: Long,
     private var cost: Double,
     private val priorMs: Long,
+    private val toolCallsLimit: Int = 0,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<TaskBudget>
+    private val toolCallsUsed = java.util.concurrent.atomic.AtomicInteger(0)
     private val started = clock()
+    /** Atomically reserves shared tool-call slots; returns how many were granted. */
+    fun reserveToolCalls(requested: Int): Int {
+        require(requested >= 0)
+        if (toolCallsLimit <= 0) return requested
+        while (true) {
+            val current = toolCallsUsed.get()
+            val allowed = minOf(requested, (toolCallsLimit - current).coerceAtLeast(0))
+            if (allowed == 0) return 0
+            if (toolCallsUsed.compareAndSet(current, current + allowed)) return allowed
+        }
+    }
+    fun toolCallsUsed(): Int = toolCallsUsed.get()
     @Synchronized fun add(input: Int, output: Int, dollars: Double?) {
         tokens += input.toLong() + output
         cost += dollars ?: 0.0

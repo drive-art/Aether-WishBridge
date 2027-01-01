@@ -876,8 +876,9 @@ class AgentEngine(
                 }
             }
 
-            val allowedCalls = calls.take(maxOf(0, 30 - toolCallsUsed))
-            toolCallsUsed += allowedCalls.size
+            val sharedBudget = if (engineerMode) kotlin.coroutines.coroutineContext[TaskBudget] else null
+            val allowedCalls = if (sharedBudget != null) calls.take(sharedBudget.reserveToolCalls(calls.size))
+                else calls.take(maxOf(0, 30 - toolCallsUsed)).also { toolCallsUsed += it.size }
             val toolCallLimitReached = allowedCalls.size < calls.size
             val results = LinkedHashMap<String, ToolResult>()
             for (call in calls.drop(allowedCalls.size)) {
@@ -2469,6 +2470,10 @@ class AgentEngine(
 
             // Verify the allowed tool set even when a provider invents a call.
             for (call in calls) {
+                val budget = kotlin.coroutines.coroutineContext[TaskBudget]
+                if (budget != null && budget.reserveToolCalls(1) == 0) {
+                    return ToolResult(false, "Subagent stopped: shared limit of 30 tool calls reached.")
+                }
                 step(describeToolCall(call))
                 val tool = registry.get(call.name)
                 val subStartedAt = System.currentTimeMillis()

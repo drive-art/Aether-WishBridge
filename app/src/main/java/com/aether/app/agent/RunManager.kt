@@ -573,7 +573,8 @@ class RunManager(
             elapsedMs = if (resume || subagentContinuation || goalContinuation) it.elapsedMs else 0,
             autoContinueAttempts = if (resume) it.autoContinueAttempts else 0,
         ) }
-        val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs)
+        val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs,
+            toolCallsLimit = if (text.contains("ЗАДАНИЕ ИНЖЕНЕРУ")) 30 else 0)
         synchronized(lock) {
             turnIds[sid] = turnId
             // Confirm everything means every action asks, so saved approvals stay out of those runs.
