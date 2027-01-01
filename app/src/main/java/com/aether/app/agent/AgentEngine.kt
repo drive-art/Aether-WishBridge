@@ -465,6 +465,7 @@ class AgentEngine(
         // Stable per-session cache routing for providers that support it.
         val requestOptions = options.copy(cacheKey = sessionId)
         var iterations = 0
+        var toolCallsUsed = 0
         val deterministicFailures = java.util.concurrent.ConcurrentHashMap<String, String>()
         // Termination code of the most recent streamed request, and how many
         // times a silent (reasoning-only, no answer) model has been asked to
@@ -873,8 +874,14 @@ class AgentEngine(
                 }
             }
 
+            val allowedCalls = calls.take(maxOf(0, 30 - toolCallsUsed))
+            toolCallsUsed += allowedCalls.size
+            val toolCallLimitReached = allowedCalls.size < calls.size
             val results = LinkedHashMap<String, ToolResult>()
-            executeCalls(calls, results, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
+            for (call in calls.drop(allowedCalls.size)) {
+                results[call.id] = ToolResult(false, "Stopped after 30 tool calls (safety limit).")
+            }
+            executeCalls(allowedCalls, results, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
                 sessionId, turnId, mode, requestOptions, config, apiKey, roundRegistry, resolveSubagentModel, subagentRuns,
                 emit = { emit(it) },
                 // Side questions see each finished result while the rest still run.
@@ -889,6 +896,10 @@ class AgentEngine(
                 val result = results.getValue(call.id)
                 working += toolMessage(call, result).withImagesResolved().let { if (visionAvailable) it else it.withImageText() }
                 emit(AgentEvent.ToolFinished(call.id, result))
+            }
+            if (toolCallLimitReached) {
+                emit(AgentEvent.Error("Stopped after 30 tool calls (safety limit)."))
+                break
             }
             // Tell the model what the answer still needs before it writes one.
             // These checks used to run only after a finished answer, so a whole
