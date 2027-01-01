@@ -345,6 +345,8 @@ class AgentEngine(
         pluginsApproved: Boolean = false,
         /** Live per-chat override or app default, re-read between model requests. */
         autoCompactTokens: suspend () -> Int = { 0 },
+        /** Engineer mode: stop the run at the first tool error or block. */
+        engineerMode: Boolean = false,
     ): Flow<AgentEvent> = channelFlow {
         val loadedConfig = if (conversation.isChat) com.aether.app.config.AetherConfig()
             else projectConfiguration ?: configuration(workspace)
@@ -883,6 +885,7 @@ class AgentEngine(
             }
             executeCalls(allowedCalls, results, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
                 sessionId, turnId, mode, requestOptions, config, apiKey, roundRegistry, resolveSubagentModel, subagentRuns,
+                engineerMode = engineerMode,
                 emit = { emit(it) },
                 // Side questions see each finished result while the rest still run.
                 publishResults = { publishSide(working + calls.mapNotNull { call -> results[call.id]?.let { toolMessage(call, it) } }) },
@@ -900,6 +903,16 @@ class AgentEngine(
             if (toolCallLimitReached) {
                 emit(AgentEvent.Error("Stopped after 30 tool calls (safety limit)."))
                 break
+            }
+            if (engineerMode) {
+                val failedCall = calls.firstOrNull { results[it.id]?.ok == false }
+                if (failedCall != null) {
+                    val failure = results.getValue(failedCall.id)
+                    emit(AgentEvent.Error(
+                        "Engineer mode stopped after ${failedCall.name} failed: ${failure.output.take(500)}"
+                    ))
+                    break
+                }
             }
             // Tell the model what the answer still needs before it writes one.
             // These checks used to run only after a finished answer, so a whole
@@ -1174,6 +1187,7 @@ class AgentEngine(
         roundRegistry: ToolRegistry,
         resolveSubagentModel: (suspend (String) -> SubagentModelResolution)?,
         subagentRuns: SubagentRuns?,
+        engineerMode: Boolean,
         emit: suspend (AgentEvent) -> Unit,
         publishResults: () -> Unit,
     ) {
@@ -1212,6 +1226,12 @@ class AgentEngine(
                     }.awaitAll().forEach { (id, result) -> results[id] = result }
                 }
                 publishResults()
+                if (engineerMode && subagentCalls.any { results[it.id]?.ok == false }) {
+                    calls.drop(ordinaryIndex).forEach {
+                        results[it.id] = ToolResult(false, "Not run: engineer mode stopped after an earlier tool failure.")
+                    }
+                    return
+                }
             } else if (parallelSafeReadOnly(first, roundRegistry)) {
                 val group = mutableListOf<ToolCallData>()
                 while (ordinaryIndex < calls.size && calls[ordinaryIndex].name != "task" && parallelSafeReadOnly(calls[ordinaryIndex], roundRegistry)) {
@@ -1232,6 +1252,12 @@ class AgentEngine(
                     }.awaitAll().forEach { (id, result) -> results[id] = result }
                 }
                 publishResults()
+                if (engineerMode && group.any { results[it.id]?.ok == false }) {
+                    calls.drop(ordinaryIndex).forEach {
+                        results[it.id] = ToolResult(false, "Not run: engineer mode stopped after an earlier tool failure.")
+                    }
+                    return
+                }
             } else {
                 ordinaryIndex++
                 emit(AgentEvent.ToolStarted(first))
@@ -1241,6 +1267,12 @@ class AgentEngine(
                     roundRegistry, resolveSubagentModel, emit,
                 )
                 publishResults()
+                if (engineerMode && results[first.id]?.ok == false) {
+                    calls.drop(ordinaryIndex).forEach {
+                        results[it.id] = ToolResult(false, "Not run: engineer mode stopped after an earlier tool failure.")
+                    }
+                    return
+                }
             }
         }
     }

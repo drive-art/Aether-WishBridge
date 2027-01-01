@@ -718,6 +718,7 @@ class RunManager(
                     chatImageFrequency = reasoningPrefs.chatImageFrequency,
                     chatInstructions = reasoningPrefs.chatInstructions,
                     maxIterations = maxIterations,
+                    engineerMode = text.contains("ЗАДАНИЕ ИНЖЕНЕРУ"),
                     // Connected MCP servers ride into this run; a failing
                     // server must never block the run itself.
                     extraTools = if (conversation.isChat || runWorkspace is ChatWorkspaceFs) emptyList() else mcp?.activeTools(runWorkspace, loadedConfiguration, settings.settings.first().permissionMode, "$sid:$turnId").orEmpty(),
