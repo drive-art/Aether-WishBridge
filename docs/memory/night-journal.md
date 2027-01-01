@@ -55,3 +55,35 @@ app/src/main/java/com/aether/app/data/SettingsRepository.kt:1805:    suspend fun
 Вывод: 37 FileManager - создан лениво в AetherApp.kt:101, нигде не вызывается (grep fileManager пустой) - не подключён. 17 триггеры - BackgroundTrigger enum и SettingsRepository wired (по умолчанию CHARGING + WIFI_UNMETERED), BackgroundTaskQueue использует их; батарея проверяется через batteryOk/unrestricted; не подключено означает отсутствие wiring в UI/вызове enqueue с триггерами - grep показал только внутреннее использование в очереди.
 Сбои: нет (все вызовы успешны, путь корректен).
 Конец: 2026-12-31 02:01
+
+
+## 2027-01-01 02:00 - Ночь 3 аудит безопасности 13 22 14 24
+Задание: пункты 13 и 22 DangerousActionConfirmation, 14 SecurityHardening, 24 log sanitization, подключено не проверено. Код не менять. Бюджет 6 вызовов.
+Начало: 2027-01-01 02:00
+
+Результат grep DangerousActionConfirmation по app/src/main/java (дословно):
+app/src/main/java/com/aether/app/AetherApp.kt:25:import com.aether.app.tools.DangerousActionConfirmation
+app/src/main/java/com/aether/app/AetherApp.kt:107:        DangerousActionConfirmation(appContext, settings, this)
+app/src/main/java/com/aether/app/tools/BgShell.kt:15:    private val confirmation: DangerousActionConfirmation,
+app/src/main/java/com/aether/app/tools/DeviceOwnerShellTool.kt:8:class DeviceOwnerShellTool(... confirmation: DangerousActionConfirmation) : Tool
+app/src/main/java/com/aether/app/tools/ShellTool.kt:18:    private val confirmation: DangerousActionConfirmation,
+app/src/main/java/com/aether/app/tools/Tool.kt:91:            confirmation: DangerousActionConfirmation,
+app/src/main/java/com/aether/app/tools/DangerousActionConfirmation.kt:33:class DangerousActionConfirmation(
+
+Результат grep PermissionMode/ApprovalRequest в AgentEngine.kt (дословно, ключевые строки):
+AgentEngine.kt:1396:        if (permission != "allow" || context.permissionMode == PermissionMode.CONFIRM_ALL) return ToolResult(false, ...)
+AgentEngine.kt:1806:        suspend fun askUser(request: ApprovalRequest): Boolean
+AgentEngine.kt:1824:                tool !is com.aether.app.tools.AppPluginsTool -> askUser(ApprovalRequest(call, ...))
+AgentEngine.kt:1872:        call.name == "pkg_install" && mode == PermissionMode.FULL_AUTO && ...
+AgentEngine.kt:1881:                val request = ApprovalRequest(call, route.label, preview, grantKey)
+AgentEngine.kt:1885:        mode == PermissionMode.FULL_ACCESS -> true
+AgentEngine.kt:1888:        mode == PermissionMode.FULL_AUTO -> true
+AgentEngine.kt:1892:        mode == PermissionMode.CONFIRM_RISKY && tool.isReadOnly -> true
+AgentEngine.kt:1896:                val request = ApprovalRequest(call, route.label, preview, grantKey)
+
+SecurityHardening: grep по app/src/main/java вернул пусто (файл/класс в коде отсутствует). Вне кода упомянут в docs/0.2-state.md, docs/integration-status-48.md, docs/memory/digest-2026-12-28.md, MAP-0.4-semantic.md, .git/logs.
+log sanitization: grep sanitiz по app/src/main/java нашёл только контекстную гигиену (ContextHygiene.stripImages) и санитизацию путей/имён/моделей; отдельной log sanitization в коде нет (NOT FOUND).
+
+Вывод: 13/22 DangerousActionConfirmation реально подключён (AetherApp.kt:107 создаётся, передаётся в ShellTool/BgShell/DeviceOwnerShellTool/Tool.kt), подтверждение разрушительных действий срабатывает через AgentEngine askUser/ApprovalRequest при CONFIRM_RISKY и CONFIRM_ALL. 14 SecurityHardening и 24 log sanitization в коде отсутствуют (NOT FOUND) - только упоминания в docs.
+Сбои: SecurityHardening и log sanitization не найдены в коде.
+Конец: 2027-01-01 02:01
