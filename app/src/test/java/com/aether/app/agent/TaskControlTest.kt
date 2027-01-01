@@ -174,6 +174,16 @@ class TaskControlTest {
         assertEquals(30, EngineerTaskBudget.parse("ЗАДАНИЕ ИНЖЕНЕРУ\nБюджет 45 вызовов жёстко."))
         assertEquals(30, EngineerTaskBudget.parse("ЗАДАНИЕ ИНЖЕНЕРУ\nМой бюджет составляет 6 вызовов."))
     }
+    @Test fun `engineer network budget parsed from task text`() {
+        assertNull(EngineerTaskBudget.parseNetworkCalls("Бюджет 10 сетевых запросов."))
+        assertEquals(60, EngineerTaskBudget.parseNetworkCalls("ЗАДАНИЕ ИНЖЕНЕРУ"))
+        assertEquals(10, EngineerTaskBudget.parseNetworkCalls("ЗАДАНИЕ ИНЖЕНЕРУ\nБюджет 10 сетевых запросов."))
+        assertEquals(100, EngineerTaskBudget.parseNetworkCalls("ЗАДАНИЕ ИНЖЕНЕРУ\nБюджет 500 сетевых запросов."))
+        val budget = TaskBudget(TaskLimits(), 0, 0.0, 0, networkCallsLimit = 2)
+        assertEquals(2, budget.reserveNetworkCalls(5))
+        assertEquals(0, budget.reserveNetworkCalls(1))
+        assertEquals(2, budget.networkCallsUsed())
+    }
     @Test fun `invalid limits rejected`() {
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(cost = Double.NaN) }
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(tokens = -1) }

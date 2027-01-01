@@ -132,6 +132,9 @@ internal object ResearchHttp {
         val identity = credential?.let(::credentialIdentity).orEmpty()
         for (attempt in 0..1) {
             currentCoroutineContext().ensureActive()
+            if (currentCoroutineContext()[com.aether.app.agent.TaskBudget]?.reserveNetworkCalls(1) == 0) {
+                throw ToolFailure("Network request budget exhausted.")
+            }
             try {
                 return@withContext policy.access(request.url, identity) {
                     connections.withPermit {

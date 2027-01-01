@@ -61,6 +61,8 @@ data class TaskRecord(
     val elapsedMs: Long = 0,
     val engineerToolCallsLimit: Int? = null,
     val engineerToolCallsUsed: Int = 0,
+    val engineerNetworkCallsLimit: Int? = null,
+    val engineerNetworkCallsUsed: Int = 0,
     val autoContinue: Boolean = false,
     val autoContinueLimit: Int = 3,
     val autoContinueAttempts: Int = 0,
@@ -114,6 +116,11 @@ object EngineerTaskBudget {
         val n = Regex("(?m)^Бюджет[ ]+([0-9]+)[ ]+вызовов").find(text)?.groupValues?.get(1)?.toLongOrNull()
         return (n ?: 30L).coerceIn(1L, 30L).toInt()
     }
+    fun parseNetworkCalls(text: String): Int? {
+        if (!text.contains("ЗАДАНИЕ ИНЖЕНЕРУ")) return null
+        val n = Regex("(?m)^Бюджет[ ]+([0-9]+)[ ]+сетевых запросов").find(text)?.groupValues?.get(1)?.toLongOrNull()
+        return (n ?: 60L).coerceIn(1L, 100L).toInt()
+    }
 }
 
 class TaskBudget(
@@ -123,10 +130,13 @@ class TaskBudget(
     private val priorMs: Long,
     private val toolCallsLimit: Int? = null,
     initialToolCallsUsed: Int = 0,
+    private val networkCallsLimit: Int? = null,
+    initialNetworkCallsUsed: Int = 0,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<TaskBudget>
     private val toolCallsUsed = java.util.concurrent.atomic.AtomicInteger(initialToolCallsUsed.coerceAtLeast(0))
+    private val networkCallsUsed = java.util.concurrent.atomic.AtomicInteger(initialNetworkCallsUsed.coerceAtLeast(0))
     private val started = clock()
     /** Atomically reserves shared tool-call slots; returns how many were granted. */
     fun reserveToolCalls(requested: Int): Int {
@@ -140,6 +150,17 @@ class TaskBudget(
         }
     }
     fun toolCallsUsed(): Int = toolCallsUsed.get()
+    fun reserveNetworkCalls(requested: Int): Int {
+        require(requested >= 0)
+        val limit = networkCallsLimit ?: return requested
+        while (true) {
+            val current = networkCallsUsed.get()
+            val allowed = minOf(requested, (limit - current).coerceAtLeast(0))
+            if (allowed == 0) return 0
+            if (networkCallsUsed.compareAndSet(current, current + allowed)) return allowed
+        }
+    }
+    fun networkCallsUsed(): Int = networkCallsUsed.get()
     @Synchronized fun add(input: Int, output: Int, dollars: Double?) {
         tokens += input.toLong() + output
         cost += dollars ?: 0.0

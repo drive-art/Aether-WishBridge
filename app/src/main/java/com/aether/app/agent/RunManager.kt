@@ -282,7 +282,7 @@ class RunManager(
                         budget.add(event.inputTokens, event.outputTokens, price)
                         val usage = budget.usage()
                         controls.update(run.sessionId) {
-                            if (it.turnId != run.turnId) it else it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third, engineerToolCallsUsed = budget.toolCallsUsed())
+                            if (it.turnId != run.turnId) it else it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third, engineerToolCallsUsed = budget.toolCallsUsed(), engineerNetworkCallsUsed = budget.networkCallsUsed())
                         }
                     }
                     handleEvent(run.sessionId, event, run.turnId)
@@ -573,11 +573,15 @@ class RunManager(
             elapsedMs = if (resume || subagentContinuation || goalContinuation) it.elapsedMs else 0,
             engineerToolCallsLimit = if (resume || subagentContinuation || goalContinuation) it.engineerToolCallsLimit else EngineerTaskBudget.parse(text),
             engineerToolCallsUsed = if (resume || subagentContinuation || goalContinuation) it.engineerToolCallsUsed else 0,
+            engineerNetworkCallsLimit = if (resume || subagentContinuation || goalContinuation) it.engineerNetworkCallsLimit else EngineerTaskBudget.parseNetworkCalls(text),
+            engineerNetworkCallsUsed = if (resume || subagentContinuation || goalContinuation) it.engineerNetworkCallsUsed else 0,
             autoContinueAttempts = if (resume) it.autoContinueAttempts else 0,
         ) }
         val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs,
             toolCallsLimit = record.engineerToolCallsLimit,
-            initialToolCallsUsed = record.engineerToolCallsUsed)
+            initialToolCallsUsed = record.engineerToolCallsUsed,
+            networkCallsLimit = record.engineerNetworkCallsLimit,
+            initialNetworkCallsUsed = record.engineerNetworkCallsUsed)
         synchronized(lock) {
             turnIds[sid] = turnId
             // Confirm everything means every action asks, so saved approvals stay out of those runs.
@@ -659,7 +663,7 @@ class RunManager(
                     while (isActive) {
                         delay(2_500)
                         val usage = budget.usage()
-                        controls.update(sid) { it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third, engineerToolCallsUsed = budget.toolCallsUsed()) }
+                        controls.update(sid) { it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third, engineerToolCallsUsed = budget.toolCallsUsed(), engineerNetworkCallsUsed = budget.networkCallsUsed()) }
                     }
                 }
                 // Mirror blocking prompts into RuntimeNotifier so the foreground
@@ -752,7 +756,7 @@ class RunManager(
                         handleEvent(sid, event)
                         if (event is AgentEvent.ToolMessageCommitted || event is AgentEvent.Usage || event is AgentEvent.AssistantCommitted) {
                             val usage = budget.usage()
-                            controls.update(sid) { it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third, engineerToolCallsUsed = budget.toolCallsUsed()) }
+                            controls.update(sid) { it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third, engineerToolCallsUsed = budget.toolCallsUsed(), engineerNetworkCallsUsed = budget.networkCallsUsed()) }
                         }
                     },
                 ).collect { }
@@ -781,7 +785,7 @@ class RunManager(
                 runCatching { controls.update(sid) { it.copy(status = if (completed || cancelled) "idle" else "paused", completed = completed,
                     reason = if (completed || cancelled) null else it.reason ?: live.value.error ?: "Task interrupted",
                     usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third,
-                    engineerToolCallsUsed = budget.toolCallsUsed()) } }
+                    engineerToolCallsUsed = budget.toolCallsUsed(), engineerNetworkCallsUsed = budget.networkCallsUsed()) } }
                     .onFailure { failure -> live.update { it.copy(error = "Could not save progress: ${failure.message}") } }
                 RuntimeNotifier.setSessionPrompts(sid, emptyList())
                 val planText = if (mode == AgentMode.PLAN && completed) {

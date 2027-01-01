@@ -526,6 +526,9 @@ class HttpRequestTool(
                     .connectTimeout(15, TimeUnit.SECONDS)
                     .readTimeout(30, TimeUnit.SECONDS)
                     .build()
+                if (kotlin.coroutines.coroutineContext[com.aether.app.agent.TaskBudget]?.reserveNetworkCalls(1) == 0) {
+                    throw ToolFailure("Network request budget exhausted.")
+                }
                 reqClient.newCall(request).execute().use { resp ->
                     val sb = StringBuilder()
                     sb.append("HTTP ").append(resp.code)

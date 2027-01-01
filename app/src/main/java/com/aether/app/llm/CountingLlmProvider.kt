@@ -30,6 +30,10 @@ class CountingLlmProvider(
         tools: List<ToolSchema>,
         options: RequestOptions,
     ): Flow<StreamEvent> = flow {
+        if (kotlin.coroutines.coroutineContext[com.aether.app.agent.TaskBudget]?.reserveNetworkCalls(1) == 0) {
+            emit(StreamEvent.Failure("Network request budget exhausted."))
+            return@flow
+        }
         try {
             recorderProvider().record(config.id, config.model)
         } catch (e: CancellationException) {
