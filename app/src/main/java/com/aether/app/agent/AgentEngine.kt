@@ -2288,12 +2288,13 @@ class AgentEngine(
 
         var iteration = 0
         var nudged = false
-        // No step cap (user decision): a subagent runs until it answers, fails
-        // structurally, or its provider stops responding. long research
-        // passes are legitimate, and the parent sees real failures only.
+        // Stop the subagent after 10 model cycles and return the limit failure to the parent.
         while (true) {
             kotlin.coroutines.coroutineContext[TaskBudget]?.check()
             iteration++
+            if (iteration > 10) {
+                return ToolResult(false, "Subagent stopped: reached the 10-cycle limit.")
+            }
             val text = StringBuilder()
             val calls = mutableListOf<ToolCallData>()
             val subThinking = StringBuilder()
