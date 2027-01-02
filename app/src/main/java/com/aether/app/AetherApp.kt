@@ -495,6 +495,7 @@ class AppContainer(val appContext: Context) {
     )
     val githubRepositories = com.aether.app.github.GitHubWorkspaces(this)
     val automation = com.aether.app.automation.AutomationManager(this)
+    val nightIdeaQueue = com.aether.app.automation.NightIdeaQueue(appContext)
     val reminders = com.aether.app.reminders.ReminderManager(appContext)
     val clockAlarms = com.aether.app.reminders.ClockAlarms(appContext)
     val projectDeletion = com.aether.app.workspace.ProjectDeletion(this)
