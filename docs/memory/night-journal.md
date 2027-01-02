@@ -87,3 +87,20 @@ log sanitization: grep sanitiz по app/src/main/java нашёл только к
 Вывод: 13/22 DangerousActionConfirmation реально подключён (AetherApp.kt:107 создаётся, передаётся в ShellTool/BgShell/DeviceOwnerShellTool/Tool.kt), подтверждение разрушительных действий срабатывает через AgentEngine askUser/ApprovalRequest при CONFIRM_RISKY и CONFIRM_ALL. 14 SecurityHardening и 24 log sanitization в коде отсутствуют (NOT FOUND) - только упоминания в docs.
 Сбои: SecurityHardening и log sanitization не найдены в коде.
 Конец: 2027-01-01 02:01
+
+
+## 2027-01-02 02:00 - Ночь 4 аудит 47 диагностика 48 откат
+Задание: пункты 47 самодиагностика и 48 откат к удобному состоянию, подключено не проверено. Код не менять. Бюджет 6 вызовов.
+Начало: 2027-01-02 02:00
+
+DiagnosticReport.kt начало: enum DiagnosticState (READY, ISSUE, OFF, NOT_CHECKED, CHECKING, INSTALLED, REACHABLE), enum DiagnosticArea (PROVIDER, STORAGE, WORKSPACE, LINUX, SHIZUKU, SSH, MCP, NOTIFICATIONS), fun diagnosticReport(version, androidApi, states, providerCount, enabledToolCount) формирует текстовый отчёт без секретов.
+BackupRestoreSheet.kt начало: Compose-экран бэкапа/восстановления (androidx.compose.material3), импорты Intent/Uri/Settings, launcher ActivityResultContracts.
+
+Где вызываются из интерфейса (дословно):
+app/src/main/java/com/aether/app/ui/settings/SettingsScreen.kt:3068:    sheet?.let { mode -> BackupRestoreSheet(container, mode, onDismiss = { sheet = null }) }
+app/src/main/java/com/aether/app/ui/setup/SetupScreen.kt:331:            BackupRestoreSheet(container, BackupSheetMode.Restore(uri), onDismiss = { chatSource = null }, ...)
+app/src/main/java/com/aether/app/ui/settings/TroubleshootingSection.kt:132:    val report = diagnosticReport(BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT, states, providers.size, enabledServers.size)
+
+Вывод: 47 самодиагностика подключена - diagnosticReport вызывается в TroubleshootingSection.kt:132. 48 откат подключён - BackupRestoreSheet вызывается из SettingsScreen.kt:3068 и SetupScreen.kt:331. Код не менялся.
+Сбои: нет.
+Конец: 2027-01-02 02:01
