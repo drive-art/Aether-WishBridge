@@ -210,6 +210,11 @@ data class UsageEventEntity(
     val inputPrice: Double? = null,
     val cacheReadPrice: Double? = null,
     val cacheWritePrice: Double? = null,
+    val estimateTotal: Int? = null,
+    val systemTokens: Int? = null,
+    val toolsTokens: Int? = null,
+    val messagesTokens: Int? = null,
+    val breakdownText: String? = null,
 )
 
 /** One cloud generation request, written once per provider subscription. */
@@ -925,7 +930,7 @@ interface AetherDao {
         SavedAnswerEntity::class,
         CloudRequestEventEntity::class,
     ],
-    version = 31,
+    version = 32,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -941,6 +946,15 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_29_30 = object : androidx.room.migration.Migration(29, 30) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE memories ADD COLUMN pinSource TEXT NOT NULL DEFAULT 'LEGACY_UNKNOWN'")
+            }
+        }
+        val MIGRATION_31_32 = object : androidx.room.migration.Migration(31, 32) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE usage_events ADD COLUMN estimateTotal INTEGER")
+                db.execSQL("ALTER TABLE usage_events ADD COLUMN systemTokens INTEGER")
+                db.execSQL("ALTER TABLE usage_events ADD COLUMN toolsTokens INTEGER")
+                db.execSQL("ALTER TABLE usage_events ADD COLUMN messagesTokens INTEGER")
+                db.execSQL("ALTER TABLE usage_events ADD COLUMN breakdownText TEXT")
             }
         }
         val MIGRATION_30_31 = object : androidx.room.migration.Migration(30, 31) {

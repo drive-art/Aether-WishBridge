@@ -61,6 +61,17 @@ class ContextBreakdownTest {
     }
 
     @Test
+    fun `passport text is one line with detail and count`() {
+        val breakdown = ContextBreakdown(
+            system = listOf(ContextBreakdown.Slice(Part.CORE, 100)),
+            tools = listOf(ContextBreakdown.Slice(Part.TOOLS_MCP, 50, detail = "github", count = 2)),
+            messages = listOf(ContextBreakdown.Slice(Part.USER, 25)),
+            largestResults = emptyList(),
+        )
+        assertEquals("CORE=100;TOOLS_MCP:github=50x2;USER=25", breakdown.passportText())
+    }
+
+    @Test
     fun `tools group into built-in, codegraph and one slice per mcp server`() {
         val tools = listOf(
             schema("read_file"), schema("write_file"),

@@ -1091,6 +1091,7 @@ class RunManager(
                     event.cachedInputTokens.toLong(),
                     event.cacheWriteTokens.toLong(),
                 )
+                val passport = if (event.parentCallId == null) live.value.estimate else null
                 sessions.recordUsage(
                     sessionId,
                     event.providerName,
@@ -1102,6 +1103,11 @@ class RunManager(
                     turnId = turnId,
                     cacheReported = event.cacheReported,
                     cachePrices = event.cachePrices,
+                    estimateTotal = passport?.total,
+                    systemTokens = passport?.systemTokens,
+                    toolsTokens = passport?.toolsTokens,
+                    messagesTokens = passport?.messagesTokens,
+                    breakdownText = passport?.breakdown?.passportText(),
                 )
             }
 
@@ -1138,7 +1144,7 @@ class RunManager(
             is AgentEvent.Compacting -> {
                 if (!compactionSnapshots.containsKey(sessionId)) compactionSnapshots[sessionId] = sessions.compactionSnapshot(sessionId)
                 RuntimeNotifier.update(event.reason)
-                live.update { it.copy(compactionNote = event.reason) }
+                live.update { it.copy(compactionNote = event.reason, estimate = null) }
             }
 
             is AgentEvent.Compacted -> {

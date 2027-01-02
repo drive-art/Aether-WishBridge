@@ -625,6 +625,11 @@ class SessionRepository(
         turnId: String? = null,
         cacheReported: Boolean = false,
         cachePrices: com.aether.app.llm.ModelsDev.CachePrices? = null,
+        estimateTotal: Int? = null,
+        systemTokens: Int? = null,
+        toolsTokens: Int? = null,
+        messagesTokens: Int? = null,
+        breakdownText: String? = null,
     ) {
         if (model.isBlank()) return
         db.dao().insertUsageEvent(
@@ -641,6 +646,11 @@ class SessionRepository(
                 inputPrice = cachePrices?.input,
                 cacheReadPrice = cachePrices?.read,
                 cacheWritePrice = cachePrices?.write,
+                estimateTotal = estimateTotal,
+                systemTokens = systemTokens,
+                toolsTokens = toolsTokens,
+                messagesTokens = messagesTokens,
+                breakdownText = breakdownText,
                 createdAt = System.currentTimeMillis(),
             )
         )

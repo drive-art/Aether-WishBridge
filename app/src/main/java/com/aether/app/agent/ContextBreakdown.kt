@@ -36,6 +36,16 @@ data class ContextBreakdown(
     val toolsTokens: Int get() = tools.sumOf { it.tokens }
     val messagesTokens: Int get() = messages.sumOf { it.tokens }
 
+    /** One-line context passport for usage_events: PART[:detail]=tokens[xcount];... */
+    fun passportText(): String = (system + tools + messages).joinToString(";") { slice ->
+        buildString {
+            append(slice.part.name)
+            if (slice.detail.isNotEmpty()) append(":").append(slice.detail)
+            append("=").append(slice.tokens)
+            if (slice.count > 0) append("x").append(slice.count)
+        }
+    }
+
     /**
      * Things the user can change to make room, biggest first after the near-limit
      * warning. [used] is the context in use and [limit] the model window.
