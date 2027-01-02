@@ -7,14 +7,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aether.app.automation.AutomationManager
+import com.aether.app.automation.AutomationTask
 import com.aether.app.automation.NightIdea
 import com.aether.app.automation.NightIdeaQueue
+import com.aether.app.automation.NightIdeaStatus
+import com.aether.app.automation.nextPendingNightIdea
 
 @Composable
-fun NightIdeasSection(queue: NightIdeaQueue) {
+fun NightIdeasSection(
+    queue: NightIdeaQueue,
+    manager: AutomationManager,
+    projectId: String?,
+    projectName: String?,
+) {
     val ideas by queue.ideas.collectAsStateWithLifecycle()
     var title by rememberSaveable { mutableStateOf("") }
     var prompt by rememberSaveable { mutableStateOf("") }
+    val next = nextPendingNightIdea(ideas)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -50,6 +60,29 @@ fun NightIdeasSection(queue: NightIdeaQueue) {
                 enabled = title.isNotBlank() && prompt.isNotBlank(),
             ) {
                 Text("Add to night queue")
+            }
+            Button(
+                onClick = {
+                    if (next != null && projectId != null && projectName != null) {
+                        val task = AutomationTask(
+                            title = next.title,
+                            prompt = next.prompt,
+                            projectId = projectId,
+                            projectName = projectName,
+                        )
+                        manager.save(task)
+                        queue.update(next.id) {
+                            it.copy(
+                                status = NightIdeaStatus.RUNNING,
+                                startedAt = System.currentTimeMillis(),
+                            )
+                        }
+                        manager.runNow(task.id)
+                    }
+                },
+                enabled = next != null && projectId != null && projectName != null,
+            ) {
+                Text("Run next idea")
             }
         }
     }

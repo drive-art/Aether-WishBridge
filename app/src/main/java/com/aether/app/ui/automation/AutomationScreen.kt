@@ -177,7 +177,7 @@ fun AutomationScreen(
                     enabled = project != null, modifier = Modifier.fillMaxWidth()) { Text(uiContext.getString(R.string.ui_github_push_preset)) }
             }
 
-            item { NightIdeasSection(container.nightIdeaQueue) }
+            item { NightIdeasSection(container.nightIdeaQueue, container.automation, project?.id, project?.name) }
 
             error?.let { message ->
                 item {
